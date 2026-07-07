@@ -1,0 +1,26 @@
+{
+  "skill_name": "nachlassverzeichnis",
+  "evals": [
+    {
+      "id": 0,
+      "name": "vollfall-fuenf-scans",
+      "prompt": "Im Ordner testdaten liegen die eingescannten Unterlagen zum Sterbefall Winterberg: Sterbeurkunde, Eröffnungsprotokoll mit Testament, Bankauskunft der Sparkasse, Grundbuchauszug und die Bestatterrechnung. Bitte werte die Scans aus und bereite daraus das Nachlassverzeichnis vor, damit ich es ins Formular laden kann.",
+      "expected_output": "Validierte Nachlassverzeichnis_Daten_Winterberg_*.json mit allen belegten Feldern (Erblasser, 2 Erben mit Quoten, Grundbesitz Blatt 4711, 2 Konten mit Todestagssalden, Beerdigungskosten) im exakten Formular-Feldformat + Bericht mit Quellen und Lücken",
+      "files": ["testdaten/sterbeurkunde_winterberg.pdf", "testdaten/eroeffnungsprotokoll_winterberg.pdf", "testdaten/bankauskunft_sparkasse_winterberg.pdf", "testdaten/grundbuchauszug_winterberg.pdf", "testdaten/rechnung_bestattung_winterberg.pdf"]
+    },
+    {
+      "id": 1,
+      "name": "fortschreiben-depot",
+      "prompt": "Zum Nachlass Winterberg ist jetzt noch die Depotbestätigung der comdirect gekommen (depotauszug_comdirect_winterberg.pdf). Die bisher erfassten Daten liegen in Nachlassverzeichnis_Daten_Winterberg_2026-07-01.json. Bitte ergänze die neuen Angaben aus dem Depotauszug, ohne die vorhandenen Daten zu verlieren.",
+      "expected_output": "Neue JSON-Datei: kompletter Bestand unverändert + depots_vorhanden/anz_depots/depot_1_* (comdirect, 987654321, 42.300,00) + drittes Konto (Verrechnungskonto 512,40, anz_bankkonten=3); Basis-Datei nicht überschrieben",
+      "files": ["testdaten/depotauszug_comdirect_winterberg.pdf", "testdaten/Nachlassverzeichnis_Daten_Winterberg_2026-07-01.json"]
+    },
+    {
+      "id": 2,
+      "name": "lueckenfall-nur-sterbeurkunde",
+      "prompt": "Bisher habe ich zum Erbfall Winterberg nur die eingescannte Sterbeurkunde (sterbeurkunde_winterberg.pdf). Fang damit schon mal das Nachlassverzeichnis an und sag mir, was noch fehlt.",
+      "expected_output": "Minimale, validierte JSON nur mit belegten Erblasser-/Ehepartner-Daten aus der Sterbeurkunde; keine erfundenen Vermögensangaben, keine unbelegten ja/nein-Schalter; Bericht listet fehlende Bereiche (Erbfolge, Erben, Aktiva, Passiva, Antragsteller) auf",
+      "files": ["testdaten/sterbeurkunde_winterberg.pdf"]
+    }
+  ]
+}

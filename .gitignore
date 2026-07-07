@@ -1,0 +1,18 @@
+# Lokale Claude-Code-Umgebung (nicht versionieren)
+.claude/settings.local.json
+.claude/worktrees/
+.claude/migrate_cdn_fallback.js
+.claude/migrate_overlay_fallback.js
+
+# Eval-Workspace des Skills: fiktive Testdaten, Benchmark, Zwischenstände
+.claude/skills/nachlassverzeichnis-workspace/
+
+# Test-/Automatisierungs-Artefakte
+.playwright-mcp/
+test-results/
+
+# Review-Screenshots (Arbeitsmaterial)
+*.png
+
+# Eval-Viewer (Dev-Artefakt mit eingebetteten fiktiven Testdaten)
+skill-testergebnisse.html
