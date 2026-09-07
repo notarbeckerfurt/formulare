@@ -1,0 +1,2 @@
+# vCard-Dateien byteweise unverändert speichern (RFC 2426 verlangt CRLF-Zeilenenden)
+*.vcf -text

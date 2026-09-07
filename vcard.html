@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kontakt speichern – Notar Alexander Beck, Erfurt</title>
+<meta name="description" content="Kontaktdaten von Notar Alexander Beck, Erfurt – als vCard direkt ins Adressbuch übernehmen.">
+<!-- Keine externen Ressourcen – vollständig autark / DSGVO-konform -->
+<style>
+:root {
+  --primary: #142542;
+  --primary-light: #1d3461;
+  --primary-lighter: #2a4a7f;
+  --accent: #b8934e;
+  --accent-light: #d4af6e;
+  --bg: #f5f3ef;
+  --bg-card: #ffffff;
+  --text: #2c2c2c;
+  --text-light: #5a5a5a;
+  --text-muted: #8a8a8a;
+  --border: #d8d4ce;
+  --radius: 6px;
+  --shadow: 0 2px 12px rgba(20,37,66,0.08);
+  --shadow-lg: 0 8px 32px rgba(20,37,66,0.12);
+  --transition: 0.3s ease;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { color-scheme: light; }
+body {
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+/* === HEADER === */
+.header {
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+  color: white;
+  padding: 2.5rem 2rem;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.header::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+}
+.header-content { position: relative; z-index: 1; max-width: 800px; margin: 0 auto; }
+.header h1 {
+  font-family: Georgia, 'Palatino Linotype', 'Book Antiqua', Palatino, serif;
+  font-size: 2rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  margin-bottom: 0.3rem;
+}
+.header .subtitle {
+  font-size: 1.1rem;
+  color: var(--accent-light);
+  font-weight: 400;
+  font-family: Georgia, 'Palatino Linotype', 'Book Antiqua', Palatino, serif;
+  letter-spacing: 0.05em;
+}
+.header .notary-name {
+  font-size: 0.95rem;
+  color: rgba(255,255,255,0.7);
+  margin-top: 0.8rem;
+}
+/* === MAIN === */
+main { flex: 1; }
+.container {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 2rem 1.25rem 3rem;
+}
+.card {
+  background: var(--bg-card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  border-top: 4px solid var(--accent);
+  padding: 1.75rem 1.75rem 1.5rem;
+}
+.btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  width: 100%;
+  padding: 1rem 1.5rem;
+  background: var(--primary);
+  color: #fff;
+  text-decoration: none;
+  font-size: 1.1rem;
+  font-weight: 600;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  transition: var(--transition);
+}
+.btn:hover { background: var(--primary-light); box-shadow: var(--shadow-lg); }
+.btn:focus-visible { outline: 3px solid var(--accent-light); outline-offset: 2px; }
+.btn svg { width: 1.35em; height: 1.35em; flex: none; }
+.hint {
+  margin-top: 1rem;
+  font-size: 0.85rem;
+  color: var(--text-light);
+  line-height: 1.55;
+}
+.hint strong { color: var(--text); font-weight: 600; }
+/* === KONTAKTDATEN === */
+.contact {
+  margin-top: 1.5rem;
+  border-top: 1px solid var(--border);
+}
+.contact > div {
+  display: grid;
+  grid-template-columns: 7.5rem 1fr;
+  gap: 0.15rem 1rem;
+  padding: 0.8rem 0;
+  border-bottom: 1px solid var(--border);
+}
+.contact > div:last-child { border-bottom: none; }
+.contact dt {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--text-muted);
+  font-weight: 600;
+  padding-top: 0.25em;
+}
+.contact dd { font-size: 1rem; color: var(--text); }
+.contact a {
+  color: var(--primary);
+  text-decoration: none;
+  border-bottom: 1px solid var(--border);
+  transition: var(--transition);
+}
+.contact a:hover { color: var(--primary-lighter); border-bottom-color: var(--accent); }
+.links {
+  margin-top: 1.5rem;
+  text-align: center;
+  font-size: 0.9rem;
+  color: var(--text-light);
+}
+.links a { color: var(--primary); font-weight: 600; text-decoration: none; }
+.links a:hover { text-decoration: underline; }
+@media (max-width: 480px) {
+  .header { padding: 2rem 1.25rem; }
+  .header h1 { font-size: 1.7rem; }
+  .container { padding: 1.25rem 0.9rem 2.5rem; }
+  .card { padding: 1.4rem 1.2rem 1.2rem; }
+  .contact > div { grid-template-columns: 1fr; gap: 0.1rem; }
+}
+/* === FOOTER === */
+.footer {
+  background: var(--primary);
+  color: rgba(255,255,255,0.7);
+  text-align: center;
+  padding: 1.5rem 2rem 2rem;
+  font-size: 0.85rem;
+}
+.footer a { color: var(--accent-light); text-decoration: none; }
+.footer a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-content">
+    <h1>Alexander Beck</h1>
+    <div class="subtitle">Notar</div>
+    <div class="notary-name">Amtssitz Erfurt</div>
+  </div>
+</header>
+
+<main>
+  <div class="container">
+    <div class="card">
+
+      <a class="btn" href="kontakt.vcf" type="text/vcard">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="2.5" y="4.5" width="19" height="15" rx="2"/>
+          <circle cx="8.5" cy="11" r="2.2"/>
+          <path d="M5 16.5c.6-1.6 1.9-2.4 3.5-2.4s2.9.8 3.5 2.4"/>
+          <path d="M14.5 9.5h4M14.5 13h4"/>
+        </svg>
+        Kontakt speichern
+      </a>
+
+      <p class="hint">
+        <strong>Smartphone:</strong> Es öffnet sich eine Kontaktvorschau – dort „Neuen Kontakt erstellen“ bzw. „Speichern“ antippen.<br>
+        <strong>Computer:</strong> Die Datei kontakt.vcf wird heruntergeladen und lässt sich per Doppelklick in Outlook oder das Adressbuch übernehmen.
+      </p>
+
+      <dl class="contact">
+        <div>
+          <dt>Anschrift</dt>
+          <dd>Futterstraße 13/13a<br>99084 Erfurt</dd>
+        </div>
+        <div>
+          <dt>Telefon</dt>
+          <dd><a href="tel:+49361210170">0361 210 170</a></dd>
+        </div>
+        <div>
+          <dt>Telefax</dt>
+          <dd>0361 210 1716</dd>
+        </div>
+        <div>
+          <dt>E-Mail</dt>
+          <dd><a href="mailto:info@notar-beck-erfurt.de">info@notar-beck-erfurt.de</a></dd>
+        </div>
+        <div>
+          <dt>Internet</dt>
+          <dd><a href="https://www.notar-beck-erfurt.de">www.notar-beck-erfurt.de</a></dd>
+        </div>
+        <div>
+          <dt>Sprechzeiten</dt>
+          <dd>Mo – Do 9:00 – 12:00 und 13:30 – 17:00 Uhr<br>Fr 9:00 – 12:00 und 13:30 – 15:00 Uhr<br>Weitere Termine nach Vereinbarung.</dd>
+        </div>
+      </dl>
+
+    </div>
+
+    <p class="links">
+      <a href="https://www.notar-beck-erfurt.de">Zur Website des Notariats</a>
+    </p>
+  </div>
+</main>
+
+<footer class="footer">
+  <p>Notar Alexander Beck &middot; Erfurt</p>
+  <p style="margin-top:0.5rem">
+    <a href="https://www.notar-beck-erfurt.de/datenschutz/" target="_blank" rel="noopener">Datenschutz</a> &nbsp;|&nbsp; <a href="https://www.notar-beck-erfurt.de/impressum/" target="_blank" rel="noopener">Impressum</a>
+  </p>
+</footer>
+
+</body>
+</html>
