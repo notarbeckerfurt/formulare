@@ -1213,6 +1213,11 @@ input[type="radio"], input[type="checkbox"] {
       <input type="tel" name="ausfueller_tel" required>
     </div>
   </div>
+  <div class="field-group">
+    <label for="rechnung_email_abw">Abweichende E-Mail-Adresse für E-Rechnungen</label>
+    <span class="label-hint">Nur angeben, wenn die E-Rechnung an eine andere Adresse als die oben angegebene Kontaktadresse gehen soll.</span>
+    <input type="email" id="rechnung_email_abw" name="rechnung_email_abw" data-grund-zusatzdatum>
+  </div>
 
   <div class="field-group">
     <label>Bevorzugter Kontaktweg</label>
@@ -1519,6 +1524,12 @@ function generatePersonBlock(type, index) {
           <label>Registernummer</label>
           <input type="text" name="${prefix}_ges_registernr">
         </div>
+      </div>
+
+      <div class="field-group">
+        <label for="${prefix}_ges_steuernummer">Steuernummer der Gesellschaft</label>
+        <span class="label-hint">Vom Finanzamt vergeben, soweit bekannt. Nicht die persönliche Steuer-ID oder die USt-IdNr.</span>
+        <input type="text" id="${prefix}_ges_steuernummer" name="${prefix}_ges_steuernummer" data-grund-zusatzdatum>
       </div>
 
       <div class="subsection-title" style="font-size:1rem">Wird bei der Beurkundung vertreten durch:</div>
@@ -2504,6 +2515,7 @@ async function generatePDF() {
       addField('Sitz', getVal(`${p}_ges_sitz`));
       addField('Registergericht', getVal(`${p}_ges_registergericht`));
       addField('Registernr.', getVal(`${p}_ges_registernr`));
+      addField('Steuernummer der Gesellschaft', getVal(`${p}_ges_steuernummer`));
       addField('Vertreter', [getVal(`${p}_vertr_anrede`), getVal(`${p}_vertr_vorname`), getVal(`${p}_vertr_nachname`)].filter(Boolean).join(' '));
       addField('Rolle Vertreter', getVal(`${p}_vertr_rolle`));
     }
@@ -2550,6 +2562,7 @@ async function generatePDF() {
       addField('Sitz', getVal(`${p}_ges_sitz`));
       addField('Registergericht', getVal(`${p}_ges_registergericht`));
       addField('Registernr.', getVal(`${p}_ges_registernr`));
+      addField('Steuernummer der Gesellschaft', getVal(`${p}_ges_steuernummer`));
       addField('Vertreter', [getVal(`${p}_vertr_anrede`), getVal(`${p}_vertr_vorname`), getVal(`${p}_vertr_nachname`)].filter(Boolean).join(' '));
       addField('Rolle Vertreter', getVal(`${p}_vertr_rolle`));
     }
@@ -2618,6 +2631,7 @@ async function generatePDF() {
   addField('Anmerkungen', getVal('anmerkungen'));
   addField('Ausfüllende/r', getVal('ausfueller_name'));
   addField('E-Mail', getVal('ausfueller_email'));
+  addField('Abw. E-Rechnungs-E-Mail', getVal('rechnung_email_abw'));
   addField('Telefon', getVal('ausfueller_tel'));
   addField('Bevorzugter Kontaktweg', getVal('kontaktweg'));
   addField('Beauftragung', getVal('beauftragung'));
@@ -2688,6 +2702,11 @@ async function generatePDF() {
 // ============================================================
 let _submitRunning = false;
 async function submitForm() {
+  const rechnungsEmail = document.getElementById('rechnung_email_abw');
+  if (!rechnungsEmail.checkValidity()) {
+    rechnungsEmail.reportValidity();
+    return;
+  }
   if (_submitRunning) return;
   _submitRunning = true;
   try {
@@ -2972,6 +2991,7 @@ function sendDirectUpload(btn) {
   const inputs = form.querySelectorAll('input, select, textarea');
   inputs.forEach(el => {
     if (!el.name || el.name.startsWith('_')) return;
+    if (el.hasAttribute('data-grund-zusatzdatum') && (window.__lastPdfBlob)) return;
     if (el.type === 'radio' && !el.checked) return;
     if (el.type === 'checkbox' && !el.checked) return;
     if (!el.value || el.value.trim() === '') return;
@@ -2983,7 +3003,10 @@ function sendDirectUpload(btn) {
       if (parent.style.display === 'none') return;
       parent = parent.parentElement;
     }
-    const readable = el.name
+    const steuernummerPartei = el.name.match(/^(vk|ka)_(\d+)_ges_steuernummer$/);
+    const readable = steuernummerPartei
+      ? (steuernummerPartei[1] === 'vk' ? 'Verkäufer ' : 'Käufer ') + steuernummerPartei[2] + ': Steuernummer der Gesellschaft'
+      : el.name === 'rechnung_email_abw' ? 'Abweichende E-Mail-Adresse für E-Rechnungen' : el.name
       .replace(/_/g, ' ')
       .replace(/\b\w/g, c => c.toUpperCase())
       .replace(/^Gb(\d+) Fs(\d+) /, 'Grundbuch $1, Flurstück $2: ')

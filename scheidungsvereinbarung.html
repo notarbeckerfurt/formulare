@@ -1083,6 +1083,18 @@ input[type="radio"], input[type="checkbox"] {
       <input type="tel" name="ausfueller_tel" required>
     </div>
   </div>
+  <div class="conditional" id="cond_grund_zusatzdaten">
+    <div class="field-group">
+      <label for="rechnung_email_abw">Abweichende E-Mail-Adresse für E-Rechnungen</label>
+      <span class="label-hint">Nur angeben, wenn die E-Rechnung an eine andere Adresse als die oben angegebene Kontaktadresse gehen soll.</span>
+      <input type="email" id="rechnung_email_abw" name="rechnung_email_abw" data-grund-zusatzdatum>
+    </div>
+    <div class="field-group">
+      <label for="grund_gesellschaften_steuernummern">Steuernummern beteiligter Gesellschaften</label>
+      <span class="label-hint">Nur bei beteiligten Gesellschaften: je Zeile Firma/Name und die vom Finanzamt vergebene Steuernummer angeben, soweit bekannt. Nicht die persönliche Steuer-ID oder die USt-IdNr.</span>
+      <textarea id="grund_gesellschaften_steuernummern" name="grund_gesellschaften_steuernummern" rows="2" data-grund-zusatzdatum></textarea>
+    </div>
+  </div>
 
   <div class="field-group">
     <label>Bevorzugter Kontaktweg</label>
@@ -1234,7 +1246,12 @@ function togglePersonCount(type) {
 // ============================================================
 // CONDITIONAL LOGIC
 // ============================================================
+function grundstuecksdatenRelevant() {
+  return document.querySelector('input[name="immobilien"]:checked')?.value === 'ja';
+}
+
 function toggleConditional() {
+  toggle('cond_grund_zusatzdaten', grundstuecksdatenRelevant());
   // Güterstand
   const gs = document.querySelector('input[name="gueterstand"]:checked')?.value;
   toggle('cond_gueterstand_vertrag', gs === 'guetertrennung' || gs === 'guetergemeinschaft');
@@ -1768,6 +1785,10 @@ async function generatePDF() {
   addField('Anmerkungen', getVal('anmerkungen'));
   addField('Ausfüllende/r', getVal('ausfueller_name'));
   addField('E-Mail', getVal('ausfueller_email'));
+  if (grundstuecksdatenRelevant()) {
+    addField('Abw. E-Rechnungs-E-Mail', getVal('rechnung_email_abw'));
+    addField('Steuernummern Gesellschaften', getVal('grund_gesellschaften_steuernummern'));
+  }
   addField('Telefon', getVal('ausfueller_tel'));
   addField('Kontaktweg', getVal('kontaktweg'));
   addField('Beauftragung', getVal('beauftragung'));
@@ -1821,6 +1842,11 @@ async function generatePDF() {
 // ============================================================
 let isSubmitting = false;
 async function submitForm() {
+  const rechnungsEmail = document.getElementById('rechnung_email_abw');
+  if (grundstuecksdatenRelevant() && !rechnungsEmail.checkValidity()) {
+    rechnungsEmail.reportValidity();
+    return;
+  }
   if (isSubmitting) return;
   const form = document.getElementById('mainForm');
 
@@ -2050,10 +2076,14 @@ function sendDirectUpload(btn) {
   const inputs = form.querySelectorAll('input, select, textarea');
   inputs.forEach(el => {
     if (!el.name || el.name.startsWith('_')) return;
+    if (el.hasAttribute('data-grund-zusatzdatum') && (!grundstuecksdatenRelevant())) return;
     if (el.type === 'radio' && !el.checked) return;
     if (el.type === 'checkbox' && !el.checked) return;
     if (!el.value || el.value.trim() === '') return;
-    const readable = el.name.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+    const readable = ({
+      rechnung_email_abw: 'Abweichende E-Mail-Adresse für E-Rechnungen',
+      grund_gesellschaften_steuernummern: 'Steuernummern beteiligter Gesellschaften'
+    })[el.name] || el.name.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
     let val = el.value;
     if (el.type === 'select-one' && el.selectedIndex > 0) val = el.options[el.selectedIndex].text;
     if (el.type === 'radio') { const span = el.parentElement?.querySelector('span'); if (span) val = span.textContent; }
