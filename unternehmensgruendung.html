@@ -371,6 +371,10 @@ input[type="radio"], input[type="checkbox"] {
   .form-section { box-shadow: none; break-inside: avoid; }
   body { background: white; }
 }
+
+/* PDF über das Teilen-Menü senden – nur sichtbar, wenn der Browser Dateien teilen kann */
+.pdf-teilen-btn { display: none; }
+html.kann-teilen .pdf-teilen-btn { display: flex; }
 </style>
 </head>
 <body>
@@ -1651,7 +1655,7 @@ function applyPdfFailureFallback() {
   const sendSub = overlay.querySelector('.sendSub');
   if (sendLabel) sendLabel.textContent = 'Formulardaten jetzt direkt senden';
   if (sendSub) sendSub.textContent = 'Übermittlung ohne PDF-Anhang (als Tabelle im E-Mail-Text)';
-  ['btnSendEmail', 'btnDownloadPdf', 'emlOpenHint'].forEach(id => {
+  ['btnSendEmail', 'btnDownloadPdf', 'emlOpenHint', 'btnSharePdf'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.style.display = 'none';
   });
@@ -1703,6 +1707,16 @@ function showSubmitConfirmation() {
         <div style="margin-top:0.75rem;">
 
           <!-- E-Mail mit PDF-Anhang -->
+          <!-- PDF über das Teilen-Menü (v. a. Smartphone/Tablet) -->
+          <button type="button" onclick="teilePdf(this)" id="btnSharePdf" class="pdf-teilen-btn"
+             style="align-items:center;gap:0.75rem;width:100%;background:#142542;color:white;border:none;padding:0.75rem 1rem;border-radius:8px;margin-bottom:0.5rem;font-size:0.9rem;font-weight:600;cursor:pointer;font-family:inherit;transition:background 0.2s;"
+             onmouseover="this.style.background='#1d3461'" onmouseout="this.style.background='#142542'">
+            <span style="font-size:1.2rem;flex-shrink:0;">📤</span>
+            <span style="text-align:left;flex:1;">
+              <span style="display:block;">PDF per E-Mail-App senden</span>
+              <span style="display:block;font-size:0.72rem;font-weight:400;opacity:0.8;margin-top:2px;">Öffnet das Teilen-Menü – Empfänger: info@notar-beck-erfurt.de</span>
+            </span>
+          </button>
           <button onclick="sendEmailWithAttachment(this)" id="btnSendEmail"
              style="display:flex;align-items:center;gap:0.75rem;width:100%;background:#142542;color:white;border:none;padding:0.75rem 1rem;border-radius:8px;margin-bottom:0.5rem;font-size:0.9rem;font-weight:600;cursor:pointer;font-family:inherit;transition:background 0.2s;"
              onmouseover="this.style.background='#1d3461'" onmouseout="this.style.background='#142542'">
@@ -1814,6 +1828,95 @@ function downloadPdfManual(btn) {
   }
 }
 
+// ============================================================
+// VERSAND: Zeitlimit, Hinweis bei langsamer Antwort, ehrliche Meldung
+// formsubmit.co antwortete im Dezember 2026 teils erst nach 50–75 s, und
+// iPhone-Browser (WebKit) brechen Anfragen nach 60 s ab. Ein Abbruch heißt
+// deshalb weder „Werbeblocker“ noch sicher „nichts angekommen“.
+// ============================================================
+const VERSAND_HINWEIS_NACH_MS = 15000;
+const VERSAND_ZEITLIMIT_MS = 90000;
+
+function fetchMitZeitlimit(url, options, onLangsam) {
+  const controller = (typeof AbortController === 'function') ? new AbortController() : null;
+  const opts = Object.assign({}, options, controller ? { signal: controller.signal } : {});
+  const hinweisTimer = setTimeout(() => { try { if (onLangsam) onLangsam(); } catch (e) {} }, VERSAND_HINWEIS_NACH_MS);
+  const abbruchTimer = controller ? setTimeout(() => controller.abort(), VERSAND_ZEITLIMIT_MS) : null;
+  return fetch(url, opts)
+    // Antwort vollständig innerhalb des Zeitlimits lesen
+    .then(r => r.text().then(t => new Response([204, 205, 304].includes(r.status) ? null : t,
+      { status: r.status, statusText: r.statusText, headers: r.headers })))
+    .catch(e => {
+      if (e && e.name === 'AbortError') {
+        const z = new Error('Zeitüberschreitung: keine Antwort innerhalb von ' + Math.round(VERSAND_ZEITLIMIT_MS / 1000) + ' Sekunden');
+        z.name = 'TimeoutError';
+        throw z;
+      }
+      throw e;
+    })
+    .finally(() => {
+      clearTimeout(hinweisTimer);
+      if (abbruchTimer) clearTimeout(abbruchTimer);
+    });
+}
+
+function versandLangsamHinweis(btn) {
+  const sub = btn && btn.querySelector('.sendSub');
+  if (sub) sub.textContent = 'Der Übermittlungsdienst antwortet gerade langsam – bitte warten und die Seite geöffnet lassen …';
+}
+
+// Zeitüberschreitung oder Verbindungsabbruch: Ob die Daten angekommen sind, ist offen.
+function istVersandUnklar(error) {
+  const name = (error && error.name) || '';
+  const msg = ((error && error.message) || '').toLowerCase();
+  return name === 'TimeoutError' || name === 'AbortError'
+    || ['failed to fetch', 'load failed', 'network', 'timed out', 'zeitüberschreitung', 'offline'].some(s => msg.includes(s));
+}
+
+function versandUnklarHinweisHtml() {
+  let html = '⚠️ <strong>Die Übermittlung konnte nicht bestätigt werden.</strong><br>'
+    + 'Der Übermittlungsdienst hat nicht rechtzeitig geantwortet oder die Verbindung wurde unterbrochen. '
+    + 'Möglicherweise sind Ihre Daten trotzdem angekommen.<br>';
+  if (window.__lastPdfBlob) {
+    html += 'Bitte senden Sie uns das PDF zur Sicherheit zusätzlich per E-Mail an <strong>info@notar-beck-erfurt.de</strong> – ein doppelter Eingang ist kein Problem. '
+      + (document.documentElement.classList.contains('kann-teilen')
+        ? 'Am einfachsten geht das unten über <strong>„PDF per E-Mail-App senden“</strong>.'
+        : 'Die Möglichkeiten dazu finden Sie unten.');
+  } else {
+    html += 'Bitte versuchen Sie es später erneut oder schreiben Sie uns an <strong>info@notar-beck-erfurt.de</strong>.';
+  }
+  return html;
+}
+
+// PDF über das Teilen-Menü des Geräts (Web Share API) an die Mail-App geben
+function pdfTeilenMoeglich() {
+  try {
+    if (!navigator.share || !navigator.canShare) return false;
+    const probe = new File(['%PDF-1.3'], 'probe.pdf', { type: 'application/pdf' });
+    return navigator.canShare({ files: [probe] });
+  } catch (e) {
+    return false;
+  }
+}
+if (pdfTeilenMoeglich()) document.documentElement.classList.add('kann-teilen');
+
+async function teilePdf(btn) {
+  const blob = window.__lastPdfBlob;
+  if (!blob) {
+    showToast('Kein PDF vorhanden. Bitte erstellen Sie zuerst ein PDF.', 'error');
+    return;
+  }
+  const name = window.__lastPdfFileName || 'Formular_Notar_Beck.pdf';
+  const file = new File([blob], name, { type: 'application/pdf' });
+  try {
+    await navigator.share({ files: [file], title: name, text: 'Bitte an info@notar-beck-erfurt.de senden.' });
+    showToast('Bitte die E-Mail an info@notar-beck-erfurt.de abschicken.', 'success');
+  } catch (e) {
+    if (e && e.name === 'AbortError') return; // Teilen abgebrochen
+    showToast('Teilen nicht möglich – bitte „PDF auf Gerät speichern“ nutzen.', 'error');
+  }
+}
+
 function sendDirectUpload(btn) {
   const statusDiv = document.getElementById('uploadStatus');
 
@@ -1865,13 +1968,13 @@ function sendDirectUpload(btn) {
     formData.append('Hinweis', 'PDF konnte nicht erzeugt werden – nur Formulardaten übermittelt.');
   }
 
-  fetch('https://formsubmit.co/ajax/info@notar-beck-erfurt.de', {
+  fetchMitZeitlimit('https://formsubmit.co/ajax/info@notar-beck-erfurt.de', {
     method: 'POST',
     headers: {
       'Accept': 'application/json'
     },
     body: formData
-  })
+  }, () => versandLangsamHinweis(btn))
   .then(response => {
     // Robust gegen Nicht-JSON-Antworten (z. B. HTML-Fehlerseite bei Rate-Limit/Wartung)
     return response.text().then(text => {
@@ -1926,11 +2029,11 @@ function sendDirectUpload(btn) {
     // Ausweich-Bereich automatisch aufklappen, damit die E-Mail-Alternative sofort sichtbar ist
     const altDetails = document.querySelector('#submitOverlay details');
     if (altDetails) altDetails.open = true;
-    const isNetworkBlock = errLc.includes('failed to fetch') || errLc.includes('load failed') || errLc.includes('networkerror') || errLc.includes('network error');
+    const isNetworkBlock = istVersandUnklar(error);
     if (errMsg.toLowerCase().includes('confirm') || errMsg.toLowerCase().includes('activate') || errMsg.toLowerCase().includes('verify')) {
       statusDiv.innerHTML = '📧 <strong>Bitte E-Mail-Adresse bestätigen:</strong> Eine Bestätigungsmail wurde an die Kanzlei gesendet. Nach Bestätigung funktioniert die Übermittlung. Bitte versuchen Sie es danach erneut.';
     } else if (isNetworkBlock) {
-      statusDiv.innerHTML = '⚠️ <strong>Die Direkt-Übermittlung wurde blockiert.</strong><br>Sehr wahrscheinlich verhindert ein Werbe-/Virenschutz, eine Browser-Erweiterung oder Ihr Netzwerk die Verbindung.<br>Bitte nutzen Sie die <strong>E-Mail-Variante unten</strong> – diese funktioniert immer.';
+      statusDiv.innerHTML = versandUnklarHinweisHtml();
     } else {
       const safeMsg = document.createElement('span');
       safeMsg.textContent = errMsg || 'Unbekannter Fehler';
