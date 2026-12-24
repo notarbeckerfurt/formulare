@@ -296,6 +296,21 @@ input[type="radio"], input[type="checkbox"] {
   from { opacity: 0; transform: translateY(-8px); }
   to { opacity: 1; transform: translateY(0); }
 }
+/* Person blocks (Kinder) */
+.person-block {
+  background: var(--bg);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  margin: 1rem 0;
+  border: 1px solid var(--border);
+}
+.person-block-title {
+  font-family: Georgia, 'Palatino Linotype', 'Book Antiqua', Palatino, serif;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--primary-light);
+  margin-bottom: 1rem;
+}
 /* === BUTTONS === */
 .btn-row {
   display: flex;
@@ -627,40 +642,77 @@ input[type="radio"], input[type="checkbox"] {
 
   <div class="field-group">
     <label>F&uuml;r wen wird ausgeschlagen? <span class="required">*</span></label>
-    <div class="radio-group" style="flex-direction:column">
-      <label><input type="radio" name="ausschlagung_fuer" value="selbst" onchange="toggleConditional()" required><span>F&uuml;r sich selbst</span></label>
-      <label><input type="radio" name="ausschlagung_fuer" value="minderjaehrig" onchange="toggleConditional()"><span>Als gesetzlicher Vertreter f&uuml;r minderj&auml;hriges Kind</span></label>
+    <span class="label-hint">Mehrfachauswahl m&ouml;glich &ndash; h&auml;ufig wird zugleich f&uuml;r sich selbst und f&uuml;r die minderj&auml;hrigen Kinder ausgeschlagen.</span>
+    <div class="checkbox-group" style="flex-direction:column">
+      <label><input type="checkbox" name="ausschlagung_fuer_selbst" onchange="toggleConditional()"><span>F&uuml;r mich selbst</span></label>
+      <label><input type="checkbox" name="ausschlagung_fuer_kinder" onchange="toggleConditional()"><span>F&uuml;r meine minderj&auml;hrigen Kinder (als gesetzlicher Vertreter)</span></label>
     </div>
   </div>
 
   <div class="conditional" id="cond_minderjaehrig">
-    <div class="field-row">
-      <div class="field-group">
-        <label>Name des Kindes</label>
-        <input type="text" name="kind_name">
-      </div>
-      <div class="field-group">
-        <label>Geburtsdatum des Kindes</label>
-        <input type="date" name="kind_geburtsdatum">
+    <div class="field-group">
+      <label>Anzahl der minderj&auml;hrigen Kinder, f&uuml;r die ausgeschlagen wird</label>
+      <div class="radio-group">
+        <label><input type="radio" name="anz_kinder" value="1" onchange="togglePersonCount('kinder')" checked><span>1</span></label>
+        <label><input type="radio" name="anz_kinder" value="2" onchange="togglePersonCount('kinder')"><span>2</span></label>
+        <label><input type="radio" name="anz_kinder" value="3" onchange="togglePersonCount('kinder')"><span>3</span></label>
+        <label><input type="radio" name="anz_kinder" value="4" onchange="togglePersonCount('kinder')"><span>4</span></label>
       </div>
     </div>
+    <div id="kinder_container"></div>
     <div class="field-group">
-      <label>Ist eine Genehmigung des Familiengerichts erforderlich?</label>
+      <label>&Uuml;ben beide Elternteile die elterliche Sorge gemeinsam aus?</label>
       <div class="radio-group">
-        <label><input type="radio" name="kind_genehmigung" value="ja"><span>Ja</span></label>
-        <label><input type="radio" name="kind_genehmigung" value="nein"><span>Nein</span></label>
-        <label><input type="radio" name="kind_genehmigung" value="unbekannt"><span>Unbekannt</span></label>
+        <label><input type="radio" name="sorge_gemeinsam" value="ja" onchange="toggleConditional()"><span>Ja</span></label>
+        <label><input type="radio" name="sorge_gemeinsam" value="nein" onchange="toggleConditional()"><span>Nein</span></label>
+      </div>
+    </div>
+    <div class="conditional" id="cond_sorge_gemeinsam">
+      <div class="field-row">
+        <div class="field-group">
+          <label>Name des zweiten Elternteils</label>
+          <input type="text" name="elternteil2_name">
+        </div>
+        <div class="field-group">
+          <label>Kontakt des zweiten Elternteils (Telefon / E-Mail)</label>
+          <input type="text" name="elternteil2_kontakt">
+        </div>
+      </div>
+      <div class="info-box">
+        <strong>Hinweis:</strong> Bei gemeinsamer Sorge m&uuml;ssen beide Elternteile die Ausschlagung erkl&auml;ren. Ob zus&auml;tzlich eine familiengerichtliche Genehmigung erforderlich ist, pr&uuml;fen wir f&uuml;r Sie.
       </div>
     </div>
   </div>
 
   <div class="field-group">
-    <label>Wann haben Sie vom Anfall der Erbschaft erfahren?</label>
-    <input type="date" name="kenntnis_datum">
+    <label>Wann haben Sie erfahren, dass Sie als Erbe in Betracht kommen (vom Todesfall und Ihrer Erbenstellung)? <span class="required">*</span></label>
+    <input type="date" name="kenntnis_datum" required>
   </div>
 
   <div class="info-box">
-    <strong>Hinweis:</strong> Die Ausschlagungsfrist betr&auml;gt 6 Wochen ab Kenntnis vom Anfall der Erbschaft (&sect;&nbsp;1944 BGB). Bei Ausl&auml;ndsbezug kann die Frist 6 Monate betragen.
+    <strong>Hinweis:</strong> Die Ausschlagungsfrist betr&auml;gt 6 Wochen ab Kenntnis vom Anfall der Erbschaft (&sect;&nbsp;1944 BGB). Bei Auslandsbezug kann die Frist 6 Monate betragen.
+  </div>
+
+  <div class="field-group">
+    <label>Haben Sie ein Schreiben des Nachlassgerichts erhalten?</label>
+    <span class="label-hint">Das Schreiben hilft uns bei der Bestimmung des Fristbeginns und bei der Adressierung der Ausschlagung.</span>
+    <div class="radio-group">
+      <label><input type="radio" name="gericht_schreiben" value="ja" onchange="toggleConditional()"><span>Ja</span></label>
+      <label><input type="radio" name="gericht_schreiben" value="nein" onchange="toggleConditional()"><span>Nein</span></label>
+    </div>
+  </div>
+  <div class="conditional" id="cond_gericht_schreiben">
+    <div class="field-row">
+      <div class="field-group">
+        <label>Datum des Schreibens</label>
+        <input type="date" name="gericht_schreiben_datum">
+      </div>
+      <div class="field-group">
+        <label>Aktenzeichen des Nachlassgerichts</label>
+        <span class="label-hint">falls im Schreiben angegeben (optional)</span>
+        <input type="text" name="gericht_aktenzeichen">
+      </div>
+    </div>
   </div>
 
   <div class="field-group">
@@ -669,7 +721,6 @@ input[type="radio"], input[type="checkbox"] {
       <option value="">Bitte ausw&auml;hlen</option>
       <option value="ueberschuldung">&#220;berschuldung des Nachlasses</option>
       <option value="persoenliche_gruende">Pers&ouml;nliche Gr&uuml;nde</option>
-      <option value="zugunsten_anderer">Zugunsten eines anderen Erben</option>
       <option value="sonstige">Sonstige</option>
     </select>
   </div>
@@ -757,8 +808,9 @@ input[type="radio"], input[type="checkbox"] {
       <input type="email" name="ausfueller_email" required>
     </div>
     <div class="field-group">
-      <label>Telefon</label>
-      <input type="tel" name="ausfueller_tel">
+      <label>Telefon <span class="required">*</span></label>
+      <span class="label-hint">f&uuml;r kurzfristige R&uuml;ckfragen wegen der 6-Wochen-Frist</span>
+      <input type="tel" name="ausfueller_tel" required>
     </div>
   </div>
 
@@ -781,10 +833,44 @@ input[type="radio"], input[type="checkbox"] {
     Sie k&ouml;nnen es dann <strong>direkt an die Kanzlei senden</strong>, per E-Mail mit Anhang verschicken oder manuell herunterladen.
   </div>
 
+  <div class="subsection-title">Beauftragung</div>
+  <div class="field-group">
+    <label>Beauftragung <span class="required">*</span></label>
+    <div class="radio-group" style="flex-direction:column">
+      <label><input type="radio" name="beauftragung" value="auftrag" required><span>Ich beauftrage Notar Beck mit der Vorbereitung der Erbausschlagung. Mir ist bewusst, dass durch die Bearbeitung Kosten nach dem GNotKG entstehen.</span></label>
+      <label><input type="radio" name="beauftragung" value="vorabinfo"><span>Ich bitte zun&auml;chst nur um eine unverbindliche Vorabinformation / einen R&uuml;ckruf (noch keine kostenpflichtige Beauftragung).</span></label>
+    </div>
+  </div>
+
+  <div class="subsection-title">Terminwunsch</div>
+  <div class="field-group">
+    <div class="radio-group" style="flex-direction:column">
+      <label><input type="radio" name="terminwunsch" value="kein" onchange="toggleConditional()"><span>Keinen besonderen Terminwunsch</span></label>
+      <label><input type="radio" name="terminwunsch" value="vormittags" onchange="toggleConditional()"><span>Terminwunsch vormittags</span></label>
+      <label><input type="radio" name="terminwunsch" value="nachmittags" onchange="toggleConditional()"><span>Terminwunsch nachmittags</span></label>
+    </div>
+  </div>
+  <div class="conditional" id="cond_terminwunsch">
+    <div class="field-row">
+      <div class="field-group">
+        <label>Wunschdatum</label>
+        <input type="date" name="termin_datum">
+      </div>
+      <div class="field-group">
+        <label>Uhrzeit ab</label>
+        <input type="time" name="termin_uhrzeit">
+      </div>
+    </div>
+    <div class="field-group">
+      <label>Sonstige Terminw&uuml;nsche</label>
+      <textarea name="termin_sonstige" rows="2"></textarea>
+    </div>
+  </div>
+
   <div class="field-group" style="margin-top:1.25rem">
     <label>
       <input type="checkbox" name="datenschutz" required style="width:auto; margin-right:0.5rem">
-      Ich habe die <a href="https://www.notar-beck-erfurt.de/datenschutz/" target="_blank" style="color:var(--primary)">Datenschutzhinweise</a> gelesen. <span class="required">*</span>
+      Ich habe die <a href="https://www.notar-beck-erfurt.de/datenschutz/" target="_blank" style="color:var(--primary)">Datenschutzhinweise</a> gelesen. Der Direktversand erfolgt technisch &uuml;ber den Dienst formsubmit.co. <span class="required">*</span>
     </label>
   </div>
 </section>
@@ -819,12 +905,66 @@ input[type="radio"], input[type="checkbox"] {
 
 <script>
 // ============================================================
+// KIND BLOCK GENERATION (minderjährige Kinder)
+// ============================================================
+function generateKindBlock(index) {
+  const prefix = `kind_${index}`;
+  return `
+  <div class="person-block" id="${prefix}_block">
+    <div class="person-block-title">Kind ${index}</div>
+    <div class="field-row">
+      <div class="field-group">
+        <label>Name des Kindes</label>
+        <input type="text" name="${prefix}_name">
+      </div>
+      <div class="field-group">
+        <label>Geburtsdatum des Kindes</label>
+        <input type="date" name="${prefix}_geburtsdatum">
+      </div>
+    </div>
+  </div>`;
+}
+
+function togglePersonCount(type) {
+  const count = parseInt(document.querySelector(`input[name="anz_${type}"]:checked`)?.value || '1');
+  const container = document.getElementById(`${type}_container`);
+  if (!container) return;
+  // Vorhandene Eingaben vor dem Neuaufbau sichern
+  const saved = {};
+  container.querySelectorAll('input, select, textarea').forEach(el => {
+    if (!el.name) return;
+    if (el.type === 'radio') { if (el.checked) saved[el.name] = el.value; }
+    else if (el.type === 'checkbox') { saved[el.name] = el.checked; }
+    else if (el.type !== 'file') { saved[el.name] = el.value; }
+  });
+  container.innerHTML = '';
+  for (let i = 1; i <= count; i++) {
+    container.innerHTML += generateKindBlock(i);
+  }
+  // Gesicherte Eingaben wiederherstellen
+  container.querySelectorAll('input, select, textarea').forEach(el => {
+    if (!el.name || !(el.name in saved)) return;
+    if (el.type === 'radio') { el.checked = (el.value === saved[el.name]); }
+    else if (el.type === 'checkbox') { el.checked = !!saved[el.name]; }
+    else if (el.type !== 'file') { el.value = saved[el.name]; }
+  });
+}
+
+// ============================================================
 // CONDITIONAL LOGIC
 // ============================================================
 function toggleConditional() {
-  // Minderjähriges Kind
-  const af = document.querySelector('input[name="ausschlagung_fuer"]:checked')?.value;
-  toggle('cond_minderjaehrig', af === 'minderjaehrig');
+  // Ausschlagung (auch) für minderjährige Kinder
+  const fk = document.querySelector('input[name="ausschlagung_fuer_kinder"]')?.checked;
+  toggle('cond_minderjaehrig', fk === true);
+
+  // Gemeinsame elterliche Sorge
+  const sg = document.querySelector('input[name="sorge_gemeinsam"]:checked')?.value;
+  toggle('cond_sorge_gemeinsam', sg === 'ja');
+
+  // Schreiben des Nachlassgerichts
+  const gsch = document.querySelector('input[name="gericht_schreiben"]:checked')?.value;
+  toggle('cond_gericht_schreiben', gsch === 'ja');
 
   // Grund Sonstige
   const gr = document.querySelector('[name="ausschlagung_grund"]')?.value;
@@ -833,6 +973,10 @@ function toggleConditional() {
   // Zugunsten
   const zg = document.querySelector('input[name="zugunsten"]:checked')?.value;
   toggle('cond_zugunsten', zg === 'ja');
+
+  // Terminwunsch
+  const tw = document.querySelector('input[name="terminwunsch"]:checked')?.value;
+  toggle('cond_terminwunsch', tw === 'vormittags' || tw === 'nachmittags');
 }
 
 function toggle(id, show) {
@@ -925,6 +1069,25 @@ function restoreForm() {
     });
 
     toggleConditional();
+
+    // Kind-Bloecke gemaess gespeicherter Anzahl neu aufbauen und Daten erneut anwenden
+    togglePersonCount('kinder');
+    setTimeout(() => {
+      Object.entries(data).forEach(([name, value]) => {
+        if (name.startsWith('_')) return;
+        const els = form.querySelectorAll(`[name="${name}"]`);
+        els.forEach(el => {
+          if (el.type === 'radio') {
+            el.checked = (el.value === value);
+          } else if (el.type === 'checkbox') {
+            el.checked = !!value;
+          } else if (el.type !== 'file') {
+            el.value = value;
+          }
+        });
+      });
+      toggleConditional();
+    }, 300);
 
     if (data._savedAt) {
       const d = new Date(data._savedAt);
@@ -1131,14 +1294,30 @@ async function generatePDF() {
 
   // Section III - Ausschlagung
   addTitle('III. Angaben zur Ausschlagung');
-  addField('Ausschlagung f\u00fcr', getVal('ausschlagung_fuer'));
-  const afVal = document.querySelector('input[name="ausschlagung_fuer"]:checked')?.value;
-  if (afVal === 'minderjaehrig') {
-    addField('Kind Name', getVal('kind_name'));
-    addField('Kind Geburtsdatum', getVal('kind_geburtsdatum'));
-    addField('Gerichtsgenehmigung', getVal('kind_genehmigung'));
+  const fuerParts = [];
+  if (document.querySelector('input[name="ausschlagung_fuer_selbst"]')?.checked) fuerParts.push('f\u00fcr mich selbst');
+  if (document.querySelector('input[name="ausschlagung_fuer_kinder"]')?.checked) fuerParts.push('f\u00fcr meine minderj\u00e4hrigen Kinder');
+  addField('Ausschlagung f\u00fcr', fuerParts.join(' und '));
+  if (document.querySelector('input[name="ausschlagung_fuer_kinder"]')?.checked) {
+    const anzKinder = parseInt(document.querySelector('input[name="anz_kinder"]:checked')?.value || '1');
+    addField('Anzahl Kinder', String(anzKinder));
+    for (let i = 1; i <= anzKinder; i++) {
+      const kName = getVal(`kind_${i}_name`);
+      const kGeb = getVal(`kind_${i}_geburtsdatum`);
+      addField(`Kind ${i}`, [kName, kGeb ? 'geb. ' + kGeb : ''].filter(Boolean).join(', '));
+    }
+    addField('Gemeinsame elterl. Sorge', getVal('sorge_gemeinsam'));
+    if (document.querySelector('input[name="sorge_gemeinsam"]:checked')?.value === 'ja') {
+      addField('Zweiter Elternteil', getVal('elternteil2_name'));
+      addField('Kontakt 2. Elternteil', getVal('elternteil2_kontakt'));
+    }
   }
   addField('Kenntnis vom Erbfall', getVal('kenntnis_datum'));
+  addField('Schreiben Nachlassgericht', getVal('gericht_schreiben'));
+  if (document.querySelector('input[name="gericht_schreiben"]:checked')?.value === 'ja') {
+    addField('Datum des Schreibens', getVal('gericht_schreiben_datum'));
+    addField('Aktenzeichen', getVal('gericht_aktenzeichen'));
+  }
   addField('Grund', getVal('ausschlagung_grund'));
   if (document.querySelector('[name="ausschlagung_grund"]')?.value === 'sonstige') {
     addField('Grund (Erl\u00e4uterung)', getVal('ausschlagung_grund_sonstige'));
@@ -1161,6 +1340,14 @@ async function generatePDF() {
   addField('Telefon', getVal('ausfueller_tel'));
   addField('Bemerkungen', getVal('bemerkungen'));
   addField('Kontaktweg', getVal('kontaktweg'));
+  addField('Beauftragung', getVal('beauftragung'));
+  addField('Terminwunsch', getVal('terminwunsch'));
+  const twVal = document.querySelector('input[name="terminwunsch"]:checked')?.value;
+  if (twVal && twVal !== 'kein') {
+    addField('Wunschdatum', getVal('termin_datum'));
+    addField('Uhrzeit', getVal('termin_uhrzeit'));
+    addField('Sonstige Terminwünsche', getVal('termin_sonstige'));
+  }
 
   // Footer on each page
   const totalPages = doc.getNumberOfPages();
@@ -1212,6 +1399,37 @@ async function submitForm() {
 
   const form = document.getElementById('mainForm');
 
+  // Sichtbarkeitsbewusste Pflichtfeld-Validierung
+  const isVisible = el => !!el.offsetParent;
+  const shortLabel = t => t.length > 60 ? t.slice(0, 57) + '\u2026' : t;
+  function getFieldLabelText(f) {
+    const group = f.closest('.field-group');
+    if (group) {
+      for (const lbl of group.querySelectorAll('label')) {
+        if (lbl.querySelector('input, select, textarea')) continue;
+        const clone = lbl.cloneNode(true);
+        clone.querySelectorAll('.required, .label-hint').forEach(n => n.remove());
+        const t = clone.textContent.replace(/\s+/g, ' ').trim();
+        if (t) return shortLabel(t);
+      }
+    }
+    const own = f.closest('label');
+    if (own) {
+      const clone = own.cloneNode(true);
+      clone.querySelectorAll('input, .required, .label-hint').forEach(n => n.remove());
+      const t = clone.textContent.replace(/\s+/g, ' ').trim();
+      if (t) return shortLabel(t);
+    }
+    if (group) {
+      let prev = group.previousElementSibling;
+      while (prev) {
+        if (prev.classList && prev.classList.contains('subsection-title')) return shortLabel(prev.textContent.trim());
+        prev = prev.previousElementSibling;
+      }
+    }
+    return '';
+  }
+
   const requiredFields = form.querySelectorAll('[required]');
   let valid = true;
   let firstInvalid = null;
@@ -1221,17 +1439,17 @@ async function submitForm() {
     if (f.type === 'radio') {
       if (validatedRadioGroups.has(f.name)) return;
       validatedRadioGroups.add(f.name);
-      if (!document.querySelector(`input[name="${f.name}"]:checked`)) {
-        form.querySelectorAll(`input[name="${f.name}"]`).forEach(r => {
-          r.style.outline = '2px solid var(--error)';
-        });
+      const radios = Array.from(form.querySelectorAll(`input[name="${f.name}"]`));
+      if (!radios.some(isVisible)) { radios.forEach(r => { r.style.outline = ''; }); return; }
+      if (!form.querySelector(`input[name="${f.name}"]:checked`)) {
+        radios.forEach(r => { r.style.outline = '2px solid var(--error)'; });
         if (!firstInvalid) firstInvalid = f;
         valid = false;
       } else {
-        form.querySelectorAll(`input[name="${f.name}"]`).forEach(r => {
-          r.style.outline = '';
-        });
+        radios.forEach(r => { r.style.outline = ''; });
       }
+    } else if (!isVisible(f)) {
+      f.style.borderColor = '';
     } else if (!f.value || (f.type === 'checkbox' && !f.checked)) {
       f.style.borderColor = 'var(--error)';
       if (!firstInvalid) firstInvalid = f;
@@ -1241,9 +1459,41 @@ async function submitForm() {
     }
   });
 
+  // Mindestens eine Auswahl bei "Fuer wen wird ausgeschlagen?"
+  const fuerSelbstEl = form.querySelector('input[name="ausschlagung_fuer_selbst"]');
+  const fuerKinderEl = form.querySelector('input[name="ausschlagung_fuer_kinder"]');
+  if (fuerSelbstEl && fuerKinderEl) {
+    if (!fuerSelbstEl.checked && !fuerKinderEl.checked) {
+      fuerSelbstEl.style.outline = '2px solid var(--error)';
+      fuerKinderEl.style.outline = '2px solid var(--error)';
+      valid = false;
+      if (!firstInvalid) firstInvalid = fuerSelbstEl;
+    } else {
+      fuerSelbstEl.style.outline = '';
+      fuerKinderEl.style.outline = '';
+    }
+  }
+
   if (!valid) {
-    showToast('Bitte f\u00fcllen Sie alle Pflichtfelder aus.', 'error');
+    const lblText = firstInvalid ? getFieldLabelText(firstInvalid) : '';
+    showToast(lblText ? `Bitte f\u00fcllen Sie alle Pflichtfelder aus (z. B. \u201e${lblText}").` : 'Bitte f\u00fcllen Sie alle Pflichtfelder aus.', 'error');
     if (firstInvalid) firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
+  }
+
+  // E-Mail-Formatpruefung (sichtbare, ausgefuellte E-Mail-Felder)
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  let firstInvalidEmail = null;
+  form.querySelectorAll('input[type="email"]').forEach(f => {
+    if (!isVisible(f) || !f.value || !f.value.trim()) return;
+    if (!emailRegex.test(f.value.trim())) {
+      f.style.borderColor = 'var(--error)';
+      if (!firstInvalidEmail) firstInvalidEmail = f;
+    }
+  });
+  if (firstInvalidEmail) {
+    showToast('Bitte geben Sie eine g\u00fcltige E-Mail-Adresse ein.', 'error');
+    firstInvalidEmail.scrollIntoView({ behavior: 'smooth', block: 'center' });
     return;
   }
 
@@ -1447,7 +1697,9 @@ function sendDirectUpload(btn) {
       .replace(/\b\w/g, c => c.toUpperCase())
       .replace(/^Erblasser /, 'Erblasser: ')
       .replace(/^Ausschlagender /, 'Ausschlagender: ')
-      .replace(/^Kind /, 'Minderj\u00e4hriges Kind: ')
+      .replace(/^Kind (\d+) /, 'Minderj\u00e4hriges Kind $1: ')
+      .replace(/^Elternteil2 /, 'Zweiter Elternteil: ')
+      .replace(/^Gericht /, 'Nachlassgericht: ')
       .replace(/^Ausfueller /, 'Absender: ');
     let val = (el.type === 'date' && /^\d{4}-\d{2}-\d{2}$/.test(el.value)) ? el.value.split('-').reverse().join('.') : el.value;
     if (el.type === 'select-one' && el.selectedIndex > 0) val = el.options[el.selectedIndex].text;
@@ -1457,42 +1709,41 @@ function sendDirectUpload(btn) {
 
   const absenderName = getValLocal('ausfueller_name') || 'Mandant';
 
-  const payload = {
-    _subject: 'Erbausschlagung \u2013 Formulardaten von ' + absenderName,
-    _template: 'table',
-    _captcha: 'false',
-    _replyto: (document.querySelector('[name="ausfueller_email"]') || document.querySelector('[name$="_email"]') || {}).value || '',
-    'Absender': absenderName,
-    'Formular': 'Erbausschlagung',
-    'Eingangsdatum': new Date().toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }),
-    'Hinweis': 'PDF wurde dem Mandanten zum lokalen Download bereitgestellt.',
-    ...fields
-  };
+  // Formsubmit.co \u2013 Daten als multipart/form-data senden (unterst\u00fctzt Dateianh\u00e4nge)
+  const formData = new FormData();
+  formData.append('_subject', 'Erbausschlagung \u2013 Formulardaten von ' + absenderName);
+  formData.append('_template', 'table');
+  formData.append('_captcha', 'false');
+  formData.append('_replyto', (document.querySelector('[name="ausfueller_email"]') || document.querySelector('[name$="_email"]') || {}).value || '');
+  formData.append('Absender', absenderName);
+  formData.append('Formular', 'Erbausschlagung');
+  formData.append('Eingangsdatum', new Date().toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }));
+  Object.entries(fields).forEach(([key, val]) => formData.append(key, val));
+
+  // PDF als echten Dateianhang mitsenden
+  if (window.__lastPdfBlob) {
+    const pdfFile = new File([window.__lastPdfBlob], window.__lastPdfFileName || 'Erbausschlagung_Beck.pdf', { type: 'application/pdf' });
+    formData.append('attachment', pdfFile);
+  }
 
   function getValLocal(name) {
     const el = document.querySelector(`[name="${name}"]`);
     return el ? el.value : '';
   }
 
-  fetch('https://formsubmit.co/ajax/info@notar-beck-erfurt.de', {
+  // ÜBERGANG: Nicht-ajax-Endpunkt, damit der PDF-Anhang zugestellt wird
+  // (der /ajax/-Endpunkt verwirft Anhänge). mode:'no-cors' → Antwort ist
+  // "opaque"/nicht auslesbar; erfolgreicher Versand löst auf, ein echter
+  // Block (Adblocker/Netzwerk) wirft und landet im catch.
+  fetch('https://formsubmit.co/info@notar-beck-erfurt.de', {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'Accept': 'application/json'
-    },
-    body: JSON.stringify(payload)
+    mode: 'no-cors',
+    body: formData
   })
-  .then(response => {
-    // Robust gegen Nicht-JSON-Antworten (z. B. HTML-Fehlerseite bei Rate-Limit/Wartung)
-    return response.text().then(text => {
-      let data;
-      try {
-        data = JSON.parse(text);
-      } catch (e) {
-        data = { success: 'false', message: response.ok ? 'Unerwartete Antwort vom Server' : ('Server-Fehler ' + response.status) };
-      }
-      return { status: response.status, ok: response.ok, data };
-    });
+  .then(() => {
+    // no-cors liefert eine opaque Response (nicht auslesbar). Aufgelöster
+    // fetch = Anfrage ging raus → als Erfolg behandeln.
+    return { status: 0, ok: true, data: { success: 'true' } };
   })
   .then(({ status, ok, data }) => {
     if (data.success === 'true' || data.success === true) {
@@ -1671,6 +1922,7 @@ function showToast(msg, type = '') {
 // ============================================================
 // INITIALIZATION
 // ============================================================
+togglePersonCount('kinder');
 restoreForm();
 
 // ============================================================

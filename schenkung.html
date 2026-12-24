@@ -180,6 +180,11 @@ input[type="radio"], input[type="checkbox"] { accent-color: var(--primary); widt
   </div>
 
   <div class="conditional" id="cond_immobilie">
+    <div class="info-box" style="border-left:4px solid var(--accent);font-size:0.9rem;">
+      <strong>Empfehlung bei Immobilien:</strong> Für Immobilienübertragungen — insbesondere an Kinder, mit Nießbrauch/Wohnungsrecht, Gegenleistungen oder Auszahlungen an Geschwister — nutzen Sie bitte unser ausführlicheres Formular
+      <a href="grundstuecksueberlassung.html" style="color:var(--primary);font-weight:600">Grundstücksüberlassung</a>.
+      Für einfache Fälle können Sie hier fortfahren.
+    </div>
     <div class="subsection-title">Angaben zur Immobilie</div>
     <div class="field-group">
       <label>Anschrift des Objektes</label>
@@ -207,6 +212,22 @@ input[type="radio"], input[type="checkbox"] { accent-color: var(--primary); widt
       </div>
     </div>
 
+    <div class="subsection-title">Belastungen</div>
+    <div class="field-group">
+      <label>Ist die Immobilie belastet (z. B. Grundschuld)?</label>
+      <div class="radio-group">
+        <label><input type="radio" name="immo_belastet" value="ja" onchange="toggleConditional()"><span>Ja</span></label>
+        <label><input type="radio" name="immo_belastet" value="nein" onchange="toggleConditional()"><span>Nein</span></label>
+        <label><input type="radio" name="immo_belastet" value="unbekannt" onchange="toggleConditional()"><span>Weiß ich nicht</span></label>
+      </div>
+    </div>
+    <div class="conditional" id="cond_immo_belastet">
+      <div class="field-group">
+        <label>Welche Belastungen bestehen?</label>
+        <textarea name="immo_belastet_details" rows="2" placeholder="z.B. Grundschuld der Sparkasse über 100.000 €"></textarea>
+      </div>
+    </div>
+
     <div class="subsection-title">Art des Schenkungsgegenstands</div>
     <div class="field-group">
       <label>Art des Vertragsgegenstands</label>
@@ -231,11 +252,41 @@ input[type="radio"], input[type="checkbox"] { accent-color: var(--primary); widt
     </div>
   </div>
 
+  <div class="conditional" id="cond_geld">
+    <div class="field-group">
+      <label>Zu schenkender Geldbetrag (in Euro)</label>
+      <input type="text" name="geld_betrag" placeholder="€">
+    </div>
+  </div>
+
+  <div class="conditional" id="cond_anteile">
+    <div class="field-group">
+      <label>Firma der Gesellschaft (optional)</label>
+      <input type="text" name="anteile_firma" placeholder="z.B. Mustermann GmbH">
+    </div>
+    <div class="field-row">
+      <div class="field-group">
+        <label>Registergericht und HRB-Nr. (optional)</label>
+        <input type="text" name="anteile_register" placeholder="z.B. Amtsgericht Jena, HRB 12345">
+      </div>
+      <div class="field-group">
+        <label>Nennbetrag / Quote der Anteile (optional)</label>
+        <input type="text" name="anteile_nennbetrag" placeholder="z.B. 12.500 € (50 %)">
+      </div>
+    </div>
+  </div>
+
   <div class="conditional" id="cond_sonstiges_beschreibung">
     <div class="field-group">
       <label>Beschreibung des Schenkungsgegenstands</label>
       <textarea name="sonstiges_beschreibung" rows="4" placeholder="Bitte beschreiben Sie den Schenkungsgegenstand näher (z.B. Betrag, Art der Anteile, Beschreibung des Gegenstands)"></textarea>
     </div>
+  </div>
+
+  <div class="field-group">
+    <label>Ungefährer Wert der Schenkung in EUR (optional)</label>
+    <span class="label-hint">Eine grobe Schätzung genügt — für die Kostenberechnung und die gesetzlich vorgeschriebene Anzeige an das Finanzamt.</span>
+    <input type="text" name="schenkung_wert" placeholder="z.B. 50.000">
   </div>
 </div>
 
@@ -247,6 +298,7 @@ input[type="radio"], input[type="checkbox"] { accent-color: var(--primary); widt
   </div>
   <div class="field-group">
     <label>Anzahl der Schenker</label>
+    <span class="label-hint">Bei mehr als 2 Beteiligten nutzen Sie bitte das Anmerkungsfeld.</span>
     <div class="radio-group">
       <label><input type="radio" name="anz_schenker" value="1" checked="checked" onchange="togglePersonCount('schenker')"><span>1</span></label>
       <label><input type="radio" name="anz_schenker" value="2" onchange="togglePersonCount('schenker')"><span>2</span></label>
@@ -257,8 +309,8 @@ input[type="radio"], input[type="checkbox"] { accent-color: var(--primary); widt
     <div class="person-block-title">Schenker 1</div>
     <div class="field-group"><label>Anrede</label><select name="schenker1_anrede"><option value="">Bitte auswählen</option><option value="herr">Herr</option><option value="frau">Frau</option></select></div>
     <div class="field-row">
-      <div class="field-group"><label>Vorname(n) <span class="required">*</span><span class="label-hint">Alle Vornamen lt. Ausweisdokument</span></label><input type="text" name="schenker1_vorname"></div>
-      <div class="field-group"><label>Nachname <span class="required">*</span></label><input type="text" name="schenker1_nachname"></div>
+      <div class="field-group"><label>Vorname(n) <span class="required">*</span><span class="label-hint">Alle Vornamen lt. Ausweisdokument</span></label><input type="text" name="schenker1_vorname" required></div>
+      <div class="field-group"><label>Nachname <span class="required">*</span></label><input type="text" name="schenker1_nachname" required></div>
     </div>
     <div class="field-row-3">
       <div class="field-group"><label>Geburtsname (falls abweichend)</label><input type="text" name="schenker1_geburtsname"></div>
@@ -296,6 +348,7 @@ input[type="radio"], input[type="checkbox"] { accent-color: var(--primary); widt
   </div>
   <div class="field-group">
     <label>Anzahl der Beschenkten</label>
+    <span class="label-hint">Bei mehr als 2 Beteiligten nutzen Sie bitte das Anmerkungsfeld.</span>
     <div class="radio-group">
       <label><input type="radio" name="anz_beschenkter" value="1" checked="checked" onchange="togglePersonCount('beschenkter')"><span>1</span></label>
       <label><input type="radio" name="anz_beschenkter" value="2" onchange="togglePersonCount('beschenkter')"><span>2</span></label>
@@ -306,8 +359,8 @@ input[type="radio"], input[type="checkbox"] { accent-color: var(--primary); widt
     <div class="person-block-title">Beschenkter 1</div>
     <div class="field-group"><label>Anrede</label><select name="beschenkter1_anrede"><option value="">Bitte auswählen</option><option value="herr">Herr</option><option value="frau">Frau</option></select></div>
     <div class="field-row">
-      <div class="field-group"><label>Vorname(n) <span class="required">*</span><span class="label-hint">Alle Vornamen lt. Ausweisdokument</span></label><input type="text" name="beschenkter1_vorname"></div>
-      <div class="field-group"><label>Nachname <span class="required">*</span></label><input type="text" name="beschenkter1_nachname"></div>
+      <div class="field-group"><label>Vorname(n) <span class="required">*</span><span class="label-hint">Alle Vornamen lt. Ausweisdokument</span></label><input type="text" name="beschenkter1_vorname" required></div>
+      <div class="field-group"><label>Nachname <span class="required">*</span></label><input type="text" name="beschenkter1_nachname" required></div>
     </div>
     <div class="field-row-3">
       <div class="field-group"><label>Geburtsname (falls abweichend)</label><input type="text" name="beschenkter1_geburtsname"></div>
@@ -324,10 +377,6 @@ input[type="radio"], input[type="checkbox"] { accent-color: var(--primary); widt
       <select name="beschenkter1_famstand" onchange="toggleFamstand('beschenkter1')">
         <option value="" selected="selected">Bitte auswählen</option><option value="ledig">ledig</option><option value="verheiratet">verheiratet</option><option value="verwitwet">verwitwet</option><option value="geschieden">geschieden</option><option value="lebenspartnerschaft">in eingetragener Lebenspartnerschaft lebend</option>
       </select>
-    </div>
-    <div class="conditional" id="beschenkter1_ehe">
-      <div class="field-group"><label>Es besteht ein Ehevertrag?</label><div class="radio-group"><label><input type="radio" name="beschenkter1_ehevertrag" value="ja"><span>Ja</span></label><label><input type="radio" name="beschenkter1_ehevertrag" value="nein"><span>Nein</span></label></div></div>
-      <div class="field-group"><label>Güterstand</label><div class="radio-group" style="flex-direction:column"><label><input type="radio" name="beschenkter1_gueterstand" value="zugewinn"><span>(modifizierte) Zugewinngemeinschaft</span></label><label><input type="radio" name="beschenkter1_gueterstand" value="trennung"><span>Gütertrennung</span></label><label><input type="radio" name="beschenkter1_gueterstand" value="gemeinschaft"><span>Gütergemeinschaft</span></label><label><input type="radio" name="beschenkter1_gueterstand" value="ausland"><span>Ausländischer Güterstand</span></label></div></div>
     </div>
     <div class="field-row">
       <div class="field-group"><label>Telefon</label><input type="tel" name="beschenkter1_tel"></div>
@@ -393,17 +442,44 @@ input[type="radio"], input[type="checkbox"] { accent-color: var(--primary); widt
     <div class="field-group"><label>Unter welchen Bedingungen soll das Rückforderungsrecht gelten?</label><textarea name="rueckforderung_details" rows="3" placeholder="z.B. bei Weiterveräußerung, Vorversterben, Vermögensverfall, Insolvenz"></textarea></div>
   </div>
 
+  <div class="subsection-title">Vorweggenommene Erbfolge / Anrechnung</div>
+  <div class="field-group">
+    <label>Erfolgt die Schenkung als vorweggenommene Erbfolge?</label>
+    <div class="radio-group">
+      <label><input type="radio" name="vorweggenommene_erbfolge" value="ja"><span>Ja</span></label>
+      <label><input type="radio" name="vorweggenommene_erbfolge" value="nein"><span>Nein</span></label>
+      <label><input type="radio" name="vorweggenommene_erbfolge" value="unklar"><span>Unklar</span></label>
+    </div>
+  </div>
+  <div class="field-group">
+    <label>Soll die Schenkung auf Erbteil/Pflichtteil des Beschenkten angerechnet werden?</label>
+    <div class="radio-group" style="flex-direction:column">
+      <label><input type="radio" name="anrechnung_erbteil" value="anrechnung"><span>Ja, Anrechnung auf Erbteil/Pflichtteil</span></label>
+      <label><input type="radio" name="anrechnung_erbteil" value="keine"><span>Keine Regelung</span></label>
+      <label><input type="radio" name="anrechnung_erbteil" value="beratung"><span>Beratung gewünscht</span></label>
+    </div>
+  </div>
+  <div class="field-group">
+    <label>Hat der Schenker weitere Kinder, die nicht beschenkt werden?</label>
+    <div class="radio-group">
+      <label><input type="radio" name="weitere_kinder" value="ja"><span>Ja</span></label>
+      <label><input type="radio" name="weitere_kinder" value="nein"><span>Nein</span></label>
+    </div>
+  </div>
+
   <div class="subsection-title">Frühere Schenkungen</div>
   <div class="field-group">
-    <label>Wurde bereits eine Schenkung an den Beschenkten vorgenommen?</label>
+    <label>Wurde innerhalb der letzten 10 Jahre bereits eine Schenkung an den Beschenkten vorgenommen?</label>
+    <span class="label-hint">Gemeint sind frühere Schenkungen vom selben Schenker an denselben Beschenkten.</span>
     <div class="radio-group">
       <label><input type="radio" name="vorherige_schenkung" value="ja" onchange="toggleConditional()"><span>Ja</span></label>
       <label><input type="radio" name="vorherige_schenkung" value="nein" onchange="toggleConditional()"><span>Nein</span></label>
     </div>
   </div>
   <div class="conditional" id="cond_vorherige_schenkung">
+    <div class="info-box">Mehrere Vorschenkungen? Bitte alle im Textfeld aufführen (was, wann, Wert).</div>
     <div class="field-group"><label>Wann erfolgte die frühere Schenkung?</label><input type="text" name="vorherige_schenkung_wann" placeholder="z.B. März 2020"></div>
-    <div class="field-group"><label>Was wurde geschenkt?</label><input type="text" name="vorherige_schenkung_was" placeholder="z.B. Geldbetrag, Grundstück"></div>
+    <div class="field-group"><label>Was wurde geschenkt?</label><textarea name="vorherige_schenkung_was" rows="2" placeholder="z.B. Geldbetrag, Grundstück – bei mehreren Vorschenkungen bitte alle mit was/wann/Wert auflisten"></textarea></div>
     <div class="field-group"><label>Wert der früheren Schenkung (in Euro)</label><input type="text" name="vorherige_schenkung_wert" placeholder="€"></div>
   </div>
 
@@ -438,10 +514,58 @@ input[type="radio"], input[type="checkbox"] { accent-color: var(--primary); widt
       <label><input type="radio" name="kontakt_bevorzugt" value="telefon"><span>per Telefon</span></label>
     </div>
   </div>
+  <div class="subsection-title">Beauftragung</div>
+  <div class="field-group">
+    <label>Beauftragung <span class="required">*</span></label>
+    <div class="radio-group" style="flex-direction:column">
+      <label><input type="radio" name="beauftragung" value="auftrag" required><span>Ich beauftrage Notar Beck mit der Vorbereitung. Mir ist bewusst, dass durch die Bearbeitung Kosten nach dem GNotKG entstehen.</span></label>
+      <label><input type="radio" name="beauftragung" value="vorabinfo"><span>Ich bitte zunächst nur um eine unverbindliche Vorabinformation / einen Rückruf.</span></label>
+    </div>
+  </div>
+
+  <div class="subsection-title">Versand des Entwurfs</div>
+  <div class="field-row">
+    <div class="field-group">
+      <label>Versand an Schenker</label>
+      <div class="radio-group">
+        <label><input type="radio" name="versand_schenker" value="email" checked="checked"><span>per E-Mail</span></label>
+        <label><input type="radio" name="versand_schenker" value="post"><span>per Post</span></label>
+      </div>
+    </div>
+    <div class="field-group">
+      <label>Versand an Beschenkten</label>
+      <div class="radio-group">
+        <label><input type="radio" name="versand_beschenkter" value="email" checked="checked"><span>per E-Mail</span></label>
+        <label><input type="radio" name="versand_beschenkter" value="post"><span>per Post</span></label>
+      </div>
+    </div>
+  </div>
+
+  <div class="subsection-title">Terminwunsch</div>
+  <div class="field-group">
+    <div class="radio-group" style="flex-direction:column">
+      <label><input type="radio" name="terminwunsch" value="kein" checked="checked" onchange="toggleConditional()"><span>Keinen besonderen Terminwunsch</span></label>
+      <label><input type="radio" name="terminwunsch" value="vormittags" onchange="toggleConditional()"><span>Terminwunsch: vormittags</span></label>
+      <label><input type="radio" name="terminwunsch" value="nachmittags" onchange="toggleConditional()"><span>Terminwunsch: nachmittags</span></label>
+    </div>
+  </div>
+  <div class="conditional" id="cond_terminwunsch">
+    <div class="field-row">
+      <div class="field-group">
+        <label>Wunschdatum</label>
+        <input type="date" name="termin_datum">
+      </div>
+      <div class="field-group">
+        <label>Uhrzeit ab</label>
+        <input type="text" name="termin_uhrzeit" placeholder="z.B. 10:00">
+      </div>
+    </div>
+  </div>
+
   <div class="field-group">
     <label>
       <input type="checkbox" name="datenschutz" required style="width:auto; margin-right:0.5rem">
-      Ich habe die <a href="https://www.notar-beck-erfurt.de/datenschutz/" target="_blank" style="color:var(--primary)">Datenschutzhinweise</a> gelesen. <span class="required">*</span>
+      Ich habe die <a href="https://www.notar-beck-erfurt.de/datenschutz/" target="_blank" style="color:var(--primary)">Datenschutzhinweise</a> gelesen. Der Direktversand erfolgt technisch über den Dienst formsubmit.co. <span class="required">*</span>
     </label>
   </div>
   <div class="btn-row">
@@ -505,8 +629,8 @@ function generatePersonBlock(type, index) {
     <div class="person-block-title">${label} ${index}</div>
     <div class="field-group"><label>Anrede</label><select name="${prefix}_anrede"><option value="">Bitte auswählen</option><option value="herr">Herr</option><option value="frau">Frau</option></select></div>
     <div class="field-row">
-      <div class="field-group"><label>Vorname(n) <span class="required">*</span><span class="label-hint">Alle Vornamen lt. Ausweisdokument</span></label><input type="text" name="${prefix}_vorname"></div>
-      <div class="field-group"><label>Nachname <span class="required">*</span></label><input type="text" name="${prefix}_nachname"></div>
+      <div class="field-group"><label>Vorname(n) <span class="required">*</span><span class="label-hint">Alle Vornamen lt. Ausweisdokument</span></label><input type="text" name="${prefix}_vorname" required></div>
+      <div class="field-group"><label>Nachname <span class="required">*</span></label><input type="text" name="${prefix}_nachname" required></div>
     </div>
     <div class="field-row-3">
       <div class="field-group"><label>Geburtsname (falls abweichend)</label><input type="text" name="${prefix}_geburtsname"></div>
@@ -524,10 +648,12 @@ function generatePersonBlock(type, index) {
         <option value="">Bitte auswählen</option><option value="ledig">ledig</option><option value="verheiratet">verheiratet</option><option value="verwitwet">verwitwet</option><option value="geschieden">geschieden</option><option value="lebenspartnerschaft">in eingetragener Lebenspartnerschaft lebend</option>
       </select>
     </div>
+    ${type === 'schenker' ? `
     <div class="conditional" id="${prefix}_ehe">
       <div class="field-group"><label>Es besteht ein Ehevertrag?</label><div class="radio-group"><label><input type="radio" name="${prefix}_ehevertrag" value="ja"><span>Ja</span></label><label><input type="radio" name="${prefix}_ehevertrag" value="nein"><span>Nein</span></label></div></div>
       <div class="field-group"><label>Güterstand</label><div class="radio-group" style="flex-direction:column"><label><input type="radio" name="${prefix}_gueterstand" value="zugewinn"><span>(modifizierte) Zugewinngemeinschaft</span></label><label><input type="radio" name="${prefix}_gueterstand" value="trennung"><span>Gütertrennung</span></label><label><input type="radio" name="${prefix}_gueterstand" value="gemeinschaft"><span>Gütergemeinschaft</span></label><label><input type="radio" name="${prefix}_gueterstand" value="ausland"><span>Ausländischer Güterstand</span></label></div></div>
     </div>
+    ` : ''}
     <div class="field-row">
       <div class="field-group"><label>Telefon</label><input type="tel" name="${prefix}_tel"></div>
       <div class="field-group"><label>E-Mail</label><input type="email" name="${prefix}_email"></div>
@@ -794,9 +920,10 @@ function restoreGrundbuchBlaetter(data) {
 function toggleConditional() {
   const sg = document.querySelector('[name="schenkungsgegenstand"]')?.value;
   const isImmo = sg === 'immobilie';
-  const isSonstiges = sg === 'geld' || sg === 'anteile' || sg === 'sonstiges';
   toggle('cond_immobilie', isImmo);
-  toggle('cond_sonstiges_beschreibung', isSonstiges);
+  toggle('cond_geld', sg === 'geld');
+  toggle('cond_anteile', sg === 'anteile');
+  toggle('cond_sonstiges_beschreibung', sg === 'sonstiges');
 
   const gb = document.querySelector('input[name="grundbuch_bekannt"]:checked')?.value;
   toggle('cond_grundbuch', gb === 'ja');
@@ -817,6 +944,12 @@ function toggleConditional() {
 
   const vorherige = document.querySelector('input[name="vorherige_schenkung"]:checked')?.value;
   toggle('cond_vorherige_schenkung', vorherige === 'ja');
+
+  const belastet = document.querySelector('input[name="immo_belastet"]:checked')?.value;
+  toggle('cond_immo_belastet', belastet === 'ja');
+
+  const termin = document.querySelector('input[name="terminwunsch"]:checked')?.value;
+  toggle('cond_terminwunsch', !!termin && termin !== 'kein');
 
   // Verwandtschaft sonstige
   ['beschenkter1', 'beschenkter2'].forEach(p => {
@@ -1116,12 +1249,23 @@ async function generatePDF() {
         }
       }
     }
+    addField('Immobilie belastet', getRadio('immo_belastet'));
+    if (getRadio('immo_belastet').toLowerCase().includes('ja')) {
+      addField('Belastungen', getVal('immo_belastet_details'));
+    }
     addField('Vertragsgegenstand', getVal('kaufgegenstand'));
     if (document.querySelector('[name="kaufgegenstand"]')?.value === 'eigentumswohnung') addField('Wohnungsnr.', getVal('etw_nr'));
     if (document.querySelector('[name="kaufgegenstand"]')?.value === 'sonstiges_immo') addField('Beschreibung', getVal('sonstiges_immo_beschreibung'));
-  } else if (sg === 'geld' || sg === 'anteile' || sg === 'sonstiges') {
+  } else if (sg === 'geld') {
+    addField('Geldbetrag', getVal('geld_betrag') ? getVal('geld_betrag') + ' €' : '');
+  } else if (sg === 'anteile') {
+    addField('Firma', getVal('anteile_firma'));
+    addField('Registergericht/HRB', getVal('anteile_register'));
+    addField('Nennbetrag/Quote', getVal('anteile_nennbetrag'));
+  } else if (sg === 'sonstiges') {
     addField('Beschreibung', getVal('sonstiges_beschreibung'));
   }
+  addField('Ungefährer Wert', getVal('schenkung_wert') ? getVal('schenkung_wert') + ' €' : '');
 
   // Section II - Schenker
   addTitle('II. Angaben zum Schenker');
@@ -1159,11 +1303,6 @@ async function generatePDF() {
     addField('Geburtsort', getVal(`${p}_geburtsort`));
     addField('Anschrift', [getVal(`${p}_strasse`), getVal(`${p}_plz`), getVal(`${p}_ort`)].filter(Boolean).join(', '));
     addField('Familienstand', getVal(`${p}_famstand`));
-    const famstandBesch = document.querySelector(`[name="${p}_famstand"]`)?.value;
-    if (famstandBesch === 'verheiratet' || famstandBesch === 'lebenspartnerschaft') {
-      addField('Ehevertrag', getRadio(`${p}_ehevertrag`));
-      addField('Güterstand', getRadio(`${p}_gueterstand`));
-    }
     addField('Telefon', getVal(`${p}_tel`));
     addField('E-Mail', getVal(`${p}_email`));
     addField('Steuer-ID', getVal(`${p}_steuerid`));
@@ -1190,7 +1329,10 @@ async function generatePDF() {
   if (getRadio('rueckforderung').toLowerCase().includes('ja')) {
     addField('Bedingungen', getVal('rueckforderung_details'));
   }
-  addField('Frühere Schenkung', getRadio('vorherige_schenkung'));
+  addField('Vorweggen. Erbfolge', getRadio('vorweggenommene_erbfolge'));
+  addField('Anrechnung Erbteil', getRadio('anrechnung_erbteil'));
+  addField('Weitere Kinder', getRadio('weitere_kinder'));
+  addField('Frühere Schenkung (10 J.)', getRadio('vorherige_schenkung'));
   if (getRadio('vorherige_schenkung').toLowerCase().includes('ja')) {
     addField('Wann', getVal('vorherige_schenkung_wann'));
     addField('Was', getVal('vorherige_schenkung_was'));
@@ -1205,6 +1347,15 @@ async function generatePDF() {
   addField('Telefon', getVal('ausfueller_tel'));
   addField('Sonstiges', getVal('anmerkungen'));
   addField('Kontaktaufnahme', getRadio('kontakt_bevorzugt'));
+  addField('Beauftragung', getRadio('beauftragung'));
+  addField('Versand an Schenker', getRadio('versand_schenker'));
+  addField('Versand an Beschenkte', getRadio('versand_beschenkter'));
+  addField('Terminwunsch', getRadio('terminwunsch'));
+  const twVal = document.querySelector('input[name="terminwunsch"]:checked')?.value;
+  if (twVal && twVal !== 'kein') {
+    addField('Wunschdatum', getVal('termin_datum'));
+    addField('Uhrzeit', getVal('termin_uhrzeit'));
+  }
 
   // Footer
   const totalPages = doc.getNumberOfPages();
@@ -1254,25 +1405,89 @@ async function generatePDF() {
 // ============================================================
 // SUBMIT FORM
 // ============================================================
+// Label-Text eines Feldes für Fehlermeldungen ermitteln
+function getFieldLabel(f) {
+  const fg = f.closest('.field-group');
+  let lbl = fg ? fg.querySelector(':scope > label') : null;
+  if (!lbl) lbl = f.closest('label');
+  if (!lbl && fg) lbl = fg.querySelector('label');
+  if (!lbl) return '';
+  const clone = lbl.cloneNode(true);
+  clone.querySelectorAll('.label-hint, .required, input').forEach(n => n.remove());
+  let text = clone.textContent.replace(/\s+/g, ' ').trim();
+  if (text.length > 60) text = text.slice(0, 57) + '…';
+  return text;
+}
+
 let isSubmitting = false;
 
 async function submitForm() {
   if (isSubmitting) return;
   const form = document.getElementById('mainForm');
+  // Sichtbarkeitsbewusste Pflichtfeld-Validierung: ausgeblendete Felder werden übersprungen
+  const isVisible = el => !!el.offsetParent;
   const requiredFields = form.querySelectorAll('[required]');
   let valid = true;
   let firstInvalid = null;
+  const checkedRadioGroups = new Set();
   requiredFields.forEach(f => {
-    if (!f.value || (f.type === 'checkbox' && !f.checked)) {
+    if (f.type === 'radio') {
+      if (checkedRadioGroups.has(f.name)) return;
+      checkedRadioGroups.add(f.name);
+      const radios = Array.from(form.querySelectorAll(`input[name="${f.name}"]`));
+      if (!radios.some(isVisible)) return; // Gruppe komplett unsichtbar → nicht prüfen
+      const groupChecked = form.querySelector(`input[name="${f.name}"]:checked`);
+      if (!groupChecked) {
+        f.closest('.radio-group')?.querySelectorAll('label').forEach(l => l.style.borderColor = 'var(--error)');
+        if (!firstInvalid) firstInvalid = f;
+        valid = false;
+      } else {
+        f.closest('.radio-group')?.querySelectorAll('label').forEach(l => l.style.borderColor = '');
+      }
+    } else if (f.type === 'checkbox') {
+      if (!isVisible(f)) return;
+      if (!f.checked) {
+        const lbl = f.closest('label');
+        if (lbl) { lbl.style.color = 'var(--error)'; lbl.style.fontWeight = '700'; }
+        if (!firstInvalid) firstInvalid = f;
+        valid = false;
+      } else {
+        const lbl = f.closest('label');
+        if (lbl) { lbl.style.color = ''; lbl.style.fontWeight = ''; }
+      }
+    } else {
+      if (!isVisible(f)) return;
+      if (!f.value) {
+        f.style.borderColor = 'var(--error)';
+        if (!firstInvalid) firstInvalid = f;
+        valid = false;
+      } else {
+        f.style.borderColor = '';
+      }
+    }
+  });
+
+  // E-Mail-Format aller sichtbaren, ausgefüllten E-Mail-Felder prüfen (Formular hat novalidate)
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  form.querySelectorAll('input[type="email"]').forEach(f => {
+    if (!isVisible(f)) return;
+    const v = (f.value || '').trim();
+    if (v && !emailRegex.test(v)) {
       f.style.borderColor = 'var(--error)';
       if (!firstInvalid) firstInvalid = f;
       valid = false;
-    } else {
-      f.style.borderColor = '';
     }
   });
+
   if (!valid) {
-    showToast('Bitte füllen Sie alle Pflichtfelder aus.', 'error');
+    if (firstInvalid && firstInvalid.type === 'email' && (firstInvalid.value || '').trim()) {
+      showToast('Bitte geben Sie eine gültige E-Mail-Adresse ein.', 'error');
+    } else {
+      const lblText = firstInvalid ? getFieldLabel(firstInvalid) : '';
+      showToast(lblText
+        ? `Bitte füllen Sie alle Pflichtfelder aus (z. B. „${lblText}").`
+        : 'Bitte füllen Sie alle Pflichtfelder aus.', 'error');
+    }
     if (firstInvalid) firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
     return;
   }
@@ -1345,7 +1560,7 @@ function showSubmitConfirmation() {
       </h2>
 
       <p style="color:#5a5a5a;font-size:0.9rem;margin:0.5rem 0 1.25rem;line-height:1.5;">
-        Jetzt das PDF direkt an die Kanzlei übermitteln:
+        Ihre Formulardaten werden direkt an die Kanzlei übermittelt – das ausgefüllte PDF wird als Anhang mitgesendet. Zusätzlich steht es Ihnen als Download für Ihre Unterlagen bereit.
       </p>
 
       <div style="margin:0 0 1.25rem;">
@@ -1485,6 +1700,8 @@ function sendDirectUpload(btn) {
     if (el.type === 'radio' && !el.checked) return;
     if (el.type === 'checkbox' && !el.checked) return;
     if (!el.value || el.value.trim() === '') return;
+    // Felder in ausgeblendeten Bereichen nicht mitsenden
+    if (el.closest('.conditional:not(.visible)')) return;
 
     const readable = el.name
       .replace(/_/g, ' ')
@@ -1493,6 +1710,7 @@ function sendDirectUpload(btn) {
       .replace(/^Gb(\d+) /, 'Grundbuch $1: ')
       .replace(/^Schenker(\d+) /, 'Schenker $1: ')
       .replace(/^Beschenkter(\d+) /, 'Beschenkter $1: ')
+      .replace(/^Immo /, 'Immobilie: ')
       .replace(/^Ausfueller /, 'Absender: ');
 
     let val = (el.type === 'date' && /^\d{4}-\d{2}-\d{2}$/.test(el.value)) ? el.value.split('-').reverse().join('.') : el.value;
@@ -1509,37 +1727,36 @@ function sendDirectUpload(btn) {
 
   const absenderName = ((form.querySelector('[name="ausfueller_name"]') || {}).value || 'Mandant').trim() || 'Mandant';
 
-  const payload = {
-    _subject: 'Schenkungsvertrag – Formulardaten von ' + absenderName,
-    _template: 'table',
-    _captcha: 'false',
-    _replyto: (document.querySelector('[name="ausfueller_email"]') || document.querySelector('[name$="_email"]') || {}).value || '',
-    'Absender': absenderName,
-    'Formular': 'Schenkungsvertrag',
-    'Eingangsdatum': new Date().toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }),
-    'Hinweis': 'PDF wurde dem Mandanten zum lokalen Download bereitgestellt.',
-    ...fields
-  };
+  // Formsubmit.co – Daten als multipart/form-data senden (unterstützt Dateianhänge)
+  const formData = new FormData();
+  formData.append('_subject', 'Schenkungsvertrag – Formulardaten von ' + absenderName);
+  formData.append('_template', 'table');
+  formData.append('_captcha', 'false');
+  formData.append('_replyto', (document.querySelector('[name="ausfueller_email"]') || document.querySelector('[name$="_email"]') || {}).value || '');
+  formData.append('Absender', absenderName);
+  formData.append('Formular', 'Schenkungsvertrag');
+  formData.append('Eingangsdatum', new Date().toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }));
+  Object.entries(fields).forEach(([key, val]) => formData.append(key, val));
 
-  fetch('https://formsubmit.co/ajax/info@notar-beck-erfurt.de', {
+  // PDF als echten Dateianhang mitsenden
+  if (window.__lastPdfBlob) {
+    const pdfFile = new File([window.__lastPdfBlob], window.__lastPdfFileName || 'Schenkungsvertrag_Beck.pdf', { type: 'application/pdf' });
+    formData.append('attachment', pdfFile);
+  }
+
+  // ÜBERGANG: Nicht-ajax-Endpunkt, damit der PDF-Anhang zugestellt wird
+  // (der /ajax/-Endpunkt verwirft Anhänge). mode:'no-cors' → Antwort ist
+  // "opaque"/nicht auslesbar; erfolgreicher Versand löst auf, ein echter
+  // Block (Adblocker/Netzwerk) wirft und landet im catch.
+  fetch('https://formsubmit.co/info@notar-beck-erfurt.de', {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'Accept': 'application/json'
-    },
-    body: JSON.stringify(payload)
+    mode: 'no-cors',
+    body: formData
   })
-  .then(response => {
-    // Robust gegen Nicht-JSON-Antworten (z. B. HTML-Fehlerseite bei Rate-Limit/Wartung)
-    return response.text().then(text => {
-      let data;
-      try {
-        data = JSON.parse(text);
-      } catch (e) {
-        data = { success: 'false', message: response.ok ? 'Unerwartete Antwort vom Server' : ('Server-Fehler ' + response.status) };
-      }
-      return { status: response.status, ok: response.ok, data };
-    });
+  .then(() => {
+    // no-cors liefert eine opaque Response (nicht auslesbar). Aufgelöster
+    // fetch = Anfrage ging raus → als Erfolg behandeln.
+    return { status: 0, ok: true, data: { success: 'true' } };
   })
   .then(({ status, ok, data }) => {
     if (data.success === 'true' || data.success === true) {

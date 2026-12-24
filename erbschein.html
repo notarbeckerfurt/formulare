@@ -512,8 +512,25 @@ input[type="radio"], input[type="checkbox"] {
     </div>
   </div>
 
+  <div class="field-group" style="margin-top:1.5rem">
+    <label>Wofür wird der Erbschein benötigt? (optional)</label>
+    <span class="label-hint">Mehrfachauswahl möglich – hilft uns bei der Prüfung, ob ein Erbschein überhaupt erforderlich ist.</span>
+    <div class="checkbox-group" style="flex-direction:column">
+      <label><input type="checkbox" name="zweck_grundbuch"><span>Grundbuchberichtigung</span></label>
+      <label><input type="checkbox" name="zweck_bank"><span>Bank / Sparkasse</span></label>
+      <label><input type="checkbox" name="zweck_behoerden"><span>Behörden / Versicherungen</span></label>
+      <label><input type="checkbox" name="zweck_sonstiges" onchange="toggleConditional()"><span>Sonstiges</span></label>
+    </div>
+  </div>
+  <div class="conditional" id="cond_zweck_sonstiges">
+    <div class="field-group">
+      <label>Sonstiger Verwendungszweck</label>
+      <input type="text" name="zweck_sonstiges_text">
+    </div>
+  </div>
+
   <div class="info-box">
-    <strong>Hinweis:</strong> Sofern ein notarielles Testament oder Erbvertrag vorliegt, ist ein Erbschein häufig entbehrlich. Wir beraten Sie gerne, ob in Ihrem Fall ein Erbschein erforderlich ist.
+    <strong>Hinweis:</strong> Sofern ein notarielles Testament oder Erbvertrag vorliegt, ist ein Erbschein häufig entbehrlich – gegenüber Grundbuchamt und Banken genügt dann in der Regel die eröffnete notarielle Verfügung. Wir beraten Sie gerne, ob in Ihrem Fall ein Erbschein erforderlich ist.
   </div>
 </section>
 
@@ -583,13 +600,28 @@ input[type="radio"], input[type="checkbox"] {
 
   <div class="field-group">
     <label>Familienstand zum Zeitpunkt des Todes</label>
-    <select name="erblasser_familienstand">
+    <select name="erblasser_familienstand" onchange="toggleConditional()">
       <option value="">Bitte auswählen</option>
       <option value="ledig">Ledig</option>
       <option value="verheiratet">Verheiratet</option>
       <option value="geschieden">Geschieden</option>
       <option value="verwitwet">Verwitwet</option>
     </select>
+  </div>
+
+  <div class="conditional" id="cond_gueterstand">
+    <div class="field-group">
+      <label>Güterstand der Ehe</label>
+      <span class="label-hint">Der Güterstand bestimmt die Erbquote des Ehegatten.</span>
+      <select name="erblasser_gueterstand">
+        <option value="">Bitte auswählen</option>
+        <option value="zugewinngemeinschaft">Zugewinngemeinschaft (gesetzlicher Regelfall)</option>
+        <option value="guetertrennung">Gütertrennung</option>
+        <option value="guetergemeinschaft">Gütergemeinschaft</option>
+        <option value="ehevertrag">Ehevertrag vorhanden</option>
+        <option value="weiss_nicht">Weiß nicht</option>
+      </select>
+    </div>
   </div>
 
   <div class="field-group">
@@ -738,6 +770,21 @@ input[type="radio"], input[type="checkbox"] {
   </div>
 
   <div id="erben_container"></div>
+
+  <div class="field-group" style="margin-top:1.5rem">
+    <label>Gibt es Personen, die als Erben in Betracht kämen, aber weggefallen sind (z. B. vorverstorbene Kinder, Erbverzicht, Erbunwürdigkeit)?</label>
+    <div class="radio-group">
+      <label><input type="radio" name="weggefallene_erben" value="ja" onchange="toggleConditional()"><span>Ja</span></label>
+      <label><input type="radio" name="weggefallene_erben" value="nein" onchange="toggleConditional()"><span>Nein</span></label>
+    </div>
+  </div>
+  <div class="conditional" id="cond_weggefallene_erben">
+    <div class="field-group">
+      <label>Angaben zu den weggefallenen Personen</label>
+      <span class="label-hint">Name, Grund des Wegfalls (z. B. vorverstorben, Erbverzicht, Erbunwürdigkeit) und ggf. eigene Abkömmlinge der vorverstorbenen Person</span>
+      <textarea name="weggefallene_erben_details" rows="3"></textarea>
+    </div>
+  </div>
 
   <div class="field-group" style="margin-top:1.5rem">
     <label>Haben Erben die Erbschaft ausgeschlagen?</label>
@@ -931,6 +978,7 @@ input[type="radio"], input[type="checkbox"] {
 
   <div class="subsection-title">Beauftragung</div>
   <div class="field-group">
+    <label>Beauftragung <span class="required">*</span></label>
     <div class="radio-group" style="flex-direction:column">
       <label><input type="radio" name="beauftragung" value="auftrag" required><span>Ich beauftrage den Notar, den Erbscheinantrag vorzubereiten. Mir ist bewusst, dass durch die Bearbeitung Kosten entstehen, auch wenn es nicht zur Beurkundung kommt.</span></label>
       <label><input type="radio" name="beauftragung" value="vorabinfo"><span>Ein Erbscheinantrag soll derzeit noch nicht vorbereitet werden. Die vorstehenden Angaben dienen nur der Vorabinformation und Vorbereitung einer Besprechung.</span></label>
@@ -965,7 +1013,7 @@ input[type="radio"], input[type="checkbox"] {
   <div class="field-group">
     <label>
       <input type="checkbox" name="datenschutz" required style="width:auto; margin-right:0.5rem">
-      Ich habe die <a href="https://www.notar-beck-erfurt.de/datenschutz/" target="_blank" style="color:var(--primary)">Datenschutzhinweise</a> gelesen. <span class="required">*</span>
+      Ich habe die <a href="https://www.notar-beck-erfurt.de/datenschutz/" target="_blank" style="color:var(--primary)">Datenschutzhinweise</a> gelesen. Der Direktversand erfolgt technisch über den Dienst formsubmit.co. <span class="required">*</span>
     </label>
   </div>
 </section>
@@ -1004,10 +1052,13 @@ input[type="radio"], input[type="checkbox"] {
 // ============================================================
 function generateErbeBlock(index) {
   const prefix = `erbe_${index}`;
+  const gesetzlich = document.querySelector('input[name="erbfolge"]:checked')?.value === 'gesetzlich';
+  const uebernahmeBtn = index === 1 ? `
+    <button type="button" class="btn btn-secondary btn-sm" style="margin-bottom:1rem" onclick="uebernehmeAntragsteller()">&#8595; Angaben des Antragstellers als Erbe 1 übernehmen</button>` : '';
 
   return `
   <div class="person-block" id="${prefix}_block">
-    <div class="person-block-title">Erbe ${index}</div>
+    <div class="person-block-title">Erbe ${index}</div>${uebernahmeBtn}
 
     <div class="field-row">
       <div class="field-group">
@@ -1042,6 +1093,7 @@ function generateErbeBlock(index) {
 
     <div class="field-group">
       <label>Erbquote</label>
+      <span class="label-hint erbquote-hint"${gesetzlich ? '' : ' style="display:none"'}>Kann leer bleiben – die Quoten ergeben sich aus dem Gesetz.</span>
       <input type="text" name="${prefix}_erbquote" placeholder="z.B. 1/2 oder 50%">
     </div>
 
@@ -1086,12 +1138,48 @@ function togglePersonCount(type) {
 }
 
 // ============================================================
+// ÜBERNAHME ANTRAGSTELLER → ERBE 1
+// ============================================================
+function uebernehmeAntragsteller() {
+  const map = {
+    antragsteller_vorname: 'erbe_1_vorname',
+    antragsteller_nachname: 'erbe_1_nachname',
+    antragsteller_geburtsdatum: 'erbe_1_geburtsdatum',
+    antragsteller_strasse: 'erbe_1_strasse',
+    antragsteller_plz_ort: 'erbe_1_plz_ort'
+  };
+  let copied = false;
+  Object.entries(map).forEach(([src, dst]) => {
+    const s = document.querySelector(`[name="${src}"]`);
+    const d = document.querySelector(`[name="${dst}"]`);
+    if (s && d && s.value) { d.value = s.value; copied = true; }
+  });
+  if (copied) showToast('Angaben des Antragstellers wurden als Erbe 1 übernommen.', 'success');
+  else showToast('Bitte füllen Sie zunächst die Angaben zum Antragsteller (Abschnitt III) aus.', 'error');
+}
+
+// ============================================================
 // CONDITIONAL LOGIC
 // ============================================================
 function toggleConditional() {
   // Erbfolge
   const ef = document.querySelector('input[name="erbfolge"]:checked')?.value;
   toggle('cond_gewillkuert', ef === 'gewillkuert');
+
+  // Erbquote-Hint bei gesetzlicher Erbfolge einblenden
+  document.querySelectorAll('.erbquote-hint').forEach(h => { h.style.display = (ef === 'gesetzlich') ? '' : 'none'; });
+
+  // Verwendungszweck: Sonstiges
+  const zs = document.querySelector('input[name="zweck_sonstiges"]')?.checked;
+  toggle('cond_zweck_sonstiges', zs === true);
+
+  // Güterstand nur bei verheiratet/verwitwet
+  const fs = document.querySelector('select[name="erblasser_familienstand"]')?.value;
+  toggle('cond_gueterstand', fs === 'verheiratet' || fs === 'verwitwet');
+
+  // Weggefallene Erben
+  const wg = document.querySelector('input[name="weggefallene_erben"]:checked')?.value;
+  toggle('cond_weggefallene_erben', wg === 'ja');
 
   // Verfügung eröffnet
   const ve = document.querySelector('input[name="verfuegung_eroeffnet"]:checked')?.value;
@@ -1451,6 +1539,10 @@ async function generatePDF() {
       addField('Aktenzeichen', getVal('eroeffnung_aktenzeichen'));
     }
   }
+  addField('Verwendungszweck', getCheckedCheckboxes('zweck_'));
+  if (document.querySelector('input[name="zweck_sonstiges"]')?.checked) {
+    addField('Sonstiger Zweck', getVal('zweck_sonstiges_text'));
+  }
 
   // Section II - Erblasser
   addTitle('II. Angaben zum Erblasser');
@@ -1463,6 +1555,10 @@ async function generatePDF() {
   addField('Letzte Anschrift', [getVal('erblasser_strasse'), getVal('erblasser_plz_ort')].filter(Boolean).join(', '));
   addField('Staatsangehörigkeit', getVal('erblasser_staatsangehoerigkeit'));
   addField('Familienstand', getVal('erblasser_familienstand'));
+  const fsVal = document.querySelector('select[name="erblasser_familienstand"]')?.value;
+  if (fsVal === 'verheiratet' || fsVal === 'verwitwet') {
+    addField('Güterstand', getVal('erblasser_gueterstand'));
+  }
   addField('Aufenthalt in DE', getVal('erblasser_aufenthalt_de'));
   if (document.querySelector('input[name="erblasser_aufenthalt_de"]:checked')?.value === 'nein') {
     addField('Aufenthaltsland', getVal('erblasser_aufenthalt_land'));
@@ -1497,6 +1593,10 @@ async function generatePDF() {
     addField('Verhältnis', getVal(`${p}_verhaeltnis`));
     addField('Erbquote', getVal(`${p}_erbquote`));
     addField('Anschrift', [getVal(`${p}_strasse`), getVal(`${p}_plz_ort`)].filter(Boolean).join(', '));
+  }
+  addField('Weggefallene Erben', getVal('weggefallene_erben'));
+  if (document.querySelector('input[name="weggefallene_erben"]:checked')?.value === 'ja') {
+    addField('Details Weggefallene', getVal('weggefallene_erben_details'));
   }
   addField('Erbausschlagung', getVal('ausschlagung'));
   if (document.querySelector('input[name="ausschlagung"]:checked')?.value === 'ja') {
@@ -1596,6 +1696,37 @@ async function submitForm() {
   if (isSubmitting) return;
   const form = document.getElementById('mainForm');
 
+  // Sichtbarkeitsbewusste Pflichtfeld-Validierung
+  const isVisible = el => !!el.offsetParent;
+  const shortLabel = t => t.length > 60 ? t.slice(0, 57) + '…' : t;
+  function getFieldLabelText(f) {
+    const group = f.closest('.field-group');
+    if (group) {
+      for (const lbl of group.querySelectorAll('label')) {
+        if (lbl.querySelector('input, select, textarea')) continue;
+        const clone = lbl.cloneNode(true);
+        clone.querySelectorAll('.required, .label-hint').forEach(n => n.remove());
+        const t = clone.textContent.replace(/\s+/g, ' ').trim();
+        if (t) return shortLabel(t);
+      }
+    }
+    const own = f.closest('label');
+    if (own) {
+      const clone = own.cloneNode(true);
+      clone.querySelectorAll('input, .required, .label-hint').forEach(n => n.remove());
+      const t = clone.textContent.replace(/\s+/g, ' ').trim();
+      if (t) return shortLabel(t);
+    }
+    if (group) {
+      let prev = group.previousElementSibling;
+      while (prev) {
+        if (prev.classList && prev.classList.contains('subsection-title')) return shortLabel(prev.textContent.trim());
+        prev = prev.previousElementSibling;
+      }
+    }
+    return '';
+  }
+
   const requiredFields = form.querySelectorAll('[required]');
   let valid = true;
   let firstInvalid = null;
@@ -1604,14 +1735,18 @@ async function submitForm() {
     if (f.type === 'radio') {
       if (validatedRadioGroups.has(f.name)) return;
       validatedRadioGroups.add(f.name);
+      const radios = Array.from(form.querySelectorAll(`input[name="${f.name}"]`));
+      if (!radios.some(isVisible)) { radios.forEach(r => r.style.outline = ''); return; }
       const checked = form.querySelector(`input[name="${f.name}"]:checked`);
       if (!checked) {
         f.style.outline = '2px solid var(--error)';
         valid = false;
         if (!firstInvalid) firstInvalid = f;
       } else {
-        form.querySelectorAll(`input[name="${f.name}"]`).forEach(r => r.style.outline = '');
+        radios.forEach(r => r.style.outline = '');
       }
+    } else if (!isVisible(f)) {
+      f.style.borderColor = '';
     } else if (!f.value || (f.type === 'checkbox' && !f.checked)) {
       f.style.borderColor = 'var(--error)';
       valid = false;
@@ -1622,8 +1757,25 @@ async function submitForm() {
   });
 
   if (!valid) {
-    showToast('Bitte füllen Sie alle Pflichtfelder aus.', 'error');
+    const lblText = firstInvalid ? getFieldLabelText(firstInvalid) : '';
+    showToast(lblText ? `Bitte füllen Sie alle Pflichtfelder aus (z. B. „${lblText}").` : 'Bitte füllen Sie alle Pflichtfelder aus.', 'error');
     if (firstInvalid) firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
+  }
+
+  // E-Mail-Formatprüfung (sichtbare, ausgefüllte E-Mail-Felder)
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  let firstInvalidEmail = null;
+  form.querySelectorAll('input[type="email"]').forEach(f => {
+    if (!isVisible(f) || !f.value || !f.value.trim()) return;
+    if (!emailRegex.test(f.value.trim())) {
+      f.style.borderColor = 'var(--error)';
+      if (!firstInvalidEmail) firstInvalidEmail = f;
+    }
+  });
+  if (firstInvalidEmail) {
+    showToast('Bitte geben Sie eine gültige E-Mail-Adresse ein.', 'error');
+    firstInvalidEmail.scrollIntoView({ behavior: 'smooth', block: 'center' });
     return;
   }
 
@@ -1703,7 +1855,7 @@ function showSubmitConfirmation() {
           <span style="font-size:1.4rem;flex-shrink:0;" class="sendIcon">🚀</span>
           <span style="text-align:left;flex:1;">
             <span style="display:block;" class="sendLabel">Jetzt direkt an Notar Beck senden</span>
-            <span style="display:block;font-size:0.75rem;font-weight:400;opacity:0.85;margin-top:2px;" class="sendSub">Formulardaten werden sofort an die Kanzlei übermittelt</span>
+            <span style="display:block;font-size:0.75rem;font-weight:400;opacity:0.85;margin-top:2px;" class="sendSub">Formulardaten und ausgefülltes PDF werden sofort an die Kanzlei übermittelt</span>
           </span>
           <span style="font-size:1.1rem;flex-shrink:0;">→</span>
         </button>
@@ -1834,42 +1986,41 @@ function sendDirectUpload(btn) {
 
   const absenderName = (getValLocal('ausfueller_name')) || 'Mandant';
 
-  const payload = {
-    _subject: 'Erbscheinantrag – Formulardaten von ' + absenderName,
-    _template: 'table',
-    _captcha: 'false',
-    _replyto: (document.querySelector('[name="ausfueller_email"]') || document.querySelector('[name="auftraggeber_email"]') || document.querySelector('[name$="_email"]') || {}).value || '',
-    'Absender': absenderName,
-    'Formular': 'Erbscheinantrag',
-    'Eingangsdatum': new Date().toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }),
-    'Hinweis': 'PDF wurde dem Mandanten zum lokalen Download bereitgestellt.',
-    ...fields
-  };
+  // Formsubmit.co – Daten als multipart/form-data senden (unterstützt Dateianhänge)
+  const formData = new FormData();
+  formData.append('_subject', 'Erbscheinantrag – Formulardaten von ' + absenderName);
+  formData.append('_template', 'table');
+  formData.append('_captcha', 'false');
+  formData.append('_replyto', (document.querySelector('[name="ausfueller_email"]') || document.querySelector('[name="auftraggeber_email"]') || document.querySelector('[name$="_email"]') || {}).value || '');
+  formData.append('Absender', absenderName);
+  formData.append('Formular', 'Erbscheinantrag');
+  formData.append('Eingangsdatum', new Date().toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }));
+  Object.entries(fields).forEach(([key, val]) => formData.append(key, val));
+
+  // PDF als echten Dateianhang mitsenden
+  if (window.__lastPdfBlob) {
+    const pdfFile = new File([window.__lastPdfBlob], window.__lastPdfFileName || 'Erbscheinantrag_Beck.pdf', { type: 'application/pdf' });
+    formData.append('attachment', pdfFile);
+  }
 
   function getValLocal(name) {
     const el = document.querySelector(`[name="${name}"]`);
     return el ? el.value : '';
   }
 
-  fetch('https://formsubmit.co/ajax/info@notar-beck-erfurt.de', {
+  // ÜBERGANG: Nicht-ajax-Endpunkt, damit der PDF-Anhang zugestellt wird
+  // (der /ajax/-Endpunkt verwirft Anhänge). mode:'no-cors' → Antwort ist
+  // "opaque"/nicht auslesbar; erfolgreicher Versand löst auf, ein echter
+  // Block (Adblocker/Netzwerk) wirft und landet im catch.
+  fetch('https://formsubmit.co/info@notar-beck-erfurt.de', {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'Accept': 'application/json'
-    },
-    body: JSON.stringify(payload)
+    mode: 'no-cors',
+    body: formData
   })
-  .then(response => {
-    // Robust gegen Nicht-JSON-Antworten (z. B. HTML-Fehlerseite bei Rate-Limit/Wartung)
-    return response.text().then(text => {
-      let data;
-      try {
-        data = JSON.parse(text);
-      } catch (e) {
-        data = { success: 'false', message: response.ok ? 'Unerwartete Antwort vom Server' : ('Server-Fehler ' + response.status) };
-      }
-      return { status: response.status, ok: response.ok, data };
-    });
+  .then(() => {
+    // no-cors liefert eine opaque Response (nicht auslesbar). Aufgelöster
+    // fetch = Anfrage ging raus → als Erfolg behandeln.
+    return { status: 0, ok: true, data: { success: 'true' } };
   })
   .then(({ status, ok, data }) => {
     if (data.success === 'true' || data.success === true) {

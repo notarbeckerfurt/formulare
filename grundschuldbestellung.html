@@ -431,13 +431,20 @@ input[type="radio"], input[type="checkbox"] {
   <div class="progress-inner">
     <div class="progress-step active" data-section="1" onclick="scrollToSection(1)">I. Schuldner</div>
     <div class="progress-step" data-section="2" onclick="scrollToSection(2)">II. Gl&auml;ubiger</div>
-    <div class="progress-step" data-section="3" onclick="scrollToSection(3)">III. Pfandbesitz</div>
+    <div class="progress-step" data-section="3" onclick="scrollToSection(3)">III. Grundst&uuml;ck/Objekt</div>
     <div class="progress-step" data-section="4" onclick="scrollToSection(4)">IV. Grundschuld</div>
     <div class="progress-step" data-section="5" onclick="scrollToSection(5)">V. Auftrag</div>
   </div>
 </nav>
 
 <main class="container">
+
+<!-- Bank-Wegweiser -->
+<div class="info-box" style="margin:0 0 1.5rem; border-left:4px solid var(--accent); font-size:0.92rem;">
+  <strong>Finanziert eine Bank Ihren Kauf/Ihr Vorhaben?</strong> Dann ben&ouml;tigen Sie dieses Formular <strong>nicht</strong>:
+  Verwenden Sie bitte den Grundschuldbestellungsauftrag, den Sie von Ihrer Bank erhalten, und senden Sie ihn uns per E-Mail.
+  Dieses Formular ist f&uuml;r Grundschulden zugunsten von Privatpersonen gedacht.
+</div>
 
 <!-- Intro -->
 <div class="intro">
@@ -497,7 +504,7 @@ input[type="radio"], input[type="checkbox"] {
 <section class="form-section" id="section-3">
   <div class="section-header">
     <div class="section-number">III</div>
-    <div class="section-title">Angaben zum Pfandbesitz / Grundschuldbestellung</div>
+    <div class="section-title">Angaben zum belasteten Grundst&uuml;ck / Objekt</div>
   </div>
 
   <div class="field-row-3">
@@ -594,8 +601,77 @@ input[type="radio"], input[type="checkbox"] {
   <div class="subsection-title">Grundbuch-Eintragungen</div>
 
   <div class="field-group">
-    <label>Eingetragene/r Eigent&uuml;mer</label>
-    <textarea name="pfand_eigentuemer" rows="3" placeholder="Name(n) der im Grundbuch eingetragenen Eigent&uuml;mer"></textarea>
+    <label>Sind die Darlehensnehmer/Schuldner zugleich die im Grundbuch eingetragenen Eigent&uuml;mer?</label>
+    <div class="radio-group">
+      <label><input type="radio" name="pfand_schuldner_eigentuemer" value="ja" onchange="toggleConditional()"><span>Ja</span></label>
+      <label><input type="radio" name="pfand_schuldner_eigentuemer" value="nein" onchange="toggleConditional()"><span>Nein</span></label>
+    </div>
+  </div>
+
+  <div class="conditional" id="cond_eigentuemer_abweichend">
+    <div class="info-box">
+      <strong>Hinweis:</strong> Die Grundschuld bestellt der Eigent&uuml;mer &ndash; er muss beim Termin mitwirken.
+    </div>
+    <div class="person-block" id="eigentuemer_block">
+      <div class="person-block-title">Eigent&uuml;mer</div>
+
+      <div class="field-group">
+        <label>Anrede</label>
+        <div class="radio-group">
+          <label><input type="radio" name="eigentuemer_anrede" value="Herr"><span>Herr</span></label>
+          <label><input type="radio" name="eigentuemer_anrede" value="Frau"><span>Frau</span></label>
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field-group">
+          <label>Name (Nachname)</label>
+          <input type="text" name="eigentuemer_nachname">
+        </div>
+        <div class="field-group">
+          <label>Vorname</label>
+          <input type="text" name="eigentuemer_vorname">
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label>Geburtsdatum</label>
+        <input type="date" name="eigentuemer_geburtsdatum">
+      </div>
+
+      <div class="field-row">
+        <div class="field-group">
+          <label>Stra&szlig;e / Hausnummer</label>
+          <input type="text" name="eigentuemer_strasse">
+        </div>
+        <div class="field-group">
+          <label>PLZ</label>
+          <input type="text" name="eigentuemer_plz">
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label>Ort</label>
+        <input type="text" name="eigentuemer_ort">
+      </div>
+
+      <div class="field-row">
+        <div class="field-group">
+          <label>Rufnummer</label>
+          <input type="tel" name="eigentuemer_rufnummer">
+        </div>
+        <div class="field-group">
+          <label>E-Mail</label>
+          <input type="email" name="eigentuemer_email">
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label>Weitere Eigent&uuml;mer / Angaben laut Grundbuch</label>
+        <span class="label-hint">z.&nbsp;B. bei mehreren Eigent&uuml;mern: Name(n) wie im Grundbuch eingetragen</span>
+        <textarea name="pfand_eigentuemer" rows="2"></textarea>
+      </div>
+    </div>
   </div>
 
   <div class="field-group">
@@ -622,9 +698,10 @@ input[type="radio"], input[type="checkbox"] {
 
   <div class="field-group">
     <label>Grundschuld-Art</label>
+    <span class="label-hint">Die Briefgrundschuld verursacht zus&auml;tzliche Kosten und ist nur in Sonderf&auml;llen sinnvoll.</span>
     <div class="radio-group">
       <label><input type="radio" name="gs_art" value="mit Brief"><span>Mit Brief (Briefgrundschuld)</span></label>
-      <label><input type="radio" name="gs_art" value="ohne Brief"><span>Ohne Brief (Buchgrundschuld)</span></label>
+      <label><input type="radio" name="gs_art" value="ohne Brief"><span>Ohne Brief (Buchgrundschuld) &ndash; Regelfall</span></label>
     </div>
   </div>
 
@@ -634,21 +711,27 @@ input[type="radio"], input[type="checkbox"] {
       <input type="text" name="gs_hoehe" required placeholder="z.B. 100.000,00">
     </div>
     <div class="field-group">
-      <label>H&ouml;he des Zinssatzes in %</label>
-      <input type="text" name="gs_zinssatz" placeholder="z.B. 5">
+      <label>Dinglicher Grundschuldzins in % p. a.</label>
+      <span class="label-hint">Nicht der Darlehenszins! &Uuml;blich sind 12&ndash;18&nbsp;% als Sicherheitspuffer.</span>
+      <input type="text" name="gs_zinssatz" placeholder="z. B. 15">
     </div>
   </div>
 
   <div class="field-group">
     <label>Rangstelle</label>
+    <span class="label-hint">Bestimmt die Reihenfolge mehrerer Rechte im Grundbuch &ndash; Rang 1 wird im Zweifel zuerst bedient.</span>
     <input type="text" name="gs_rangstelle" placeholder="z.B. 1. Rang, 2. Rang">
   </div>
 
   <div class="subsection-title">Zwangsvollstreckungsunterwerfung</div>
 
+  <div class="info-box">
+    Die Unterwerfung unter die sofortige Zwangsvollstreckung erm&ouml;glicht dem Gl&auml;ubiger die Vollstreckung ohne vorheriges Gerichtsverfahren. Bei besicherten Darlehen ist sie &uuml;blich und wird von Gl&auml;ubigern regelm&auml;&szlig;ig erwartet &ndash; wir erl&auml;utern die Tragweite im Termin.
+  </div>
+
   <div class="field-group">
     <div class="checkbox-group" style="flex-direction:column">
-      <label><input type="checkbox" name="gs_zvu_dinglich"><span>Dinglich (Vollstreckung in den Pfandbesitz)</span></label>
+      <label><input type="checkbox" name="gs_zvu_dinglich"><span>Dinglich (Vollstreckung in das belastete Grundst&uuml;ck / Objekt)</span></label>
       <label><input type="checkbox" name="gs_zvu_persoenlich"><span>Pers&ouml;nlich (Vollstreckung auch in das gesamte Verm&ouml;gen des Schuldners)</span></label>
     </div>
   </div>
@@ -723,15 +806,48 @@ input[type="radio"], input[type="checkbox"] {
     </div>
   </div>
 
+  <div class="subsection-title">Beauftragung <span class="required">*</span></div>
+  <div class="field-group">
+    <div class="radio-group" style="flex-direction:column">
+      <label><input type="radio" name="beauftragung" value="auftrag" required><span>Ich beauftrage Notar Beck mit der Vorbereitung. Mir ist bewusst, dass durch die Bearbeitung Kosten nach dem GNotKG entstehen.</span></label>
+      <label><input type="radio" name="beauftragung" value="vorabinfo"><span>Ich bitte zun&auml;chst nur um eine unverbindliche Vorabinformation / einen R&uuml;ckruf.</span></label>
+    </div>
+  </div>
+
+  <div class="subsection-title">Terminwunsch</div>
+  <div class="field-group">
+    <div class="radio-group" style="flex-direction:column">
+      <label><input type="radio" name="terminwunsch" value="kein" onchange="toggleConditional()"><span>Keinen besonderen Terminwunsch</span></label>
+      <label><input type="radio" name="terminwunsch" value="vormittags" onchange="toggleConditional()"><span>Terminwunsch vormittags</span></label>
+      <label><input type="radio" name="terminwunsch" value="nachmittags" onchange="toggleConditional()"><span>Terminwunsch nachmittags</span></label>
+    </div>
+  </div>
+  <div class="conditional" id="cond_terminwunsch">
+    <div class="field-row">
+      <div class="field-group">
+        <label>Wunschdatum</label>
+        <input type="date" name="termin_datum">
+      </div>
+      <div class="field-group">
+        <label>Uhrzeit ab</label>
+        <input type="time" name="termin_uhrzeit">
+      </div>
+    </div>
+    <div class="field-group">
+      <label>Sonstige Terminw&uuml;nsche</label>
+      <textarea name="termin_sonstige" rows="2"></textarea>
+    </div>
+  </div>
+
   <div class="info-box" style="margin-top:1rem">
-    <strong>So funktioniert die &Uuml;bermittlung:</strong> Nach dem Absenden wird ein PDF erstellt.
-    Sie k&ouml;nnen es dann <strong>direkt an die Kanzlei senden</strong>, per E-Mail mit Anhang verschicken oder manuell herunterladen.
+    <strong>So funktioniert die &Uuml;bermittlung:</strong> Nach dem Absenden werden Ihre <strong>Formulardaten direkt an die Kanzlei &uuml;bermittelt</strong>.
+    Das erstellte PDF erhalten Sie als Download f&uuml;r Ihre Unterlagen; alternativ k&ouml;nnen Sie es per E-Mail mit Anhang verschicken.
   </div>
 
   <div class="field-group">
     <label>
       <input type="checkbox" name="datenschutz" required style="width:auto; margin-right:0.5rem">
-      Ich habe die <a href="https://www.notar-beck-erfurt.de/datenschutz/" target="_blank" style="color:var(--primary)">Datenschutzhinweise</a> gelesen. <span class="required">*</span>
+      Ich habe die <a href="https://www.notar-beck-erfurt.de/datenschutz/" target="_blank" style="color:var(--primary)">Datenschutzhinweise</a> gelesen. Der Direktversand erfolgt technisch &uuml;ber den Dienst formsubmit.co. <span class="required">*</span>
     </label>
   </div>
 </section>
@@ -795,6 +911,7 @@ function generatePersonBlock(index, type) {
       </div>
     </div>
 
+    ${type === 'schuldner' ? `
     <div class="field-row-3">
       <div class="field-group">
         <label>Geburtsname</label>
@@ -825,7 +942,11 @@ function generatePersonBlock(index, type) {
         <label>Staatsangeh\u00f6rigkeit</label>
         <input type="text" name="${prefix}staatsangehoerigkeit" placeholder="falls nicht deutsch">
       </div>
-    </div>
+    </div>` : `
+    <div class="field-group">
+      <label>Geburtsdatum</label>
+      <input type="date" name="${prefix}geburtsdatum">
+    </div>`}
 
     <div class="field-row">
       <div class="field-group">
@@ -909,6 +1030,14 @@ function toggleConditional() {
   // Darlehen Ja/Nein
   const darl = document.querySelector('input[name="gs_darlehen"]:checked')?.value;
   toggle('cond_darlehen_ja', darl === 'ja');
+
+  // Abweichender Eigentümer
+  const se = document.querySelector('input[name="pfand_schuldner_eigentuemer"]:checked')?.value;
+  toggle('cond_eigentuemer_abweichend', se === 'nein');
+
+  // Terminwunsch
+  const tw = document.querySelector('input[name="terminwunsch"]:checked')?.value;
+  toggle('cond_terminwunsch', tw === 'vormittags' || tw === 'nachmittags');
 }
 
 function toggle(id, show) {
@@ -1248,19 +1377,15 @@ async function generatePDF() {
     const p = 'glaeubiger' + i + '_';
     addField('Anrede', getVal(p + 'anrede'));
     addField('Name', [getVal(p + 'vorname'), getVal(p + 'nachname')].filter(Boolean).join(' '));
-    addField('Geburtsname', getVal(p + 'geburtsname'));
-    addField('Geburtsort', getVal(p + 'geburtsort'));
     addField('Geburtsdatum', getVal(p + 'geburtsdatum'));
-    addField('Familienstand', getVal(p + 'familienstand'));
-    addField('Staatsangeh\u00f6rigkeit', getVal(p + 'staatsangehoerigkeit'));
     addField('Anschrift', [getVal(p + 'strasse'), getVal(p + 'plz'), getVal(p + 'ort')].filter(Boolean).join(', '));
     addField('Land', getVal(p + 'land'));
     addField('Rufnummer', getVal(p + 'rufnummer'));
     addField('E-Mail', getVal(p + 'email'));
   }
 
-  // Section III - Pfandbesitz
-  addTitle('III. Angaben zum Pfandbesitz');
+  // Section III - Belastetes Grundstück / Objekt
+  addTitle('III. Angaben zum belasteten Grundstück / Objekt');
   addField('Amtsgericht', getVal('pfand_amtsgericht'));
   addField('Grundbuch von', getVal('pfand_grundbuch_von'));
   addField('Grundbuchblatt', getVal('pfand_grundbuchblatt'));
@@ -1286,7 +1411,17 @@ async function generatePDF() {
     }
   }
 
-  addField('Eigent\u00fcmer', getVal('pfand_eigentuemer'));
+  addField('Schuldner = Eigent\u00fcmer', getVal('pfand_schuldner_eigentuemer'));
+  if (document.querySelector('input[name="pfand_schuldner_eigentuemer"]:checked')?.value === 'nein') {
+    addSubtitle('Abweichender Eigent\u00fcmer');
+    addField('Anrede', getVal('eigentuemer_anrede'));
+    addField('Name', [getVal('eigentuemer_vorname'), getVal('eigentuemer_nachname')].filter(Boolean).join(' '));
+    addField('Geburtsdatum', getVal('eigentuemer_geburtsdatum'));
+    addField('Anschrift', [getVal('eigentuemer_strasse'), getVal('eigentuemer_plz'), getVal('eigentuemer_ort')].filter(Boolean).join(', '));
+    addField('Rufnummer', getVal('eigentuemer_rufnummer'));
+    addField('E-Mail', getVal('eigentuemer_email'));
+    addField('Weitere Eigent\u00fcmer lt. GB', getVal('pfand_eigentuemer'));
+  }
   addField('Belastungen Abt. II', getVal('pfand_belastungen_abt2'));
   addField('Belastungen Abt. III', getVal('pfand_belastungen_abt3'));
 
@@ -1294,7 +1429,7 @@ async function generatePDF() {
   addTitle('IV. Angaben zur Grundschuld');
   addField('Grundschuld-Art', getVal('gs_art'));
   addField('H\u00f6he (EUR)', getVal('gs_hoehe'));
-  addField('Zinssatz (%)', getVal('gs_zinssatz'));
+  addField('Grundschuldzins (% p. a.)', getVal('gs_zinssatz'));
   addField('Rangstelle', getVal('gs_rangstelle'));
   addField('ZVU', getCheckedCheckboxes('gs_zvu_'));
 
@@ -1313,6 +1448,14 @@ async function generatePDF() {
   addField('E-Mail', getVal('ausfueller_email'));
   addField('Telefon', getVal('ausfueller_tel'));
   addField('Kontaktweg', getVal('kontaktweg'));
+  addField('Beauftragung', getVal('beauftragung'));
+  addField('Terminwunsch', getVal('terminwunsch'));
+  const twVal = document.querySelector('input[name="terminwunsch"]:checked')?.value;
+  if (twVal && twVal !== 'kein') {
+    addField('Wunschdatum', getVal('termin_datum'));
+    addField('Uhrzeit ab', getVal('termin_uhrzeit'));
+    addField('Termin Sonstige', getVal('termin_sonstige'));
+  }
 
   // Footer on each page
   const totalPages = doc.getNumberOfPages();
@@ -1360,21 +1503,78 @@ async function submitForm() {
   if (isSubmitting) return;
   const form = document.getElementById('mainForm');
 
+  // Sichtbarkeitsbewusste Pflichtfeld-Validierung
+  const isVisible = el => !!el.offsetParent;
+  function getFieldLabel(f) {
+    const fg = f.closest('.field-group');
+    let lbl = fg ? fg.querySelector(':scope > label') : null;
+    if (!lbl) lbl = f.closest('label');
+    if (!lbl && fg) {
+      const prev = fg.previousElementSibling;
+      if (prev && prev.classList && prev.classList.contains('subsection-title')) lbl = prev;
+    }
+    if (!lbl) return '';
+    const clone = lbl.cloneNode(true);
+    clone.querySelectorAll('.label-hint, .required, input, select, textarea').forEach(n => n.remove());
+    return clone.textContent.replace(/\s+/g, ' ').trim();
+  }
   const requiredFields = form.querySelectorAll('[required]');
   let valid = true;
   let firstInvalid = null;
+  const checkedRadioGroups = new Set();
   requiredFields.forEach(f => {
-    if (!f.value || (f.type === 'checkbox' && !f.checked)) {
+    if (f.type === 'radio') {
+      if (checkedRadioGroups.has(f.name)) return;
+      checkedRadioGroups.add(f.name);
+      // Radio-Gruppen nur pr\u00fcfen, wenn mindestens ein Radio sichtbar ist
+      const radios = Array.from(form.querySelectorAll(`input[name="${f.name}"]`));
+      if (!radios.some(isVisible)) return;
+      const groupChecked = form.querySelector(`input[name="${f.name}"]:checked`);
+      if (!groupChecked) {
+        f.closest('.radio-group')?.querySelectorAll('label').forEach(l => l.style.borderColor = 'var(--error)');
+        if (!firstInvalid) firstInvalid = f;
+        valid = false;
+      } else {
+        f.closest('.radio-group')?.querySelectorAll('label').forEach(l => l.style.borderColor = '');
+      }
+    } else if (!isVisible(f)) {
+      // Unsichtbare Pflichtfelder \u00fcberspringen
+    } else if (f.type === 'checkbox' && !f.checked) {
       f.style.borderColor = 'var(--error)';
-      valid = false;
       if (!firstInvalid) firstInvalid = f;
+      valid = false;
+    } else if (f.type !== 'checkbox' && !f.value) {
+      f.style.borderColor = 'var(--error)';
+      if (!firstInvalid) firstInvalid = f;
+      valid = false;
     } else {
       f.style.borderColor = '';
     }
   });
 
+  // E-Mail-Format pr\u00fcfen (Formular hat novalidate)
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  let emailInvalid = false;
+  form.querySelectorAll('input[type="email"]').forEach(f => {
+    if (!isVisible(f)) return;
+    const v = (f.value || '').trim();
+    if (v && !emailRegex.test(v)) {
+      f.style.borderColor = 'var(--error)';
+      if (!firstInvalid) firstInvalid = f;
+      emailInvalid = true;
+      valid = false;
+    }
+  });
+
   if (!valid) {
-    showToast('Bitte f\u00fcllen Sie alle Pflichtfelder aus.', 'error');
+    const lblTxt = firstInvalid ? getFieldLabel(firstInvalid) : '';
+    if (emailInvalid && firstInvalid && firstInvalid.type === 'email' && firstInvalid.value) {
+      showToast('Bitte geben Sie eine g\u00fcltige E-Mail-Adresse ein.', 'error');
+    } else if (lblTxt) {
+      showToast('Bitte f\u00fcllen Sie alle Pflichtfelder aus (z. B. \u201e' + lblTxt + '\u201c).', 'error');
+    } else {
+      showToast('Bitte f\u00fcllen Sie alle Pflichtfelder aus.', 'error');
+    }
     if (firstInvalid) firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
     return;
   }
@@ -1443,7 +1643,7 @@ function showSubmitConfirmation() {
       </h2>
 
       <p style="color:#5a5a5a;font-size:0.9rem;margin:0.5rem 0 1.25rem;line-height:1.5;">
-        Jetzt das PDF direkt an die Kanzlei \u00fcbermitteln:
+        Ihre Formulardaten werden direkt an die Kanzlei \u00fcbermittelt \u2013 das ausgef\u00fcllte PDF wird als Anhang mitgesendet. Zus\u00e4tzlich erhalten Sie das PDF als Download f\u00fcr Ihre Unterlagen.
       </p>
 
       <div style="margin:0 0 1.25rem;">
@@ -1577,13 +1777,17 @@ function sendDirectUpload(btn) {
     if (el.type === 'radio' && !el.checked) return;
     if (el.type === 'checkbox' && !el.checked) return;
     if (!el.value || el.value.trim() === '') return;
+    // Felder in ausgeblendeten Bereichen überspringen (synchron zum PDF)
+    if (el.closest('.conditional:not(.visible)')) return;
     const readable = el.name
       .replace(/_/g, ' ')
       .replace(/\b\w/g, c => c.toUpperCase())
       .replace(/^Schuldner(\d+) /, 'Schuldner $1: ')
       .replace(/^Glaeubiger(\d+) /, 'Gl\u00e4ubiger $1: ')
-      .replace(/^Pfand /, 'Pfandbesitz: ')
+      .replace(/^Pfand /, 'Belastetes Grundst\u00fcck: ')
+      .replace(/^Eigentuemer /, 'Eigent\u00fcmer: ')
       .replace(/^Gs /, 'Grundschuld: ')
+      .replace(/^Termin /, 'Termin: ')
       .replace(/^Ausfueller /, 'Absender: ');
     let val = (el.type === 'date' && /^\d{4}-\d{2}-\d{2}$/.test(el.value)) ? el.value.split('-').reverse().join('.') : el.value;
     if (el.type === 'select-one' && el.selectedIndex > 0) val = el.options[el.selectedIndex].text;
@@ -1593,42 +1797,41 @@ function sendDirectUpload(btn) {
 
   const absenderName = (getValLocal('ausfueller_name')) || 'Mandant';
 
-  const payload = {
-    _subject: 'Grundschuldbestellung \u2013 Formulardaten von ' + absenderName,
-    _template: 'table',
-    _captcha: 'false',
-    _replyto: (document.querySelector('[name="ausfueller_email"]') || document.querySelector('[name$="_email"]') || {}).value || '',
-    'Absender': absenderName,
-    'Formular': 'Grundschuldbestellung (Privatgl\u00e4ubiger)',
-    'Eingangsdatum': new Date().toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }),
-    'Hinweis': 'PDF wurde dem Mandanten zum lokalen Download bereitgestellt.',
-    ...fields
-  };
+  // Formsubmit.co \u2013 Daten als multipart/form-data senden (unterst\u00fctzt Dateianh\u00e4nge)
+  const formData = new FormData();
+  formData.append('_subject', 'Grundschuldbestellung \u2013 Formulardaten von ' + absenderName);
+  formData.append('_template', 'table');
+  formData.append('_captcha', 'false');
+  formData.append('_replyto', (document.querySelector('[name="ausfueller_email"]') || document.querySelector('[name$="_email"]') || {}).value || '');
+  formData.append('Absender', absenderName);
+  formData.append('Formular', 'Grundschuldbestellung (Privatgl\u00e4ubiger)');
+  formData.append('Eingangsdatum', new Date().toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }));
+  Object.entries(fields).forEach(([key, val]) => formData.append(key, val));
+
+  // PDF als echten Dateianhang mitsenden
+  if (window.__lastPdfBlob) {
+    const pdfFile = new File([window.__lastPdfBlob], window.__lastPdfFileName || 'Grundschuldbestellung_Beck.pdf', { type: 'application/pdf' });
+    formData.append('attachment', pdfFile);
+  }
 
   function getValLocal(name) {
     const el = document.querySelector(`[name="${name}"]`);
     return el ? el.value : '';
   }
 
-  fetch('https://formsubmit.co/ajax/info@notar-beck-erfurt.de', {
+  // ÜBERGANG: Nicht-ajax-Endpunkt, damit der PDF-Anhang zugestellt wird
+  // (der /ajax/-Endpunkt verwirft Anhänge). mode:'no-cors' → Antwort ist
+  // "opaque"/nicht auslesbar; erfolgreicher Versand löst auf, ein echter
+  // Block (Adblocker/Netzwerk) wirft und landet im catch.
+  fetch('https://formsubmit.co/info@notar-beck-erfurt.de', {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'Accept': 'application/json'
-    },
-    body: JSON.stringify(payload)
+    mode: 'no-cors',
+    body: formData
   })
-  .then(response => {
-    // Robust gegen Nicht-JSON-Antworten (z. B. HTML-Fehlerseite bei Rate-Limit/Wartung)
-    return response.text().then(text => {
-      let data;
-      try {
-        data = JSON.parse(text);
-      } catch (e) {
-        data = { success: 'false', message: response.ok ? 'Unerwartete Antwort vom Server' : ('Server-Fehler ' + response.status) };
-      }
-      return { status: response.status, ok: response.ok, data };
-    });
+  .then(() => {
+    // no-cors liefert eine opaque Response (nicht auslesbar). Aufgelöster
+    // fetch = Anfrage ging raus → als Erfolg behandeln.
+    return { status: 0, ok: true, data: { success: 'true' } };
   })
   .then(({ status, ok, data }) => {
     if (data.success === 'true' || data.success === true) {

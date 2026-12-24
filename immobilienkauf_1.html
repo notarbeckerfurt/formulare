@@ -441,7 +441,8 @@ input[type="radio"], input[type="checkbox"] {
 
 <!-- Intro -->
 <div class="intro">
-  Wir möchten Ihr Anliegen schnell und rechtssicher umsetzen. Hierfür benötigen wir einige Angaben von Ihnen. 
+  <strong>Dieses Formular kann vom Verkäufer, Käufer oder Makler ausgefüllt werden.</strong> Füllen Sie nur aus, was Ihnen bekannt ist – Angaben der anderen Vertragspartei können offenbleiben; wir ergänzen sie im weiteren Verlauf.
+  Wir möchten Ihr Anliegen schnell und rechtssicher umsetzen. Hierfür benötigen wir einige Angaben von Ihnen.
   Bitte füllen Sie unser Online-Formular aus und klicken Sie am Ende auf <strong>„PDF erstellen &amp; senden"</strong>.
   Es wird ein PDF mit Ihren Angaben erstellt, das Sie anschließend direkt an unser Notariat senden, per E-Mail übermitteln oder herunterladen können.
   Sie haben die Möglichkeit, Ihre Eingaben jederzeit <strong>zwischenzuspeichern</strong> und das Formular zu einem späteren Zeitpunkt zu vervollständigen. 
@@ -457,6 +458,18 @@ input[type="radio"], input[type="checkbox"] {
   <div class="section-header">
     <div class="section-number">I</div>
     <div class="section-title">Angaben zur Immobilie</div>
+  </div>
+
+  <!-- Rolle des Ausfüllenden -->
+  <div class="subsection-title">Wer füllt dieses Formular aus?</div>
+  <div class="field-group">
+    <label>Absender / Auftraggeber</label>
+    <div class="radio-group">
+      <label><input type="radio" name="auftraggeber" value="veraeusserer"><span>Veräußerer/in (Verkäufer)</span></label>
+      <label><input type="radio" name="auftraggeber" value="erwerber"><span>Erwerber/in (Käufer)</span></label>
+      <label><input type="radio" name="auftraggeber" value="makler"><span>Makler/in</span></label>
+      <label><input type="radio" name="auftraggeber" value="sonstiges"><span>Sonstiges</span></label>
+    </div>
   </div>
 
   <!-- Adresse -->
@@ -686,29 +699,9 @@ input[type="radio"], input[type="checkbox"] {
         <input type="text" name="etw_sondereigentum_nr">
       </div>
     </div>
-    <div class="field-row">
-      <div class="field-group">
-        <label>Wohnfläche (m²)</label>
-        <input type="text" name="etw_wohnflaeche">
-      </div>
-      <div class="field-group">
-        <label>Anzahl der Zimmer</label>
-        <input type="text" name="etw_zimmer">
-      </div>
-    </div>
-    <div class="field-row">
-      <div class="field-group">
-        <label>Hausgeld / Wohngeld (€/Monat)</label>
-        <input type="text" name="etw_hausgeld">
-      </div>
-      <div class="field-group">
-        <label>Höhe der Erhaltungsrücklage</label>
-        <input type="text" name="etw_ruecklage" placeholder="€">
-      </div>
-    </div>
     <div class="field-group">
-      <label>Höhe der aktuellen anteiligen Instandhaltungsrücklage</label>
-      <input type="text" name="etw_anteil_ruecklage" placeholder="€">
+      <label>Höhe der Erhaltungsrücklage (anteilig, lt. letzter Abrechnung)</label>
+      <input type="text" name="etw_ruecklage" placeholder="€">
     </div>
   </div>
 
@@ -759,18 +752,21 @@ input[type="radio"], input[type="checkbox"] {
     </div>
   </div>
 
-  <div class="field-group">
-    <label>Wird ein Stellplatz mitverkauft?</label>
-    <div class="radio-group">
-      <label><input type="radio" name="stellplatz" value="ja" onchange="toggleConditional()"><span>Ja</span></label>
-      <label><input type="radio" name="stellplatz" value="nein" onchange="toggleConditional()"><span>Nein</span></label>
-    </div>
-  </div>
-  <div class="conditional" id="cond_stellplatz">
+  <!-- Allgemeine Stellplatzfrage: bei Eigentumswohnung ausgeblendet (dort regelt es der Sondernutzungsblock) -->
+  <div class="conditional visible" id="cond_stellplatz_frage">
     <div class="field-group">
+      <label>Wird ein Stellplatz mitverkauft?</label>
       <div class="radio-group">
-        <label><input type="radio" name="stellplatz_art" value="grundbuch"><span>Separates Grundbuchblatt</span></label>
-        <label><input type="radio" name="stellplatz_art" value="sondernutzung"><span>Sondernutzungsrecht</span></label>
+        <label><input type="radio" name="stellplatz" value="ja" onchange="toggleConditional()"><span>Ja</span></label>
+        <label><input type="radio" name="stellplatz" value="nein" onchange="toggleConditional()"><span>Nein</span></label>
+      </div>
+    </div>
+    <div class="conditional" id="cond_stellplatz">
+      <div class="field-group">
+        <div class="radio-group">
+          <label><input type="radio" name="stellplatz_art" value="grundbuch"><span>Separates Grundbuchblatt</span></label>
+          <label><input type="radio" name="stellplatz_art" value="sondernutzung"><span>Sondernutzungsrecht</span></label>
+        </div>
       </div>
     </div>
   </div>
@@ -969,6 +965,11 @@ input[type="radio"], input[type="checkbox"] {
     <div class="info-box">
       Soll der Kaufpreis finanziert werden, bitte ich, mir zwei Tage vor Beurkundung des Kaufvertrages einen Grundschuldbestellungsauftrag Ihrer finanzierenden Bank vorzulegen.
     </div>
+    <div class="field-group">
+      <label>Finanzierende Bank (Name)</label>
+      <span class="label-hint">für Belastungsvollmacht und Terminplanung hilfreich</span>
+      <input type="text" name="finanzierung_bank">
+    </div>
   </div>
 
   <!-- Zeitpunkt -->
@@ -1001,6 +1002,7 @@ input[type="radio"], input[type="checkbox"] {
 
   <div class="field-group">
     <label>Abwicklung über Notaranderkonto gewünscht?</label>
+    <span class="label-hint">Treuhandkonto des Notars – nur in besonderen Fällen erforderlich; Standard ist die Direktzahlung nach Fälligkeitsmitteilung.</span>
     <div class="radio-group">
       <label><input type="radio" name="notaranderkonto" value="ja" onchange="toggleConditional()"><span>Ja</span></label>
       <label><input type="radio" name="notaranderkonto" value="nein" onchange="toggleConditional()"><span>Nein</span></label>
@@ -1034,6 +1036,7 @@ input[type="radio"], input[type="checkbox"] {
   <!-- Abwicklung -->
   <div class="subsection-title">Abwicklung</div>
   <div class="field-group">
+    <span class="label-hint" style="margin-bottom:0.35rem">Die Auflassungsvormerkung sichert den Käufer im Grundbuch gegen Zwischenverfügungen – dringend empfohlen.</span>
     <div class="radio-group" style="flex-direction:column">
       <label><input type="radio" name="abwicklung" value="sicher" checked><span>Beiderseits sichere Abwicklung gewünscht (Eigentumsumschreibung erst nach Kaufpreiszahlung, Vormerkung für Käufer)</span></label>
       <label><input type="radio" name="abwicklung" value="ohne_kp"><span>Eigentum soll unabhängig vom Erhalt des Kaufpreises umgeschrieben werden</span></label>
@@ -1078,11 +1081,6 @@ input[type="radio"], input[type="checkbox"] {
       <label><input type="radio" name="baumassnahmen" value="ja"><span>Ja</span></label>
       <label><input type="radio" name="baumassnahmen" value="nein"><span>Nein</span></label>
     </div>
-  </div>
-
-  <div class="field-group">
-    <label>Datum der letzten Besichtigung</label>
-    <input type="date" name="besichtigung_datum">
   </div>
 
   <!-- Verwalter (bei ETW) -->
@@ -1228,7 +1226,7 @@ input[type="radio"], input[type="checkbox"] {
     Sie können es dann <strong>direkt an die Kanzlei senden</strong>, per E-Mail mit Anhang verschicken oder manuell herunterladen.
   </div>
 
-  <div class="subsection-title">Beauftragung</div>
+  <div class="subsection-title">Beauftragung <span class="required">*</span></div>
   <div class="field-group">
     <div class="radio-group" style="flex-direction:column">
       <label><input type="radio" name="beauftragung" value="auftrag" required><span>Ich beauftrage den Notar, die Beurkundung des Immobilienkaufs vorzubereiten. Mir ist bewusst, dass durch die Entwurfserstellung Kosten entstehen, auch wenn es nicht zur Beurkundung kommt.</span></label>
@@ -1285,20 +1283,10 @@ input[type="radio"], input[type="checkbox"] {
     </div>
   </div>
 
-  <!-- Auftraggeber -->
-  <div class="subsection-title">Auftraggeber</div>
-  <div class="field-group">
-    <label>Absender / Auftraggeber</label>
-    <div class="radio-group">
-      <label><input type="radio" name="auftraggeber" value="veraeusserer"><span>Veräußerer/in</span></label>
-      <label><input type="radio" name="auftraggeber" value="erwerber"><span>Erwerber/in</span></label>
-    </div>
-  </div>
-
   <div class="field-group">
     <label>
       <input type="checkbox" name="datenschutz" required style="width:auto; margin-right:0.5rem">
-      Ich habe die <a href="https://www.notar-beck-erfurt.de/datenschutz/" target="_blank" style="color:var(--primary)">Datenschutzhinweise</a> gelesen. <span class="required">*</span>
+      Ich habe die <a href="https://www.notar-beck-erfurt.de/datenschutz/" target="_blank" style="color:var(--primary)">Datenschutzhinweise</a> gelesen. Der Direktversand erfolgt technisch über den Dienst formsubmit.co. <span class="required">*</span>
     </label>
   </div>
 </section>
@@ -1384,6 +1372,10 @@ function generatePersonBlock(type, index) {
           <input type="date" name="${prefix}_geburtsdatum">
         </div>
       </div>
+      ${index > 1 ? `
+      <div class="field-group">
+        <button type="button" class="btn btn-secondary btn-sm" onclick="copyAddressFromFirst('${type}', ${index})">&#8681; Anschrift wie ${label} 1 übernehmen</button>
+      </div>` : ''}
       <div class="field-group">
         <label>Anschrift</label>
         <input type="text" name="${prefix}_anschrift">
@@ -1404,7 +1396,9 @@ function generatePersonBlock(type, index) {
       </div>
       <div class="field-row">
         <div class="field-group">
-          <label>E-Mail</label>
+          <label>E-Mail
+            <span class="label-hint">für den Entwurfsversand per E-Mail erforderlich</span>
+          </label>
           <input type="email" name="${prefix}_email">
         </div>
         <div class="field-group">
@@ -1414,7 +1408,7 @@ function generatePersonBlock(type, index) {
       </div>
       <div class="field-group">
         <label>Steuer-ID</label>
-        <span class="label-hint">Elfstellige Nummer ohne Trennstriche</span>
+        <span class="label-hint">Elfstellige Nummer ohne Trennstriche. Der Notar muss den Kaufvertrag dem Finanzamt anzeigen (Veräußerungsanzeige); dafür ist die Steuer-ID gesetzlich vorgeschrieben. Sie steht z. B. auf Ihrem Einkommensteuerbescheid.</span>
         <input type="text" name="${prefix}_steuerid" maxlength="11">
       </div>
       <div class="field-group">
@@ -1518,6 +1512,17 @@ function generatePersonBlock(type, index) {
         <div class="field-group">
           <label>Registernummer</label>
           <input type="text" name="${prefix}_ges_registernr">
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field-group">
+          <label>Steuernummer</label>
+          <span class="label-hint">für die Veräußerungsanzeige beim Finanzamt</span>
+          <input type="text" name="${prefix}_ges_steuernr">
+        </div>
+        <div class="field-group">
+          <label>Zuständiges Finanzamt</label>
+          <input type="text" name="${prefix}_ges_finanzamt">
         </div>
       </div>
 
@@ -1680,6 +1685,18 @@ function togglePersonType(prefix) {
     if (art === 'gesellschaft') { el.setAttribute('required', ''); el.setAttribute('data-required', ''); }
     else { el.removeAttribute('required'); el.setAttribute('data-required', ''); }
   });
+}
+
+// Anschrift von Verkäufer/Käufer 1 in einen weiteren Personenblock übernehmen
+function copyAddressFromFirst(type, index) {
+  const src = `${type}_1`;
+  const dst = `${type}_${index}`;
+  ['anschrift', 'plz', 'ort', 'land'].forEach(f => {
+    const s = document.querySelector(`[name="${src}_${f}"]`);
+    const d = document.querySelector(`[name="${dst}_${f}"]`);
+    if (s && d) d.value = s.value;
+  });
+  showToast('Anschrift von ' + (type === 'vk' ? 'Verkäufer' : 'Käufer') + ' 1 übernommen.', 'success');
 }
 
 // Clear all inputs inside a container so that hidden data can never end up in the PDF
@@ -1977,7 +1994,8 @@ function toggleConditional() {
   toggle('cond_mieter_details', vermietetAn === 'dritte');
   toggle('cond_landwirtschaft', nutzung === 'landwirtschaft');
 
-  // Stellplatz
+  // Stellplatz (allgemeine Frage bei Eigentumswohnung ausblenden – dort regelt es der Sondernutzungsblock)
+  toggle('cond_stellplatz_frage', !isETW);
   const stellplatz = document.querySelector('input[name="stellplatz"]:checked')?.value;
   toggle('cond_stellplatz', stellplatz === 'ja');
 
@@ -2382,6 +2400,7 @@ async function generatePDF() {
   
   // Section I
   addTitle('I. Angaben zur Immobilie');
+  addField('Absender / Auftraggeber', getVal('auftraggeber'));
   addField('Anschrift', getVal('immo_anschrift'));
   addField('PLZ / Ort', getVal('immo_plz') + ' ' + getVal('immo_ort'));
   addField('Grundbuchdaten bekannt', getVal('grundbuch_bekannt'));
@@ -2426,11 +2445,7 @@ async function generatePDF() {
   if (getVal('kaufgegenstand') === 'Eigentumswohnung' || document.querySelector('[name="kaufgegenstand"]')?.value === 'eigentumswohnung') {
     addField('Lage der Wohnung', getVal('etw_lage'));
     addField('Sondereigentum Nr.', getVal('etw_sondereigentum_nr'));
-    addField('Wohnfläche (m²)', getVal('etw_wohnflaeche'));
-    addField('Zimmer', getVal('etw_zimmer'));
-    addField('Hausgeld (€/Monat)', getVal('etw_hausgeld'));
-    addField('Erhaltungsrücklage', getVal('etw_ruecklage'));
-    addField('Anteil Instandh.rücklage', getVal('etw_anteil_ruecklage'));
+    addField('Erhaltungsrücklage (anteilig)', getVal('etw_ruecklage'));
     addField('Sondernutzungsrechte', getVal('sondernutzung'));
     const snrParts = [];
     if (document.querySelector('[name="snr_stellplatz"]')?.checked) snrParts.push('Stellplatz');
@@ -2528,6 +2543,8 @@ async function generatePDF() {
       addField('Sitz', getVal(`${p}_ges_sitz`));
       addField('Registergericht', getVal(`${p}_ges_registergericht`));
       addField('Registernr.', getVal(`${p}_ges_registernr`));
+      addField('Steuernummer', getVal(`${p}_ges_steuernr`));
+      addField('Zuständiges Finanzamt', getVal(`${p}_ges_finanzamt`));
       addField('Vertreter', [getVal(`${p}_vertr_anrede`), getVal(`${p}_vertr_vorname`), getVal(`${p}_vertr_nachname`)].filter(Boolean).join(' '));
       addField('Rolle Vertreter', getVal(`${p}_vertr_rolle`));
     }
@@ -2574,6 +2591,8 @@ async function generatePDF() {
       addField('Sitz', getVal(`${p}_ges_sitz`));
       addField('Registergericht', getVal(`${p}_ges_registergericht`));
       addField('Registernr.', getVal(`${p}_ges_registernr`));
+      addField('Steuernummer', getVal(`${p}_ges_steuernr`));
+      addField('Zuständiges Finanzamt', getVal(`${p}_ges_finanzamt`));
       addField('Vertreter', [getVal(`${p}_vertr_anrede`), getVal(`${p}_vertr_vorname`), getVal(`${p}_vertr_nachname`)].filter(Boolean).join(' '));
       addField('Rolle Vertreter', getVal(`${p}_vertr_rolle`));
     }
@@ -2600,6 +2619,9 @@ async function generatePDF() {
     addField('KP Gebäude', getVal('kp_gebaeude') ? getVal('kp_gebaeude') + ' €' : '');
   }
   addField('Finanzierung', getVal('finanzierung'));
+  if (getVal('finanzierung').toLowerCase().includes('ja')) {
+    addField('Finanzierende Bank', getVal('finanzierung_bank'));
+  }
   addField('Zahlung/Fälligkeit', getVal('zahlung_zeitpunkt'));
   if (document.querySelector('input[name="zahlung_zeitpunkt"]:checked')?.value === 'datum') {
     addField('Zahlungsdatum', getVal('zahlung_datum'));
@@ -2622,7 +2644,6 @@ async function generatePDF() {
     addField('Grundschuld Details', getVal('grundschuld_details'));
   }
   addField('Baumaßnahmen', getVal('baumassnahmen'));
-  addField('Letzte Besichtigung', getVal('besichtigung_datum'));
   addField('Verwandt/Verschwägert', getVal('verwandt'));
   if (getVal('verwandt').toLowerCase().includes('ja')) {
     addField('Verwandtschaft Details', getVal('verwandt_details'));
@@ -2645,7 +2666,6 @@ async function generatePDF() {
   addField('Telefon', getVal('ausfueller_tel'));
   addField('Bevorzugter Kontaktweg', getVal('kontaktweg'));
   addField('Beauftragung', getVal('beauftragung'));
-  addField('Auftraggeber', getVal('auftraggeber'));
   addField('Versand an VK', getVal('versand_vk'));
   addField('Versand an KA', getVal('versand_ka'));
   addField('Versand Sonstige', getVal('versand_sonstige'));
@@ -2717,7 +2737,21 @@ async function submitForm() {
   try {
   const form = document.getElementById('mainForm');
 
-  // Basic validation
+  // Basic validation (sichtbarkeitsbewusst: unsichtbare Felder werden übersprungen)
+  const isVisible = el => !!el.offsetParent;
+  function getFieldLabel(f) {
+    const fg = f.closest('.field-group');
+    let lbl = fg ? fg.querySelector(':scope > label') : null;
+    if (!lbl) lbl = f.closest('label');
+    if (!lbl && fg) {
+      const prev = fg.previousElementSibling;
+      if (prev && prev.classList && prev.classList.contains('subsection-title')) lbl = prev;
+    }
+    if (!lbl) return '';
+    const clone = lbl.cloneNode(true);
+    clone.querySelectorAll('.label-hint, .required, input, select, textarea').forEach(n => n.remove());
+    return clone.textContent.replace(/\s+/g, ' ').trim();
+  }
   const requiredFields = form.querySelectorAll('[required]');
   let valid = true;
   let firstInvalid = null;
@@ -2726,6 +2760,9 @@ async function submitForm() {
     if (f.type === 'radio') {
       if (checkedRadioGroups.has(f.name)) return;
       checkedRadioGroups.add(f.name);
+      // Radio-Gruppen nur prüfen, wenn mindestens ein Radio sichtbar ist
+      const radios = Array.from(form.querySelectorAll(`input[name="${f.name}"]`));
+      if (!radios.some(isVisible)) return;
       const groupChecked = form.querySelector(`input[name="${f.name}"]:checked`);
       if (!groupChecked) {
         f.closest('.radio-group')?.querySelectorAll('label').forEach(l => l.style.borderColor = 'var(--error)');
@@ -2734,11 +2771,13 @@ async function submitForm() {
       } else {
         f.closest('.radio-group')?.querySelectorAll('label').forEach(l => l.style.borderColor = '');
       }
+    } else if (!isVisible(f)) {
+      // Unsichtbare Pflichtfelder überspringen
     } else if (f.type === 'checkbox' && !f.checked) {
       f.style.borderColor = 'var(--error)';
       if (!firstInvalid) firstInvalid = f;
       valid = false;
-    } else if (!f.value) {
+    } else if (f.type !== 'checkbox' && !f.value) {
       f.style.borderColor = 'var(--error)';
       if (!firstInvalid) firstInvalid = f;
       valid = false;
@@ -2752,6 +2791,7 @@ async function submitForm() {
   const emailFields = form.querySelectorAll('input[type="email"]');
   let emailInvalid = false;
   emailFields.forEach(f => {
+    if (!isVisible(f)) return;
     const v = (f.value || '').trim();
     if (v && !emailRegex.test(v)) {
       f.style.borderColor = 'var(--error)';
@@ -2762,8 +2802,11 @@ async function submitForm() {
   });
 
   if (!valid) {
-    if (emailInvalid) {
+    const lblTxt = firstInvalid ? getFieldLabel(firstInvalid) : '';
+    if (emailInvalid && firstInvalid && firstInvalid.type === 'email' && firstInvalid.value) {
       showToast('Bitte geben Sie eine gültige E-Mail-Adresse ein.', 'error');
+    } else if (lblTxt) {
+      showToast('Bitte füllen Sie alle Pflichtfelder aus (z. B. „' + lblTxt + '“).', 'error');
     } else {
       showToast('Bitte füllen Sie alle Pflichtfelder aus.', 'error');
     }
@@ -3046,24 +3089,19 @@ function sendDirectUpload(btn) {
     formData.append('attachment', pdfFile);
   }
 
-  fetch('https://formsubmit.co/ajax/info@notar-beck-erfurt.de', {
+  // ÜBERGANG: Nicht-ajax-Endpunkt, damit der PDF-Anhang zugestellt wird
+  // (der /ajax/-Endpunkt verwirft Anhänge). mode:'no-cors' → Antwort ist
+  // "opaque"/nicht auslesbar; erfolgreicher Versand löst auf, ein echter
+  // Block (Adblocker/Netzwerk) wirft und landet im catch.
+  fetch('https://formsubmit.co/info@notar-beck-erfurt.de', {
     method: 'POST',
-    headers: {
-      'Accept': 'application/json'
-    },
+    mode: 'no-cors',
     body: formData
   })
-  .then(response => {
-    // Robust gegen Nicht-JSON-Antworten (z. B. HTML-Fehlerseite bei Rate-Limit/Wartung)
-    return response.text().then(text => {
-      let data;
-      try {
-        data = JSON.parse(text);
-      } catch (e) {
-        data = { success: 'false', message: response.ok ? 'Unerwartete Antwort vom Server' : ('Server-Fehler ' + response.status) };
-      }
-      return { status: response.status, ok: response.ok, data };
-    });
+  .then(() => {
+    // no-cors liefert eine opaque Response (nicht auslesbar). Aufgelöster
+    // fetch = Anfrage ging raus → als Erfolg behandeln.
+    return { status: 0, ok: true, data: { success: 'true' } };
   })
   .then(({ status, ok, data }) => {
     if (data.success === 'true' || data.success === true) {

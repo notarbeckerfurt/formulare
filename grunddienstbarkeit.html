@@ -465,6 +465,7 @@ input[type="radio"], input[type="checkbox"] {
 
   <div class="field-group">
     <label>Anzahl der Eigentümer</label>
+    <span class="label-hint">Bei mehr als 2 Eigentümern (z.&nbsp;B. Erbengemeinschaft) nutzen Sie bitte das Anmerkungsfeld am Ende des Formulars.</span>
     <div class="radio-group">
       <label><input type="radio" name="anz_belastet" value="1" onchange="togglePersonCount('belastet')" checked><span>1</span></label>
       <label><input type="radio" name="anz_belastet" value="2" onchange="togglePersonCount('belastet')"><span>2</span></label>
@@ -478,6 +479,7 @@ input[type="radio"], input[type="checkbox"] {
 
   <div class="field-group">
     <label>Anzahl der Eigentümer</label>
+    <span class="label-hint">Bei mehr als 2 Eigentümern (z.&nbsp;B. Erbengemeinschaft) nutzen Sie bitte das Anmerkungsfeld am Ende des Formulars.</span>
     <div class="radio-group">
       <label><input type="radio" name="anz_berechtigt" value="1" onchange="togglePersonCount('berechtigt')" checked><span>1</span></label>
       <label><input type="radio" name="anz_berechtigt" value="2" onchange="togglePersonCount('berechtigt')"><span>2</span></label>
@@ -531,8 +533,33 @@ input[type="radio"], input[type="checkbox"] {
   </div>
 
   <div class="field-group">
-    <label>Bestehende Belastungen</label>
-    <textarea name="betroffen_belastungen" rows="3" placeholder="z.B. Grundschulden, Hypotheken, bestehende Dienstbarkeiten"></textarea>
+    <label>Anschrift/Lage <span class="required">*</span></label>
+    <span class="label-hint">Straße Nr., PLZ Ort – falls ohne Adresse: Gemarkung/Lagebezeichnung</span>
+    <input type="text" name="betroffen_anschrift" required>
+  </div>
+
+  <div class="field-group">
+    <label>Bestehen Belastungen des dienenden Grundstücks (z.&nbsp;B. Grundschulden)?</label>
+    <div class="radio-group">
+      <label><input type="radio" name="betroffen_belastungen_vorhanden" value="ja" onchange="toggleConditional()"><span>Ja</span></label>
+      <label><input type="radio" name="betroffen_belastungen_vorhanden" value="nein" onchange="toggleConditional()"><span>Nein</span></label>
+    </div>
+  </div>
+
+  <div class="conditional" id="cond_belastungen">
+    <div class="field-group">
+      <label>Bestehende Belastungen</label>
+      <textarea name="betroffen_belastungen" rows="3" placeholder="z.B. Grundschulden, Hypotheken, bestehende Dienstbarkeiten"></textarea>
+    </div>
+    <div class="field-group">
+      <label>Sollen vorrangige Gläubiger (z.&nbsp;B. die Bank) im Rang hinter die Dienstbarkeit zurücktreten (Rangrücktritt)?</label>
+      <span class="label-hint">Der Rangrücktritt erfordert die Mitwirkung des Gläubigers – wir kümmern uns um die Anfrage.</span>
+      <div class="radio-group">
+        <label><input type="radio" name="rangruecktritt" value="ja"><span>Ja</span></label>
+        <label><input type="radio" name="rangruecktritt" value="nein"><span>Nein</span></label>
+        <label><input type="radio" name="rangruecktritt" value="unklar"><span>Noch unklar</span></label>
+      </div>
+    </div>
   </div>
 
   <!-- 2.2 Berechtigtes Grundstück -->
@@ -567,6 +594,12 @@ input[type="radio"], input[type="checkbox"] {
       <label>Flurstück/e</label>
       <input type="text" name="berechtigt_gs_flurstueck">
     </div>
+  </div>
+
+  <div class="field-group">
+    <label>Anschrift/Lage</label>
+    <span class="label-hint">Straße Nr., PLZ Ort – falls ohne Adresse: Gemarkung/Lagebezeichnung</span>
+    <input type="text" name="berechtigt_gs_anschrift">
   </div>
 </section>
 
@@ -614,6 +647,21 @@ input[type="radio"], input[type="checkbox"] {
     <div class="radio-group">
       <label><input type="radio" name="mitbenutzung" value="ja"><span>Ja</span></label>
       <label><input type="radio" name="mitbenutzung" value="nein"><span>Nein</span></label>
+    </div>
+  </div>
+
+  <div class="field-group" style="margin-top:1.5rem">
+    <label>Wird für die Dienstbarkeit ein Entgelt gezahlt?</label>
+    <div class="radio-group" style="flex-direction:column">
+      <label><input type="radio" name="entgelt" value="unentgeltlich" onchange="toggleConditional()"><span>Nein, unentgeltlich</span></label>
+      <label><input type="radio" name="entgelt" value="einmalzahlung" onchange="toggleConditional()"><span>Ja, Einmalzahlung</span></label>
+      <label><input type="radio" name="entgelt" value="wiederkehrend" onchange="toggleConditional()"><span>Ja, wiederkehrende Zahlung (z.&nbsp;B. jährlich)</span></label>
+    </div>
+  </div>
+  <div class="conditional" id="cond_entgelt_betrag">
+    <div class="field-group">
+      <label>Höhe des Entgelts (€)</label>
+      <input type="text" name="entgelt_betrag" placeholder="z. B. 1.000,00">
     </div>
   </div>
 
@@ -670,7 +718,7 @@ input[type="radio"], input[type="checkbox"] {
   </div>
 
   <div class="info-box" style="margin-bottom:1.25rem">
-    Uns ist bekannt, dass der Rang einer Dienstbarkeit entscheidende Bedeutung für dessen Wert und Sicherheit hat; er bestimmt die Berücksichtigung des Rechts bei Zwangsversteigerung und Zwangsverwaltung des belasteten Eigentums. Bei einer Zwangsversteigerung die ein vorrangiger Gläubiger betreibt, kann eine Dienstbarkeit untergehen.
+    Uns ist bekannt, dass der Rang einer Dienstbarkeit entscheidende Bedeutung für deren Wert und Sicherheit hat; er bestimmt die Berücksichtigung des Rechts bei Zwangsversteigerung und Zwangsverwaltung des belasteten Eigentums. Bei einer Zwangsversteigerung, die ein vorrangiger Gläubiger betreibt, kann eine Dienstbarkeit untergehen.
   </div>
 
   <div class="field-group">
@@ -693,6 +741,10 @@ input[type="radio"], input[type="checkbox"] {
   <div class="field-group">
     <label>Sonstige Bemerkungen / Besonderheiten</label>
     <textarea name="sonstiges" rows="4" placeholder="Weitere Hinweise oder Besonderheiten..."></textarea>
+  </div>
+
+  <div class="info-box">
+    <strong>Dokumente einreichen:</strong> Bitte senden Sie einen Lageplan bzw. eine Skizze, in der der Ausübungsbereich der Dienstbarkeit farbig eingezeichnet ist, zumindest als Scan vorab per E-Mail an <em>info@notar-beck-erfurt.de</em> – das ist für die Entwurfserstellung sehr hilfreich.
   </div>
 
   <div class="subsection-title">Angaben zur ausfüllenden Person</div>
@@ -721,14 +773,14 @@ input[type="radio"], input[type="checkbox"] {
   </div>
 
   <div class="info-box" style="margin-top:1rem">
-    <strong>So funktioniert die Übermittlung:</strong> Nach dem Absenden wird ein PDF erstellt.
-    Sie können es dann <strong>direkt an die Kanzlei senden</strong>, per E-Mail mit Anhang verschicken oder manuell herunterladen.
+    <strong>So funktioniert die Übermittlung:</strong> Nach dem Absenden werden Ihre <strong>Formulardaten direkt an die Kanzlei übermittelt</strong>.
+    Das erstellte PDF erhalten Sie als Download für Ihre Unterlagen; alternativ können Sie es per E-Mail mit Anhang verschicken.
   </div>
 
   <div class="field-group" style="margin-top:1rem">
     <label>
       <input type="checkbox" name="datenschutz" required style="width:auto; margin-right:0.5rem">
-      Ich habe die <a href="https://www.notar-beck-erfurt.de/datenschutz/" target="_blank" style="color:var(--primary)">Datenschutzhinweise</a> gelesen. <span class="required">*</span>
+      Ich habe die <a href="https://www.notar-beck-erfurt.de/datenschutz/" target="_blank" style="color:var(--primary)">Datenschutzhinweise</a> gelesen. Der Direktversand erfolgt technisch über den Dienst formsubmit.co. <span class="required">*</span>
     </label>
   </div>
 </section>
@@ -791,6 +843,7 @@ function generatePersonBlock(prefix, index, groupLabel) {
       </div>
     </div>
 
+    ${prefix === 'belastet' ? `
     <div class="field-row">
       <div class="field-group">
         <label>Geburtsname</label>
@@ -800,13 +853,14 @@ function generatePersonBlock(prefix, index, groupLabel) {
         <label>Geburtsort</label>
         <input type="text" name="${p}_geburtsort">
       </div>
-    </div>
+    </div>` : ''}
 
     <div class="field-group">
       <label>Geburtsdatum</label>
       <input type="date" name="${p}_geburtsdatum">
     </div>
 
+    ${prefix === 'belastet' ? `
     <div class="field-group">
       <label>Familienstand</label>
       <select name="${p}_familienstand">
@@ -821,7 +875,7 @@ function generatePersonBlock(prefix, index, groupLabel) {
     <div class="field-group">
       <label>Staatsangehörigkeit</label>
       <input type="text" name="${p}_staatsangehoerigkeit" placeholder="falls nicht deutsch">
-    </div>
+    </div>` : ''}
 
     <div class="field-row">
       <div class="field-group">
@@ -914,6 +968,14 @@ function toggleConditional() {
   // Sonstige
   const rs = document.querySelector('input[name="recht_sonstige"]')?.checked;
   toggle('cond_recht_sonstige', rs === true);
+
+  // Belastungen des dienenden Grundstücks
+  const bel = document.querySelector('input[name="betroffen_belastungen_vorhanden"]:checked')?.value;
+  toggle('cond_belastungen', bel === 'ja');
+
+  // Entgelt
+  const eg = document.querySelector('input[name="entgelt"]:checked')?.value;
+  toggle('cond_entgelt_betrag', eg === 'einmalzahlung' || eg === 'wiederkehrend');
 }
 
 function toggle(id, show) {
@@ -1241,11 +1303,7 @@ async function generatePDF() {
     addSubtitle(`Eigentümer berechtigtes Grundstück – Person ${i}`);
     addField('Anrede', getVal(`${p}_anrede`));
     addField('Name', [getVal(`${p}_vorname`), getVal(`${p}_nachname`)].filter(Boolean).join(' '));
-    addField('Geburtsname', getVal(`${p}_geburtsname`));
-    addField('Geburtsort', getVal(`${p}_geburtsort`));
     addField('Geburtsdatum', getVal(`${p}_geburtsdatum`));
-    addField('Familienstand', getVal(`${p}_familienstand`));
-    addField('Staatsangehörigkeit', getVal(`${p}_staatsangehoerigkeit`));
     addField('Anschrift', [getVal(`${p}_strasse`), getVal(`${p}_plz`), getVal(`${p}_ort`)].filter(Boolean).join(', '));
     addField('Land', getVal(`${p}_land`));
     addField('Rufnummer', getVal(`${p}_rufnummer`));
@@ -1261,7 +1319,12 @@ async function generatePDF() {
   addField('Gemarkung', getVal('betroffen_gemarkung'));
   addField('Flur', getVal('betroffen_flur'));
   addField('Flurstück/e', getVal('betroffen_flurstueck'));
-  addField('Best. Belastungen', getVal('betroffen_belastungen'));
+  addField('Anschrift/Lage', getVal('betroffen_anschrift'));
+  addField('Belastungen vorhanden', getVal('betroffen_belastungen_vorhanden'));
+  if (document.querySelector('input[name="betroffen_belastungen_vorhanden"]:checked')?.value === 'ja') {
+    addField('Best. Belastungen', getVal('betroffen_belastungen'));
+    addField('Rangrücktritt Gläubiger', getVal('rangruecktritt'));
+  }
 
   addSubtitle('Berechtigtes Grundstück (herrschendes Grundstück)');
   addField('Amtsgericht', getVal('berechtigt_gs_amtsgericht'));
@@ -1270,6 +1333,7 @@ async function generatePDF() {
   addField('Gemarkung', getVal('berechtigt_gs_gemarkung'));
   addField('Flur', getVal('berechtigt_gs_flur'));
   addField('Flurstück/e', getVal('berechtigt_gs_flurstueck'));
+  addField('Anschrift/Lage', getVal('berechtigt_gs_anschrift'));
 
   // Section III - Bezeichnung des Rechts
   addTitle('III. Bezeichnung des Rechts');
@@ -1293,6 +1357,12 @@ async function generatePDF() {
   }
 
   addField('Mitbenutzung', getVal('mitbenutzung'));
+
+  addField('Entgelt', getVal('entgelt'));
+  const entgeltVal = document.querySelector('input[name="entgelt"]:checked')?.value;
+  if (entgeltVal === 'einmalzahlung' || entgeltVal === 'wiederkehrend') {
+    addField('Höhe des Entgelts (€)', getVal('entgelt_betrag'));
+  }
 
   // Section IV - Instandhaltung
   addTitle('IV. Instandhaltung und Unterhaltung');
@@ -1364,12 +1434,48 @@ async function submitForm() {
 
   const form = document.getElementById('mainForm');
 
+  // Sichtbarkeitsbewusste Pflichtfeld-Validierung
+  const isVisible = el => !!el.offsetParent;
+  function getFieldLabel(f) {
+    const fg = f.closest('.field-group');
+    let lbl = fg ? fg.querySelector(':scope > label') : null;
+    if (!lbl) lbl = f.closest('label');
+    if (!lbl && fg) {
+      const prev = fg.previousElementSibling;
+      if (prev && prev.classList && prev.classList.contains('subsection-title')) lbl = prev;
+    }
+    if (!lbl) return '';
+    const clone = lbl.cloneNode(true);
+    clone.querySelectorAll('.label-hint, .required, input, select, textarea').forEach(n => n.remove());
+    return clone.textContent.replace(/\s+/g, ' ').trim();
+  }
   const requiredFields = form.querySelectorAll('[required]');
   let valid = true;
   let firstInvalid = null;
+  const checkedRadioGroups = new Set();
 
   requiredFields.forEach(f => {
-    if (!f.value || (f.type === 'checkbox' && !f.checked)) {
+    if (f.type === 'radio') {
+      if (checkedRadioGroups.has(f.name)) return;
+      checkedRadioGroups.add(f.name);
+      // Radio-Gruppen nur prüfen, wenn mindestens ein Radio sichtbar ist
+      const radios = Array.from(form.querySelectorAll(`input[name="${f.name}"]`));
+      if (!radios.some(isVisible)) return;
+      const groupChecked = form.querySelector(`input[name="${f.name}"]:checked`);
+      if (!groupChecked) {
+        f.closest('.radio-group')?.querySelectorAll('label').forEach(l => l.style.borderColor = 'var(--error)');
+        if (!firstInvalid) firstInvalid = f;
+        valid = false;
+      } else {
+        f.closest('.radio-group')?.querySelectorAll('label').forEach(l => l.style.borderColor = '');
+      }
+    } else if (!isVisible(f)) {
+      // Unsichtbare Pflichtfelder überspringen
+    } else if (f.type === 'checkbox' && !f.checked) {
+      f.style.borderColor = 'var(--error)';
+      if (!firstInvalid) firstInvalid = f;
+      valid = false;
+    } else if (f.type !== 'checkbox' && !f.value) {
       f.style.borderColor = 'var(--error)';
       if (!firstInvalid) firstInvalid = f;
       valid = false;
@@ -1378,8 +1484,29 @@ async function submitForm() {
     }
   });
 
+  // E-Mail-Format prüfen (Formular hat novalidate)
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  let emailInvalid = false;
+  form.querySelectorAll('input[type="email"]').forEach(f => {
+    if (!isVisible(f)) return;
+    const v = (f.value || '').trim();
+    if (v && !emailRegex.test(v)) {
+      f.style.borderColor = 'var(--error)';
+      if (!firstInvalid) firstInvalid = f;
+      emailInvalid = true;
+      valid = false;
+    }
+  });
+
   if (!valid) {
-    showToast('Bitte füllen Sie alle Pflichtfelder aus.', 'error');
+    const lblTxt = firstInvalid ? getFieldLabel(firstInvalid) : '';
+    if (emailInvalid && firstInvalid && firstInvalid.type === 'email' && firstInvalid.value) {
+      showToast('Bitte geben Sie eine gültige E-Mail-Adresse ein.', 'error');
+    } else if (lblTxt) {
+      showToast('Bitte füllen Sie alle Pflichtfelder aus (z. B. „' + lblTxt + '“).', 'error');
+    } else {
+      showToast('Bitte füllen Sie alle Pflichtfelder aus.', 'error');
+    }
     if (firstInvalid) firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
     return;
   }
@@ -1441,7 +1568,7 @@ function showSubmitConfirmation() {
     <div style="background:white;border-radius:10px;padding:2rem 2.5rem;max-width:580px;width:100%;box-shadow:0 16px 48px rgba(0,0,0,0.3);text-align:center;">
 
       <div style="background:#e8f5e9;border-radius:50%;width:56px;height:56px;display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;">
-        <span style="font-size:1.8rem;">PDF</span>
+        <span style="font-size:1.8rem;">&#128196;</span>
       </div>
 
       <h2 style="font-family:Georgia,serif;color:#142542;margin-bottom:0.5rem;font-size:1.35rem;">
@@ -1449,7 +1576,7 @@ function showSubmitConfirmation() {
       </h2>
 
       <p style="color:#5a5a5a;font-size:0.9rem;margin:0.5rem 0 1.25rem;line-height:1.5;">
-        Jetzt das PDF direkt an die Kanzlei übermitteln:
+        Ihre Formulardaten werden direkt an die Kanzlei übermittelt – das ausgefüllte PDF wird als Anhang mitgesendet. Zusätzlich erhalten Sie das PDF als Download für Ihre Unterlagen.
       </p>
 
       <div style="margin:0 0 1.25rem;">
@@ -1458,7 +1585,7 @@ function showSubmitConfirmation() {
         <button onclick="sendDirectUpload(this)" id="btnDirectSend"
            style="display:flex;align-items:center;gap:0.75rem;width:100%;background:#2e7d32;color:white;border:none;padding:1rem 1.25rem;border-radius:8px;margin-bottom:0.6rem;font-size:1rem;font-weight:600;cursor:pointer;font-family:inherit;transition:background 0.2s;"
            onmouseover="this.style.background='#388e3c'" onmouseout="this.style.background='#2e7d32'">
-          <span style="font-size:1.4rem;flex-shrink:0;" class="sendIcon">></span>
+          <span style="font-size:1.4rem;flex-shrink:0;" class="sendIcon">&#128640;</span>
           <span style="text-align:left;flex:1;">
             <span style="display:block;" class="sendLabel">Jetzt direkt an Notar Beck senden</span>
             <span style="display:block;font-size:0.75rem;font-weight:400;opacity:0.85;margin-top:2px;" class="sendSub">Formulardaten werden sofort an die Kanzlei übermittelt</span>
@@ -1476,7 +1603,7 @@ function showSubmitConfirmation() {
         <button id="btnSendEmail" onclick="sendEmailWithAttachment(this)"
            style="display:flex;align-items:center;gap:0.6rem;width:100%;background:#f0ebe3;color:#142542;border:1.5px solid #d4caba;padding:0.7rem 1rem;border-radius:8px;margin-bottom:0.5rem;font-size:0.88rem;cursor:pointer;font-family:inherit;transition:all 0.2s;"
            onmouseover="this.style.borderColor='#b8934e'" onmouseout="this.style.borderColor='#d4caba'">
-          <span style="font-size:1.1rem;flex-shrink:0;" class="emailIcon">@</span>
+          <span style="font-size:1.1rem;flex-shrink:0;" class="emailIcon">&#128231;</span>
           <span style="text-align:left;flex:1;">
             <span style="display:block;font-weight:600;" class="emailLabel">Per E-Mail mit PDF-Anhang senden</span>
             <span style="display:block;font-size:0.75rem;color:#8a8a8a;margin-top:1px;" class="emailSub">Öffnet Outlook / Mail mit vorausgefüllter E-Mail + PDF</span>
@@ -1484,13 +1611,13 @@ function showSubmitConfirmation() {
         </button>
 
         <div id="emlOpenHint" style="display:none;background:#fff8e1;border:1px solid #ffe08a;border-radius:6px;padding:0.6rem 0.85rem;margin-bottom:0.5rem;font-size:0.78rem;color:#664d03;text-align:left;line-height:1.5;">
-          <strong>Tipp:</strong> Die .eml-Datei wurde heruntergeladen. Bitte öffnen Sie die Datei – Ihr E-Mail-Programm (z.B. Outlook) startet automatisch mit einer vorausgefüllten E-Mail inkl. PDF-Anhang. Klicken Sie dort nur noch auf &bdquo;Senden&ldquo;.
+          &#128161; <strong>Tipp:</strong> Die .eml-Datei wurde heruntergeladen. Bitte öffnen Sie die Datei – Ihr E-Mail-Programm (z.B. Outlook) startet automatisch mit einer vorausgefüllten E-Mail inkl. PDF-Anhang. Klicken Sie dort nur noch auf &bdquo;Senden&ldquo;.
         </div>
 
         <button id="btnDownloadPdf" onclick="downloadPdfManual(this)"
            style="display:flex;align-items:center;gap:0.6rem;width:100%;background:#f0ebe3;color:#142542;border:1.5px solid #d4caba;padding:0.7rem 1rem;border-radius:8px;margin-bottom:0.5rem;font-size:0.88rem;cursor:pointer;font-family:inherit;transition:all 0.2s;"
            onmouseover="this.style.borderColor='#b8934e'" onmouseout="this.style.borderColor='#d4caba'">
-          <span style="font-size:1.1rem;flex-shrink:0;">DL</span>
+          <span style="font-size:1.1rem;flex-shrink:0;">&#128190;</span>
           <span style="text-align:left;flex:1;">
             <span style="display:block;font-weight:600;">PDF auf Gerät speichern</span>
             <span style="display:block;font-size:0.75rem;color:#8a8a8a;margin-top:1px;">PDF herunterladen und selbst per E-Mail / Post senden</span>
@@ -1500,7 +1627,7 @@ function showSubmitConfirmation() {
         <button onclick="copyEmailToClipboard()" id="btnCopyEmail"
            style="display:flex;align-items:center;gap:0.6rem;width:100%;background:#f0ebe3;color:#142542;border:1.5px solid #d4caba;padding:0.7rem 1rem;border-radius:8px;font-size:0.88rem;cursor:pointer;font-family:inherit;transition:all 0.2s;"
            onmouseover="this.style.borderColor='#b8934e'" onmouseout="this.style.borderColor='#d4caba'">
-          <span style="font-size:1.1rem;flex-shrink:0;">[ ]</span>
+          <span style="font-size:1.1rem;flex-shrink:0;">&#128203;</span>
           <span style="text-align:left;flex:1;">
             <span style="display:block;font-weight:600;">E-Mail-Adresse kopieren</span>
             <span style="display:block;font-size:0.75rem;color:#8a8a8a;margin-top:1px;">info@notar-beck-erfurt.de in die Zwischenablage</span>
@@ -1548,7 +1675,7 @@ function downloadPdfManual(btn) {
       const origLabel = btn.querySelector('span > span:first-child');
       if (origLabel) {
         const origText = origLabel.textContent;
-        origLabel.textContent = 'Heruntergeladen!';
+        origLabel.textContent = '✓ Heruntergeladen!';
         btn.style.background = '#d4edda';
         btn.style.borderColor = '#a3d9b1';
         setTimeout(() => {
@@ -1569,8 +1696,8 @@ function sendDirectUpload(btn) {
   btn.disabled = true;
   btn.style.background = '#5a7d5e';
   btn.style.cursor = 'wait';
-  btn.querySelector('.sendIcon').textContent = '...';
-  btn.querySelector('.sendLabel').textContent = 'Wird gesendet ...';
+  btn.querySelector('.sendIcon').textContent = '⌛';
+  btn.querySelector('.sendLabel').textContent = 'Wird gesendet …';
   btn.querySelector('.sendSub').textContent = 'Bitte warten, Daten werden übermittelt';
 
   const form = document.getElementById('mainForm');
@@ -1581,6 +1708,8 @@ function sendDirectUpload(btn) {
     if (el.type === 'radio' && !el.checked) return;
     if (el.type === 'checkbox' && !el.checked) return;
     if (!el.value || el.value.trim() === '') return;
+    // Felder in ausgeblendeten Bereichen überspringen (synchron zum PDF)
+    if (el.closest('.conditional:not(.visible)')) return;
     const readable = el.name
       .replace(/_/g, ' ')
       .replace(/\b\w/g, c => c.toUpperCase())
@@ -1590,6 +1719,8 @@ function sendDirectUpload(btn) {
       .replace(/^Berechtigt Gs /, 'Berechtigtes Grundstück: ')
       .replace(/^Recht /, 'Recht: ')
       .replace(/^Leitung /, 'Leitung: ')
+      .replace(/^Rangruecktritt$/, 'Rangrücktritt vorrangiger Gläubiger')
+      .replace(/^Entgelt Betrag$/, 'Entgelt: Höhe (€)')
       .replace(/^Ausfueller /, 'Absender: ');
     let val = (el.type === 'date' && /^\d{4}-\d{2}-\d{2}$/.test(el.value)) ? el.value.split('-').reverse().join('.') : el.value;
     if (el.type === 'select-one' && el.selectedIndex > 0) val = el.options[el.selectedIndex].text;
@@ -1599,48 +1730,47 @@ function sendDirectUpload(btn) {
 
   const absenderName = (getValLocal('ausfueller_name')) || 'Mandant';
 
-  const payload = {
-    _subject: 'Grunddienstbarkeit – Formulardaten von ' + absenderName,
-    _template: 'table',
-    _captcha: 'false',
-    _replyto: (document.querySelector('[name="ausfueller_email"]') || document.querySelector('[name$="_email"]') || {}).value || '',
-    'Absender': absenderName,
-    'Formular': 'Grunddienstbarkeit',
-    'Eingangsdatum': new Date().toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }),
-    'Hinweis': 'PDF wurde dem Mandanten zum lokalen Download bereitgestellt.',
-    ...fields
-  };
+  // Formsubmit.co – Daten als multipart/form-data senden (unterstützt Dateianhänge)
+  const formData = new FormData();
+  formData.append('_subject', 'Grunddienstbarkeit – Formulardaten von ' + absenderName);
+  formData.append('_template', 'table');
+  formData.append('_captcha', 'false');
+  formData.append('_replyto', (document.querySelector('[name="ausfueller_email"]') || document.querySelector('[name$="_email"]') || {}).value || '');
+  formData.append('Absender', absenderName);
+  formData.append('Formular', 'Grunddienstbarkeit');
+  formData.append('Eingangsdatum', new Date().toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }));
+  Object.entries(fields).forEach(([key, val]) => formData.append(key, val));
+
+  // PDF als echten Dateianhang mitsenden
+  if (window.__lastPdfBlob) {
+    const pdfFile = new File([window.__lastPdfBlob], window.__lastPdfFileName || 'Grunddienstbarkeit_Beck.pdf', { type: 'application/pdf' });
+    formData.append('attachment', pdfFile);
+  }
 
   function getValLocal(name) {
     const el = document.querySelector(`[name="${name}"]`);
     return el ? el.value : '';
   }
 
-  fetch('https://formsubmit.co/ajax/info@notar-beck-erfurt.de', {
+  // ÜBERGANG: Nicht-ajax-Endpunkt, damit der PDF-Anhang zugestellt wird
+  // (der /ajax/-Endpunkt verwirft Anhänge). mode:'no-cors' → Antwort ist
+  // "opaque"/nicht auslesbar; erfolgreicher Versand löst auf, ein echter
+  // Block (Adblocker/Netzwerk) wirft und landet im catch.
+  fetch('https://formsubmit.co/info@notar-beck-erfurt.de', {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'Accept': 'application/json'
-    },
-    body: JSON.stringify(payload)
+    mode: 'no-cors',
+    body: formData
   })
-  .then(response => {
-    // Robust gegen Nicht-JSON-Antworten (z. B. HTML-Fehlerseite bei Rate-Limit/Wartung)
-    return response.text().then(text => {
-      let data;
-      try {
-        data = JSON.parse(text);
-      } catch (e) {
-        data = { success: 'false', message: response.ok ? 'Unerwartete Antwort vom Server' : ('Server-Fehler ' + response.status) };
-      }
-      return { status: response.status, ok: response.ok, data };
-    });
+  .then(() => {
+    // no-cors liefert eine opaque Response (nicht auslesbar). Aufgelöster
+    // fetch = Anfrage ging raus → als Erfolg behandeln.
+    return { status: 0, ok: true, data: { success: 'true' } };
   })
   .then(({ status, ok, data }) => {
     if (data.success === 'true' || data.success === true) {
       btn.style.background = '#1b5e20';
       btn.style.cursor = 'default';
-      btn.querySelector('.sendIcon').textContent = 'OK';
+      btn.querySelector('.sendIcon').textContent = '✅';
       btn.querySelector('.sendLabel').textContent = 'Erfolgreich gesendet!';
       btn.querySelector('.sendSub').textContent = 'Ihre Formulardaten wurden an die Kanzlei übermittelt';
       btn.onmouseover = null;
@@ -1662,7 +1792,7 @@ function sendDirectUpload(btn) {
     btn.style.background = '#2e7d32';
     btn.style.color = 'white';
     btn.style.cursor = 'pointer';
-    btn.querySelector('.sendIcon').textContent = '>';
+    btn.querySelector('.sendIcon').textContent = '🚀';
     btn.querySelector('.sendLabel').textContent = 'Erneut versuchen';
     btn.querySelector('.sendSub').textContent = 'Klicken Sie hier für einen neuen Versuch';
     btn.onmouseover = function() { this.style.background = '#388e3c'; };
@@ -1744,9 +1874,9 @@ function sendEmailWithAttachment(btn) {
     btn.style.color = 'white';
     btn.onmouseover = null;
     btn.onmouseout = null;
-    btn.querySelector('.emailIcon').textContent = 'OK';
+    btn.querySelector('.emailIcon').textContent = '✓';
     btn.querySelector('.emailLabel').textContent = 'E-Mail-Datei heruntergeladen';
-    btn.querySelector('.emailSub').textContent = 'Bitte Datei öffnen - Outlook startet automatisch';
+    btn.querySelector('.emailSub').textContent = 'Bitte Datei öffnen → Outlook startet automatisch';
   }
 
   const hint = document.getElementById('emlOpenHint');
@@ -1788,7 +1918,7 @@ function showCopySuccess(btn) {
   const origLabel = btn.querySelector('span > span:first-child');
   if (origLabel) {
     const origText = origLabel.textContent;
-    origLabel.textContent = 'Kopiert!';
+    origLabel.textContent = '✓ Kopiert!';
     btn.style.background = '#d4edda';
     btn.style.borderColor = '#a3d9b1';
     setTimeout(() => {

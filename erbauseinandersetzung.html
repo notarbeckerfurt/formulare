@@ -563,6 +563,48 @@ input[type="radio"], input[type="checkbox"] {
       <label>Datum des Testaments / Erbvertrags</label>
       <input type="date" name="verfuegung_datum">
     </div>
+    <div class="field-group">
+      <label>Form der Verf&uuml;gung</label>
+      <div class="radio-group">
+        <label><input type="radio" name="testament_form" value="notariell"><span>Notariell beurkundet</span></label>
+        <label><input type="radio" name="testament_form" value="handschriftlich"><span>Handschriftlich</span></label>
+      </div>
+    </div>
+    <div class="field-group">
+      <label>Wurde das Testament vom Nachlassgericht bereits er&ouml;ffnet?</label>
+      <span class="label-hint">Bei Grundbesitz entscheidet dies, ob ein Erbschein ben&ouml;tigt wird.</span>
+      <div class="radio-group">
+        <label><input type="radio" name="testament_eroeffnet" value="ja" onchange="toggleConditional()"><span>Ja</span></label>
+        <label><input type="radio" name="testament_eroeffnet" value="nein" onchange="toggleConditional()"><span>Nein</span></label>
+      </div>
+    </div>
+    <div class="conditional" id="cond_testament_eroeffnet">
+      <div class="field-row">
+        <div class="field-group">
+          <label>Nachlassgericht (Er&ouml;ffnung)</label>
+          <input type="text" name="eroeffnung_gericht" placeholder="z.B. Amtsgericht Erfurt">
+        </div>
+        <div class="field-group">
+          <label>Aktenzeichen der Er&ouml;ffnung</label>
+          <input type="text" name="eroeffnung_aktenzeichen">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="field-group" style="margin-top:1.5rem">
+    <label>Wurde Testamentsvollstreckung angeordnet?</label>
+    <div class="radio-group">
+      <label><input type="radio" name="testamentsvollstreckung" value="ja" onchange="toggleConditional()"><span>Ja</span></label>
+      <label><input type="radio" name="testamentsvollstreckung" value="nein" onchange="toggleConditional()"><span>Nein</span></label>
+      <label><input type="radio" name="testamentsvollstreckung" value="unbekannt" onchange="toggleConditional()"><span>Unbekannt</span></label>
+    </div>
+  </div>
+  <div class="conditional" id="cond_testamentsvollstreckung">
+    <div class="field-group">
+      <label>Name/Kontakt des Testamentsvollstreckers</label>
+      <input type="text" name="testamentsvollstrecker_kontakt" placeholder="Name, Anschrift oder Telefon/E-Mail">
+    </div>
   </div>
 
   <div class="field-group" style="margin-top:1.5rem">
@@ -615,6 +657,7 @@ input[type="radio"], input[type="checkbox"] {
 
   <div class="field-group">
     <label>Anzahl der Miterben <span class="required">*</span></label>
+    <span class="label-hint">Bei mehr als 5 Miterben tragen Sie die weiteren bitte im Bemerkungsfeld (Abschnitt VI) ein oder sprechen Sie uns an.</span>
     <div class="radio-group">
       <label><input type="radio" name="anz_miterben" value="1" onchange="togglePersonCount('miterben')" checked><span>1</span></label>
       <label><input type="radio" name="anz_miterben" value="2" onchange="togglePersonCount('miterben')"><span>2</span></label>
@@ -625,6 +668,23 @@ input[type="radio"], input[type="checkbox"] {
   </div>
 
   <div id="miterben_container"></div>
+
+  <div class="field-group" style="margin-top:1.5rem">
+    <label>Ist einer der Miterben minderj&auml;hrig oder steht unter rechtlicher Betreuung?</label>
+    <div class="radio-group">
+      <label><input type="radio" name="miterbe_minderjaehrig" value="ja" onchange="toggleConditional()"><span>Ja</span></label>
+      <label><input type="radio" name="miterbe_minderjaehrig" value="nein" onchange="toggleConditional()"><span>Nein</span></label>
+    </div>
+  </div>
+  <div class="conditional" id="cond_minderjaehrig">
+    <div class="field-group">
+      <label>Wer? Alter bzw. Betreuung wof&uuml;r?</label>
+      <textarea name="minderjaehrig_details" rows="3" placeholder="z.B. Miterbe 2, 16 Jahre alt / Miterbe 3, rechtliche Betreuung f&uuml;r Verm&ouml;genssorge"></textarea>
+    </div>
+    <div class="info-box">
+      <strong>Hinweis:</strong> In diesem Fall kann eine gerichtliche Genehmigung erforderlich sein &ndash; das pr&uuml;fen wir f&uuml;r Sie; die Abwicklung dauert dann etwas l&auml;nger.
+    </div>
+  </div>
 </section>
 
 <!-- ============================================================ -->
@@ -742,6 +802,20 @@ input[type="radio"], input[type="checkbox"] {
   </div>
 
   <div class="field-group">
+    <label>Wurde der Nachlass bereits teilweise auseinandergesetzt / wurden schon Gegenst&auml;nde verteilt?</label>
+    <div class="radio-group">
+      <label><input type="radio" name="teilauseinandersetzung" value="ja" onchange="toggleConditional()"><span>Ja</span></label>
+      <label><input type="radio" name="teilauseinandersetzung" value="nein" onchange="toggleConditional()"><span>Nein</span></label>
+    </div>
+  </div>
+  <div class="conditional" id="cond_teilauseinandersetzung">
+    <div class="field-group">
+      <label>Was wurde bereits verteilt und an wen?</label>
+      <textarea name="teilauseinandersetzung_details" rows="3" placeholder="z.B. Hausrat wurde bereits unter den Miterben aufgeteilt"></textarea>
+    </div>
+  </div>
+
+  <div class="field-group" style="margin-top:1.5rem">
     <label>Wie soll der Nachlass aufgeteilt werden?</label>
     <span class="label-hint">Bitte beschreiben Sie m&ouml;glichst genau, welcher Miterbe welche Nachlassgegenst&auml;nde erhalten soll.</span>
     <textarea name="aufteilung_beschreibung" rows="6" placeholder="z.B. Miterbe 1 erh&auml;lt die Immobilie, Miterbe 2 erh&auml;lt die Bankguthaben ..."></textarea>
@@ -829,10 +903,18 @@ input[type="radio"], input[type="checkbox"] {
     Sie k&ouml;nnen es dann <strong>direkt an die Kanzlei senden</strong>, per E-Mail mit Anhang verschicken oder manuell herunterladen.
   </div>
 
+  <div class="subsection-title">Beauftragung <span class="required" style="color:var(--error)">*</span></div>
+  <div class="field-group">
+    <div class="radio-group" style="flex-direction:column">
+      <label><input type="radio" name="beauftragung" value="auftrag" required><span>Ich beauftrage Notar Beck mit der Vorbereitung. Mir ist bewusst, dass durch die Bearbeitung Kosten nach dem GNotKG entstehen.</span></label>
+      <label><input type="radio" name="beauftragung" value="vorabinfo"><span>Ich bitte zun&auml;chst nur um eine unverbindliche Vorabinformation / einen R&uuml;ckruf.</span></label>
+    </div>
+  </div>
+
   <div class="field-group">
     <label>
       <input type="checkbox" name="datenschutz" required style="width:auto; margin-right:0.5rem">
-      Ich habe die <a href="https://www.notar-beck-erfurt.de/datenschutz/" target="_blank" style="color:var(--primary)">Datenschutzhinweise</a> gelesen. <span class="required">*</span>
+      Ich habe die <a href="https://www.notar-beck-erfurt.de/datenschutz/" target="_blank" style="color:var(--primary)">Datenschutzhinweise</a> gelesen. Der Direktversand erfolgt technisch &uuml;ber den Dienst formsubmit.co. <span class="required">*</span>
     </label>
   </div>
 </section>
@@ -1020,6 +1102,11 @@ function generateGrundbuchBlatt(blattIdx) {
       ${blattIdx > 1 ? `<button type="button" onclick="removeGrundbuchBlatt(${blattIdx})" style="background:none;border:1px solid var(--border);border-radius:var(--radius);padding:0.2rem 0.6rem;font-size:0.8rem;cursor:pointer;color:var(--error);" title="Dieses Blatt entfernen">&times; Entfernen</button>` : ''}
     </div>
 
+    <div class="field-group">
+      <label>Anschrift/Lage dieses Objekts</label>
+      <input type="text" name="${p}_lage" placeholder="z.B. Musterstraße 12, 99084 Erfurt">
+    </div>
+
     <div class="field-row">
       <div class="field-group">
         <label>Amtsgericht</label>
@@ -1187,6 +1274,22 @@ function toggleConditional() {
   // Testament vorhanden
   const tv = document.querySelector('input[name="testament_vorhanden"]:checked')?.value;
   toggle('cond_testament', tv === 'ja');
+
+  // Testament vom Nachlassgericht eröffnet
+  const te = document.querySelector('input[name="testament_eroeffnet"]:checked')?.value;
+  toggle('cond_testament_eroeffnet', te === 'ja');
+
+  // Testamentsvollstreckung
+  const tvs = document.querySelector('input[name="testamentsvollstreckung"]:checked')?.value;
+  toggle('cond_testamentsvollstreckung', tvs === 'ja');
+
+  // Minderjähriger / betreuter Miterbe
+  const mm = document.querySelector('input[name="miterbe_minderjaehrig"]:checked')?.value;
+  toggle('cond_minderjaehrig', mm === 'ja');
+
+  // Teilauseinandersetzung
+  const ta = document.querySelector('input[name="teilauseinandersetzung"]:checked')?.value;
+  toggle('cond_teilauseinandersetzung', ta === 'ja');
 
   // Erbschein vorhanden
   const ev = document.querySelector('input[name="erbschein_vorhanden"]:checked')?.value;
@@ -1542,6 +1645,16 @@ async function generatePDF() {
   if (document.querySelector('input[name="testament_vorhanden"]:checked')?.value === 'ja') {
     addField('Art der Verf\u00fcgung', getVal('verfuegung_art'));
     addField('Datum der Verf\u00fcgung', getVal('verfuegung_datum'));
+    addField('Form der Verf\u00fcgung', getVal('testament_form'));
+    addField('Testament er\u00f6ffnet', getVal('testament_eroeffnet'));
+    if (document.querySelector('input[name="testament_eroeffnet"]:checked')?.value === 'ja') {
+      addField('Nachlassgericht (Er\u00f6ffnung)', getVal('eroeffnung_gericht'));
+      addField('Aktenzeichen (Er\u00f6ffnung)', getVal('eroeffnung_aktenzeichen'));
+    }
+  }
+  addField('Testamentsvollstreckung', getVal('testamentsvollstreckung'));
+  if (document.querySelector('input[name="testamentsvollstreckung"]:checked')?.value === 'ja') {
+    addField('Testamentsvollstrecker', getVal('testamentsvollstrecker_kontakt'));
   }
   addField('Erbschein vorhanden', getVal('erbschein_vorhanden'));
   if (document.querySelector('input[name="erbschein_vorhanden"]:checked')?.value === 'ja') {
@@ -1572,6 +1685,10 @@ async function generatePDF() {
     addField('Erbquote', getVal(`${p}_erbquote`));
     addField('Verwandtschaft', getVal(`${p}_verwandtschaft`));
   }
+  addField('Miterbe minderjährig/betreut', getVal('miterbe_minderjaehrig'));
+  if (document.querySelector('input[name="miterbe_minderjaehrig"]:checked')?.value === 'ja') {
+    addField('Wer / Alter bzw. Betreuung', getVal('minderjaehrig_details'));
+  }
 
   // Section IV - Nachlass
   addTitle('IV. Angaben zum Nachlass');
@@ -1584,6 +1701,7 @@ async function generatePDF() {
         const block = document.getElementById(`gb${b}_block`);
         if (!block) continue;
         addSubtitle(`Grundbuchblatt ${b}`);
+        addField('Anschrift/Lage', getVal(`gb${b}_lage`));
         addField('Amtsgericht', getVal(`gb${b}_amtsgericht`));
         addField('Grundbuch von', getVal(`gb${b}_von`));
         addField('Blatt-Nr.', getVal(`gb${b}_blatt`));
@@ -1619,6 +1737,10 @@ async function generatePDF() {
 
   // Section V - Aufteilung
   addTitle('V. Gew\u00fcnschte Aufteilung');
+  addField('Teil-Auseinandersetzung erfolgt', getVal('teilauseinandersetzung'));
+  if (document.querySelector('input[name="teilauseinandersetzung"]:checked')?.value === 'ja') {
+    addField('Bereits verteilt', getVal('teilauseinandersetzung_details'));
+  }
   addField('Aufteilung', getVal('aufteilung_beschreibung'));
   addField('Ausgleichszahlung', getVal('ausgleichszahlung'));
   if (document.querySelector('input[name="ausgleichszahlung"]:checked')?.value === 'ja') {
@@ -1638,6 +1760,7 @@ async function generatePDF() {
   addField('E-Mail', getVal('ausfueller_email'));
   addField('Telefon', getVal('ausfueller_tel'));
   addField('Kontaktweg', getVal('kontaktweg'));
+  addField('Beauftragung', getVal('beauftragung'));
 
   // Footer on each page
   const totalPages = doc.getNumberOfPages();
@@ -1697,27 +1820,85 @@ async function submitForm() {
   const requiredFields = form.querySelectorAll('[required]');
   let valid = true;
   let firstInvalid = null;
+  let firstInvalidIsEmailFormat = false;
+  const isVisible = el => !!el.offsetParent;
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  const validatedRadioGroups = new Set();
+
+  function fieldLabelText(f) {
+    if (f.name === 'datenschutz') return 'Datenschutzhinweise';
+    if (f.type === 'radio' && f.name === 'beauftragung') return 'Beauftragung';
+    const fg = f.closest('.field-group');
+    const lbl = fg ? fg.querySelector('label') : null;
+    if (lbl) {
+      const clone = lbl.cloneNode(true);
+      clone.querySelectorAll('.required, .label-hint, input').forEach(n => n.remove());
+      const txt = clone.textContent.replace(/\s+/g, ' ').trim();
+      if (txt) {
+        const pb = f.closest('.person-block');
+        const pbTitle = pb ? pb.querySelector('.person-block-title') : null;
+        return (pbTitle && !pbTitle.querySelector('button')) ? pbTitle.textContent.trim() + ' – ' + txt : txt;
+      }
+    }
+    return f.name || 'Pflichtfeld';
+  }
+
   requiredFields.forEach(f => {
-    if (f.type === 'checkbox' && !f.checked) {
+    if (f.type === 'radio') {
+      if (validatedRadioGroups.has(f.name)) return;
+      validatedRadioGroups.add(f.name);
+      const radios = Array.from(form.querySelectorAll(`input[name="${f.name}"]`));
+      if (!radios.some(isVisible)) return;
+      if (!radios.some(r => r.checked)) {
+        f.style.outline = '2px solid var(--error)';
+        if (!firstInvalid) firstInvalid = f;
+        valid = false;
+      } else {
+        radios.forEach(r => r.style.outline = '');
+      }
+      return;
+    }
+    if (!isVisible(f)) return;
+    if (f.type === 'checkbox') {
       const lbl = f.closest('label');
-      if (lbl) { lbl.style.color = 'var(--error)'; lbl.style.fontWeight = '700'; }
-      if (!firstInvalid) firstInvalid = f;
-      valid = false;
-    } else if (!f.value || (f.checkValidity && !f.checkValidity())) {
+      if (!f.checked) {
+        if (lbl) { lbl.style.color = 'var(--error)'; lbl.style.fontWeight = '700'; }
+        if (!firstInvalid) firstInvalid = f;
+        valid = false;
+      } else if (lbl) {
+        lbl.style.color = '';
+        lbl.style.fontWeight = '';
+      }
+      return;
+    }
+    if (f.type === 'email') {
+      if (!f.value || !emailRegex.test(f.value.trim())) {
+        f.style.borderColor = 'var(--error)';
+        if (!firstInvalid) {
+          firstInvalid = f;
+          firstInvalidIsEmailFormat = !!f.value;
+        }
+        valid = false;
+      } else {
+        f.style.borderColor = '';
+      }
+      return;
+    }
+    if (!f.value || (f.checkValidity && !f.checkValidity())) {
       f.style.borderColor = 'var(--error)';
       if (!firstInvalid) firstInvalid = f;
       valid = false;
     } else {
       f.style.borderColor = '';
-      if (f.type === 'checkbox') {
-        const lbl = f.closest('label');
-        if (lbl) { lbl.style.color = ''; lbl.style.fontWeight = ''; }
-      }
     }
   });
 
   if (!valid) {
-    showToast('Bitte füllen Sie alle Pflichtfelder aus.', 'error');
+    if (firstInvalidIsEmailFormat) {
+      showToast('Bitte geben Sie eine gültige E-Mail-Adresse ein.', 'error');
+    } else {
+      showToast('Bitte füllen Sie alle Pflichtfelder aus (z. B. „' + fieldLabelText(firstInvalid) + '“).', 'error');
+    }
     if (firstInvalid) firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
     return;
   }
@@ -1968,24 +2149,19 @@ function sendDirectUpload(btn) {
     formData.append('attachment', pdfFile);
   }
 
-  fetch('https://formsubmit.co/ajax/info@notar-beck-erfurt.de', {
+  // ÜBERGANG: Nicht-ajax-Endpunkt, damit der PDF-Anhang zugestellt wird
+  // (der /ajax/-Endpunkt verwirft Anhänge). mode:'no-cors' → Antwort ist
+  // "opaque"/nicht auslesbar; erfolgreicher Versand löst auf, ein echter
+  // Block (Adblocker/Netzwerk) wirft und landet im catch.
+  fetch('https://formsubmit.co/info@notar-beck-erfurt.de', {
     method: 'POST',
-    headers: {
-      'Accept': 'application/json'
-    },
+    mode: 'no-cors',
     body: formData
   })
-  .then(response => {
-    // Robust gegen Nicht-JSON-Antworten (z. B. HTML-Fehlerseite bei Rate-Limit/Wartung)
-    return response.text().then(text => {
-      let data;
-      try {
-        data = JSON.parse(text);
-      } catch (e) {
-        data = { success: 'false', message: response.ok ? 'Unerwartete Antwort vom Server' : ('Server-Fehler ' + response.status) };
-      }
-      return { status: response.status, ok: response.ok, data };
-    });
+  .then(() => {
+    // no-cors liefert eine opaque Response (nicht auslesbar). Aufgelöster
+    // fetch = Anfrage ging raus → als Erfolg behandeln.
+    return { status: 0, ok: true, data: { success: 'true' } };
   })
   .then(({ status, ok, data }) => {
     if (data.success === 'true' || data.success === true) {

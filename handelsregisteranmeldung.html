@@ -444,7 +444,7 @@ input[type="radio"], input[type="checkbox"] {
 <div class="intro">
   Alle Anmeldungen zum Handelsregister bedürfen der notariellen Beglaubigung.
   Bitte füllen Sie unser Online-Formular aus und klicken Sie am Ende auf <strong>„PDF erstellen &amp; senden"</strong>.
-  Es wird ein PDF mit Ihren Angaben erstellt, das Sie anschließend direkt an unser Notariat senden, per E-Mail übermitteln oder herunterladen können.
+  Ihre Formulardaten können Sie anschließend direkt an unser Notariat übermitteln; das erstellte PDF erhalten Sie als Download für Ihre Unterlagen.
   Sie haben die Möglichkeit, Ihre Eingaben jederzeit <strong>zwischenzuspeichern</strong> und das Formular zu einem späteren Zeitpunkt zu vervollständigen.
   Für Fragen stehen wir Ihnen selbstverständlich gerne zur Verfügung.
 </div>
@@ -473,36 +473,113 @@ input[type="radio"], input[type="checkbox"] {
     <div class="field-group">
       <label>Was soll geändert werden?</label>
       <div class="checkbox-group" style="flex-direction:column">
-        <label><input type="checkbox" name="aend_sitzverlegung"><span>Sitzverlegung</span></label>
-        <label><input type="checkbox" name="aend_anschrift"><span>Änderung der Geschäftsanschrift</span></label>
-        <label><input type="checkbox" name="aend_firma"><span>Änderung der Firma / des Namens</span></label>
-        <label><input type="checkbox" name="aend_gegenstand"><span>Änderung des Unternehmensgegenstandes</span></label>
-        <label><input type="checkbox" name="aend_gf_wechsel"><span>Geschäftsführerwechsel</span></label>
-        <label><input type="checkbox" name="aend_stammkapital"><span>Änderung des Stammkapitals</span></label>
-        <label><input type="checkbox" name="aend_gesellschafterwechsel"><span>Gesellschafterwechsel</span></label>
-        <label><input type="checkbox" name="aend_vertretung"><span>Änderung der Vertretungsbefugnis</span></label>
-        <label><input type="checkbox" name="aend_prokura"><span>Prokura erteilen / widerrufen</span></label>
-        <label><input type="checkbox" name="aend_sonstige"><span>Sonstige Änderungen</span></label>
+        <label><input type="checkbox" name="aend_sitzverlegung" onchange="toggleConditional()"><span>Sitzverlegung</span></label>
+        <label><input type="checkbox" name="aend_anschrift" onchange="toggleConditional()"><span>Änderung der Geschäftsanschrift</span></label>
+        <label><input type="checkbox" name="aend_firma" onchange="toggleConditional()"><span>Änderung der Firma / des Namens</span></label>
+        <label><input type="checkbox" name="aend_gegenstand" onchange="toggleConditional()"><span>Änderung des Unternehmensgegenstandes</span></label>
+        <label><input type="checkbox" name="aend_gf_wechsel" onchange="toggleConditional()"><span>Geschäftsführerwechsel</span></label>
+        <label><input type="checkbox" name="aend_stammkapital" onchange="toggleConditional()"><span>Änderung des Stammkapitals</span></label>
+        <label><input type="checkbox" name="aend_gesellschafterwechsel" onchange="toggleConditional()"><span>Gesellschafterwechsel</span></label>
+        <label><input type="checkbox" name="aend_vertretung" onchange="toggleConditional()"><span>Änderung der Vertretungsbefugnis</span></label>
+        <label><input type="checkbox" name="aend_prokura" onchange="toggleConditional()"><span>Prokura erteilen / widerrufen</span></label>
+        <label><input type="checkbox" name="aend_sonstige" onchange="toggleConditional()"><span>Sonstige Änderungen</span></label>
       </div>
     </div>
+
+    <div class="conditional" id="cond_aend_sitzverlegung">
+      <div class="field-group">
+        <label>Neuer Sitz / neue Geschäftsanschrift</label>
+        <input type="text" name="aend_sitz_neu" placeholder="z.B. Erfurt, Musterstraße 1, 99084 Erfurt">
+      </div>
+    </div>
+    <div class="conditional" id="cond_aend_anschrift">
+      <div class="field-group">
+        <label>Neue Geschäftsanschrift</label>
+        <input type="text" name="aend_anschrift_neu" placeholder="Straße, Hausnummer, PLZ, Ort">
+      </div>
+    </div>
+    <div class="conditional" id="cond_aend_firma">
+      <div class="field-group">
+        <label>Neue Firma (Name)</label>
+        <input type="text" name="aend_firma_neu">
+      </div>
+    </div>
+    <div class="conditional" id="cond_aend_gegenstand">
+      <div class="field-group">
+        <label>Neuer Unternehmensgegenstand</label>
+        <textarea name="aend_gegenstand_neu" rows="2"></textarea>
+      </div>
+      <div class="field-group">
+        <label>Datum des Beschlusses</label>
+        <input type="date" name="aend_gegenstand_beschlussdatum">
+      </div>
+    </div>
+    <div class="conditional" id="cond_aend_gf_wechsel">
+      <div class="field-group">
+        <label>Ausscheidender Geschäftsführer (Name, Datum des Ausscheidens)</label>
+        <input type="text" name="aend_gf_ausscheidend" placeholder="z.B. Max Mustermann, zum 30.06.2026">
+      </div>
+      <div class="field-group">
+        <label>Neu bestellter Geschäftsführer (Name)</label>
+        <span class="label-hint">Vollständige Daten bitte im Abschnitt „Geschäftsführung / Vertretung" erfassen.</span>
+        <input type="text" name="aend_gf_neu">
+      </div>
+      <div class="field-group">
+        <label>Datum des Gesellschafterbeschlusses</label>
+        <input type="date" name="aend_gf_beschlussdatum">
+      </div>
+      <div class="info-box">
+        Der neue Geschäftsführer gibt im Termin die Versicherung nach §&nbsp;6 GmbHG ab (keine Bestellungshindernisse) — wir belehren dazu.
+      </div>
+    </div>
+    <div class="conditional" id="cond_aend_stammkapital">
+      <div class="field-row">
+        <div class="field-group">
+          <label>Neues Stammkapital in EUR</label>
+          <input type="text" name="aend_stammkapital_neu" placeholder="z.B. 50.000">
+        </div>
+        <div class="field-group">
+          <label>Datum des Beschlusses</label>
+          <input type="date" name="aend_stammkapital_beschlussdatum">
+        </div>
+      </div>
+    </div>
+    <div class="conditional" id="cond_aend_gesellschafterwechsel">
+      <div class="field-group">
+        <label>Wer scheidet aus, wer tritt ein?</label>
+        <span class="label-hint">Name, Datum und Rechtsgrund (z.&nbsp;B. Anteilskauf, Erbfolge).</span>
+        <textarea name="aend_gesellschafterwechsel_details" rows="2"></textarea>
+      </div>
+    </div>
+    <div class="conditional" id="cond_aend_sonstige">
+      <div class="field-group">
+        <label>Welche sonstigen Änderungen (welche Bestimmungen wurden geändert)?</label>
+        <textarea name="aend_sonstige_details" rows="2"></textarea>
+      </div>
+      <div class="field-group">
+        <label>Datum des Beschlusses</label>
+        <input type="date" name="aend_sonstige_beschlussdatum">
+      </div>
+    </div>
+
     <div class="field-group">
-      <label>Registergericht</label>
-      <input type="text" name="aend_registergericht">
+      <label>Registergericht <span class="required">*</span></label>
+      <input type="text" name="aend_registergericht" required>
     </div>
     <div class="field-group">
-      <label>Registernummer</label>
-      <input type="text" name="aend_registernr" placeholder="z.B. HRB 12345">
+      <label>Registernummer (HRB/HRA) <span class="required">*</span></label>
+      <input type="text" name="aend_registernr" required placeholder="z.B. HRB 12345">
     </div>
   </div>
 
   <div class="conditional" id="cond_loeschung">
     <div class="field-group">
-      <label>Registergericht</label>
-      <input type="text" name="loesch_registergericht">
+      <label>Registergericht <span class="required">*</span></label>
+      <input type="text" name="loesch_registergericht" required>
     </div>
     <div class="field-group">
-      <label>Registernummer</label>
-      <input type="text" name="loesch_registernr" placeholder="z.B. HRB 12345">
+      <label>Registernummer (HRB/HRA) <span class="required">*</span></label>
+      <input type="text" name="loesch_registernr" required placeholder="z.B. HRB 12345">
     </div>
     <div class="field-group">
       <label>Grund der Löschung</label>
@@ -561,63 +638,51 @@ input[type="radio"], input[type="checkbox"] {
     </div>
   </div>
 
-  <div class="field-group">
-    <label>Sitz des Unternehmens <span class="required">*</span></label>
-    <span class="label-hint">Der Sitz bestimmt das zuständige Registergericht.</span>
-    <input type="text" name="sitz" required>
-  </div>
-
-  <div class="subsection-title">Geschäftsanschrift</div>
-  <div class="field-group">
-    <label>Straße und Hausnummer</label>
-    <input type="text" name="strasse">
-  </div>
-  <div class="field-row">
-    <div class="field-group">
-      <label>PLZ</label>
-      <input type="text" name="plz" maxlength="5">
-    </div>
-    <div class="field-group">
-      <label>Ort</label>
-      <input type="text" name="ort">
-    </div>
-  </div>
-
-  <div class="field-group">
-    <label>Unternehmensgegenstand <span class="required">*</span></label>
-    <span class="label-hint">Beschreibung der Geschäftstätigkeit, wie sie im Handelsregister eingetragen werden soll.</span>
-    <textarea name="gegenstand" rows="3" required></textarea>
-  </div>
-
-  <div class="conditional" id="cond_stammkapital">
-    <div class="field-group">
-      <label>Stammkapital / Grundkapital</label>
-      <input type="text" name="stammkapital" placeholder="z.B. 25.000 EUR">
-    </div>
-  </div>
-
-  <div class="conditional" id="cond_ug_hinweis">
+  <div class="conditional" id="cond_bestand_hinweis_unternehmen">
     <div class="info-box">
-      <strong>Hinweis:</strong> Bei einer UG (haftungsbeschränkt) muss das Stammkapital mindestens 1 EUR betragen. Es wird empfohlen, ein angemessenes Stammkapital zu wählen.
+      <strong>Hinweis:</strong> Die weiteren Angaben (Sitz, Geschäftsanschrift, Unternehmensgegenstand, Stammkapital) sind nur bei der Erstanmeldung erforderlich — Bestandsdaten rufen wir aus dem Handelsregister ab.
     </div>
   </div>
 
-  <div class="field-group" style="margin-top:1.5rem">
-    <label>Geschäftsjahr</label>
-    <div class="radio-group">
-      <label><input type="radio" name="geschaeftsjahr" value="kalenderjahr" onchange="toggleConditional()"><span>Kalenderjahr</span></label>
-      <label><input type="radio" name="geschaeftsjahr" value="abweichend" onchange="toggleConditional()"><span>Abweichendes Geschäftsjahr</span></label>
+  <div class="conditional visible" id="cond_erstanmeldung_unternehmen">
+    <div class="field-group">
+      <label>Sitz des Unternehmens <span class="required">*</span></label>
+      <span class="label-hint">Der Sitz bestimmt das zuständige Registergericht.</span>
+      <input type="text" name="sitz" required>
     </div>
-  </div>
-  <div class="conditional" id="cond_geschaeftsjahr">
+
+    <div class="subsection-title">Geschäftsanschrift</div>
+    <div class="field-group">
+      <label>Straße und Hausnummer</label>
+      <input type="text" name="strasse">
+    </div>
     <div class="field-row">
       <div class="field-group">
-        <label>Von</label>
-        <input type="text" name="geschaeftsjahr_von" placeholder="z.B. 01.04.">
+        <label>PLZ</label>
+        <input type="text" name="plz" maxlength="5">
       </div>
       <div class="field-group">
-        <label>Bis</label>
-        <input type="text" name="geschaeftsjahr_bis" placeholder="z.B. 31.03.">
+        <label>Ort</label>
+        <input type="text" name="ort">
+      </div>
+    </div>
+
+    <div class="field-group">
+      <label>Unternehmensgegenstand <span class="required">*</span></label>
+      <span class="label-hint">Beschreibung der Geschäftstätigkeit, wie sie im Handelsregister eingetragen werden soll.</span>
+      <textarea name="gegenstand" rows="3" required></textarea>
+    </div>
+
+    <div class="conditional" id="cond_stammkapital">
+      <div class="field-group">
+        <label>Stammkapital / Grundkapital</label>
+        <input type="text" name="stammkapital" placeholder="z.B. 25.000 EUR">
+      </div>
+    </div>
+
+    <div class="conditional" id="cond_ug_hinweis">
+      <div class="info-box">
+        <strong>Hinweis:</strong> Bei einer UG (haftungsbeschränkt) muss das Stammkapital mindestens 1 EUR betragen. Es wird empfohlen, ein angemessenes Stammkapital zu wählen.
       </div>
     </div>
   </div>
@@ -630,6 +695,12 @@ input[type="radio"], input[type="checkbox"] {
   <div class="section-header">
     <div class="section-number">III</div>
     <div class="section-title">Geschäftsführung / Vertretung</div>
+  </div>
+
+  <div class="conditional" id="cond_kuenftig_hinweis_gf">
+    <div class="warning-box">
+      <strong>Wichtig:</strong> Tragen Sie hier den <strong>künftigen (neuen)</strong> Stand ein — also die Geschäftsführung, wie sie nach der angemeldeten Änderung bestehen soll.
+    </div>
   </div>
 
   <div class="info-box" style="margin-bottom:1.25rem">
@@ -648,6 +719,10 @@ input[type="radio"], input[type="checkbox"] {
     </div>
   </div>
 
+  <div class="info-box">
+    Bei der Neubestellung eines Geschäftsführers gibt dieser im Termin die gesetzliche Versicherung
+    nach § 6 GmbHG ab (keine Bestellungshindernisse) — wir belehren dazu.
+  </div>
   <div id="gf_container"></div>
 
   <div class="field-group" style="margin-top:1.5rem">
@@ -693,6 +768,7 @@ input[type="radio"], input[type="checkbox"] {
   <div class="field-group">
     <label>Anzahl der Gesellschafter <span class="required">*</span></label>
     <div class="radio-group">
+      <label><input type="radio" name="anz_gesellschafter" value="0" onchange="togglePersonCount('gesellschafter')"><span>entfällt (z.&nbsp;B. Einzelkaufmann)</span></label>
       <label><input type="radio" name="anz_gesellschafter" value="1" onchange="togglePersonCount('gesellschafter')" checked><span>1</span></label>
       <label><input type="radio" name="anz_gesellschafter" value="2" onchange="togglePersonCount('gesellschafter')"><span>2</span></label>
       <label><input type="radio" name="anz_gesellschafter" value="3" onchange="togglePersonCount('gesellschafter')"><span>3</span></label>
@@ -784,11 +860,11 @@ input[type="radio"], input[type="checkbox"] {
   </div>
 
   <div class="info-box" style="margin-top:1rem">
-    <strong>So funktioniert die Übermittlung:</strong> Nach dem Absenden wird ein PDF erstellt.
-    Sie können es dann <strong>direkt an die Kanzlei senden</strong>, per E-Mail mit Anhang verschicken oder manuell herunterladen.
+    <strong>So funktioniert die Übermittlung:</strong> Ihre Formulardaten werden <strong>direkt an die Kanzlei übermittelt</strong>.
+    Das erstellte PDF erhalten Sie als Download für Ihre Unterlagen; alternativ können Sie es per E-Mail mit Anhang verschicken.
   </div>
 
-  <div class="subsection-title">Beauftragung</div>
+  <div class="subsection-title">Beauftragung <span class="required" style="color:var(--error)">*</span></div>
   <div class="field-group">
     <div class="radio-group" style="flex-direction:column">
       <label><input type="radio" name="beauftragung" value="auftrag" required><span>Ich beauftrage den Notar, die Handelsregisteranmeldung vorzubereiten. Mir ist bewusst, dass durch die Bearbeitung Kosten entstehen, auch wenn es nicht zur Beglaubigung kommt.</span></label>
@@ -803,6 +879,13 @@ input[type="radio"], input[type="checkbox"] {
       <label><input type="radio" name="durchfuehrung" value="vor_ort"><span>Vor Ort im Notariat</span></label>
       <label><input type="radio" name="durchfuehrung" value="beratung"><span>Bin noch unsicher – bitte um Beratung</span></label>
     </div>
+  </div>
+
+  <div class="field-group">
+    <label>Wer wird die Anmeldung beim Notartermin unterzeichnen?
+      <span class="label-hint">In der Regel die Geschäftsführer in vertretungsberechtigter Zahl.</span>
+    </label>
+    <textarea name="unterzeichner" rows="2" placeholder="z.B. beide Geschäftsführer gemeinsam"></textarea>
   </div>
 
   <!-- Terminwunsch -->
@@ -834,7 +917,7 @@ input[type="radio"], input[type="checkbox"] {
   <div class="field-group">
     <label>
       <input type="checkbox" name="datenschutz" required style="width:auto; margin-right:0.5rem">
-      Ich habe die <a href="https://www.notar-beck-erfurt.de/datenschutz/" target="_blank" style="color:var(--primary)">Datenschutzhinweise</a> gelesen. <span class="required">*</span>
+      Ich habe die <a href="https://www.notar-beck-erfurt.de/datenschutz/" target="_blank" style="color:var(--primary)">Datenschutzhinweise</a> gelesen. Der Direktversand erfolgt technisch über den Dienst formsubmit.co. <span class="required">*</span>
     </label>
   </div>
 </section>
@@ -879,11 +962,11 @@ function generateGfBlock(index) {
     <div class="field-row">
       <div class="field-group">
         <label>Vorname <span class="required">*</span></label>
-        <input type="text" name="${prefix}_vorname">
+        <input type="text" name="${prefix}_vorname" required>
       </div>
       <div class="field-group">
         <label>Nachname <span class="required">*</span></label>
-        <input type="text" name="${prefix}_nachname">
+        <input type="text" name="${prefix}_nachname" required>
       </div>
     </div>
     <div class="field-row">
@@ -917,7 +1000,6 @@ function generateGfBlock(index) {
         <option value="geschaeftsfuehrer">Geschäftsführer</option>
         <option value="vorstand">Vorstand</option>
         <option value="phg">Persönlich haftender Gesellschafter</option>
-        <option value="prokurist">Prokurist</option>
         <option value="komplementaer">Komplementär</option>
       </select>
     </div>
@@ -946,11 +1028,11 @@ function generateGesellschafterBlock(index) {
       <div class="field-row">
         <div class="field-group">
           <label>Vorname <span class="required">*</span></label>
-          <input type="text" name="${prefix}_vorname">
+          <input type="text" name="${prefix}_vorname" required>
         </div>
         <div class="field-group">
           <label>Nachname <span class="required">*</span></label>
-          <input type="text" name="${prefix}_nachname">
+          <input type="text" name="${prefix}_nachname" required>
         </div>
       </div>
       <div class="field-group">
@@ -962,8 +1044,8 @@ function generateGesellschafterBlock(index) {
     <!-- Juristische Person Fields -->
     <div id="${prefix}_juristisch_fields" style="display:none">
       <div class="field-group">
-        <label>Firma / Name der Gesellschaft</label>
-        <input type="text" name="${prefix}_ges_name">
+        <label>Firma / Name der Gesellschaft <span class="required">*</span></label>
+        <input type="text" name="${prefix}_ges_name" required>
       </div>
       <div class="field-group">
         <label>Rechtsform</label>
@@ -987,12 +1069,8 @@ function generateGesellschafterBlock(index) {
 
     <!-- Anteile -->
     <div class="field-group" style="margin-top:1rem">
-      <label>Anteil am Stammkapital</label>
-      <input type="text" name="${prefix}_anteil" placeholder="z.B. 12.500 EUR oder 50%">
-    </div>
-    <div class="field-group">
-      <label>Stammeinlage</label>
-      <input type="text" name="${prefix}_stammeinlage">
+      <label>Stammeinlage in EUR</label>
+      <input type="text" name="${prefix}_stammeinlage" placeholder="z.B. 12.500">
     </div>
   </div>`;
 }
@@ -1026,7 +1104,9 @@ function generateProkuristBlock(index) {
       </div>
     </div>
     <div class="field-group">
-      <label>Art der Prokura</label>
+      <label>Art der Prokura
+        <span class="label-hint">Einzelprokura = allein vertretungsberechtigt; Gesamtprokura = nur gemeinsam mit anderen; Filialprokura = beschränkt auf eine Niederlassung.</span>
+      </label>
       <div class="radio-group" style="flex-direction:column">
         <label><input type="radio" name="${prefix}_prokura_art" value="einzel" onchange="toggleConditional()"><span>Einzelprokura</span></label>
         <label><input type="radio" name="${prefix}_prokura_art" value="gesamt" onchange="toggleConditional()"><span>Gesamtprokura</span></label>
@@ -1046,8 +1126,19 @@ function generateProkuristBlock(index) {
 // TOGGLE PERSON COUNT
 // ============================================================
 function togglePersonCount(type) {
-  const count = parseInt(document.querySelector(`input[name="anz_${type}"]:checked`)?.value || '1');
+  const rawCount = document.querySelector(`input[name="anz_${type}"]:checked`)?.value;
+  const count = rawCount === undefined ? 1 : parseInt(rawCount, 10);
   const container = document.getElementById(`${type}_container`);
+  // Bereits eingegebene Werte sichern, damit beim Anzahl-Wechsel nichts verloren geht
+  const saved = {};
+  container.querySelectorAll('input, select, textarea').forEach(el => {
+    if (!el.name) return;
+    if (el.type === 'radio' || el.type === 'checkbox') {
+      if (el.checked) saved[el.name] = el.value;
+    } else if (el.value) {
+      saved[el.name] = el.value;
+    }
+  });
   container.innerHTML = '';
   for (let i = 1; i <= count; i++) {
     if (type === 'gf') {
@@ -1058,6 +1149,20 @@ function togglePersonCount(type) {
       container.innerHTML += generateProkuristBlock(i);
     }
   }
+  // Gesicherte Werte wiederherstellen
+  container.querySelectorAll('input, select, textarea').forEach(el => {
+    if (!el.name || saved[el.name] === undefined) return;
+    if (el.type === 'radio' || el.type === 'checkbox') {
+      if (el.value === saved[el.name]) el.checked = true;
+    } else {
+      el.value = saved[el.name];
+    }
+  });
+  // Sichtbarkeit der Person/Gesellschaft-Zweige nach Restore neu setzen
+  if (type === 'gesellschafter') {
+    for (let i = 1; i <= count; i++) toggleGesellschafterType(`gesellschafter_${i}`);
+  }
+  if (typeof toggleConditional === 'function') toggleConditional();
 }
 
 function toggleGesellschafterType(prefix) {
@@ -1081,6 +1186,18 @@ function toggleConditional() {
   const art = document.querySelector('input[name="anmeldungsart"]:checked')?.value;
   toggle('cond_aenderung', art === 'aenderung');
   toggle('cond_loeschung', art === 'loeschung');
+
+  // Erstanmeldungs-Angaben (Sitz, Gegenstand, Stammkapital, Gesellschafter) nur bei Erstanmeldung
+  const istBestand = art === 'aenderung' || art === 'loeschung';
+  toggle('cond_erstanmeldung_unternehmen', !istBestand);
+  const sec4 = document.getElementById('section-4');
+  if (sec4) sec4.style.display = istBestand ? 'none' : '';
+
+  // Detailfelder je gewählter Änderungsart
+  ['sitzverlegung', 'anschrift', 'firma', 'gegenstand', 'gf_wechsel', 'stammkapital', 'gesellschafterwechsel', 'sonstige'].forEach(k => {
+    const cb = document.querySelector(`input[name="aend_${k}"]`);
+    toggle(`cond_aend_${k}`, art === 'aenderung' && !!cb?.checked);
+  });
 
   // Rechtsform
   const rf = document.querySelector('select[name="rechtsform"]')?.value;
@@ -1476,9 +1593,12 @@ async function generatePDF() {
   }
   addField('Befreiung § 181 BGB', getVal('befreiung_181'));
 
-  // Section IV - Gesellschafter
+  // Section IV - Gesellschafter (entfällt bei Änderung/Löschung und bei "entfällt")
+  const artAnm = document.querySelector('input[name="anmeldungsart"]:checked')?.value;
+  const rawAnzGs = document.querySelector('input[name="anz_gesellschafter"]:checked')?.value;
+  const anzGs = (artAnm === 'aenderung' || artAnm === 'loeschung') ? 0 : (rawAnzGs === undefined ? 1 : parseInt(rawAnzGs, 10));
+  if (anzGs > 0) {
   addTitle('IV. Gesellschafter / Inhaber');
-  const anzGs = parseInt(document.querySelector('input[name="anz_gesellschafter"]:checked')?.value || '1');
   addField('Anzahl Gesellschafter', String(anzGs));
   for (let i = 1; i <= anzGs; i++) {
     addSubtitle(`Gesellschafter ${i}`);
@@ -1494,8 +1614,8 @@ async function generatePDF() {
       addField('Registergericht', getVal(`${p}_ges_registergericht`));
       addField('Registernr.', getVal(`${p}_ges_registernr`));
     }
-    addField('Anteil', getVal(`${p}_anteil`));
-    addField('Stammeinlage', getVal(`${p}_stammeinlage`));
+    addField('Stammeinlage (EUR)', getVal(`${p}_stammeinlage`));
+  }
   }
 
   // Section V - Prokura
@@ -1525,6 +1645,7 @@ async function generatePDF() {
   addField('Kontaktweg', getVal('kontaktweg'));
   addField('Beauftragung', getVal('beauftragung'));
   addField('Durchführung', getVal('durchfuehrung'));
+  addField('Unterzeichner beim Termin', getVal('unterzeichner'));
   addField('Terminwunsch', getVal('terminwunsch'));
   if (document.querySelector('input[name="terminwunsch"]:checked')?.value !== 'kein') {
     addField('Wunschdatum', getVal('termin_datum'));
@@ -1574,14 +1695,51 @@ async function generatePDF() {
 // SUBMIT FORM
 // ============================================================
 let _submitRunning = false;
+function getFieldLabelText(f) {
+  let label = null;
+  if (f.type === 'checkbox' || f.type === 'radio') label = f.closest('label');
+  if (!label) {
+    const fg = f.closest('.field-group');
+    if (fg) label = fg.querySelector('label');
+  }
+  if (!label) return '';
+  const clone = label.cloneNode(true);
+  clone.querySelectorAll('.label-hint, .required, input, select, textarea').forEach(el => el.remove());
+  let text = clone.textContent.replace(/\s+/g, ' ').trim();
+  if (text.length > 80) text = text.slice(0, 77) + '…';
+  return text;
+}
+
 async function submitForm() {
   const form = document.getElementById('mainForm');
 
   const requiredFields = form.querySelectorAll('[required]');
+  const isVisible = el => !!el.offsetParent;
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   let valid = true;
   let firstInvalid = null;
+  const validatedRadioGroups = new Set();
   requiredFields.forEach(f => {
-    if (!f.value || (f.type === 'checkbox' && !f.checked)) {
+    if (f.type === 'radio') {
+      // Radio-Gruppen nur prüfen, wenn mindestens ein Radio der Gruppe sichtbar ist
+      if (validatedRadioGroups.has(f.name)) return;
+      validatedRadioGroups.add(f.name);
+      const groupRadios = Array.from(form.querySelectorAll(`input[name="${f.name}"]`));
+      if (!groupRadios.some(isVisible)) { groupRadios.forEach(r => { r.style.outline = ''; }); return; }
+      if (!form.querySelector(`input[name="${f.name}"]:checked`)) {
+        groupRadios.forEach(r => { r.style.outline = '2px solid var(--error)'; });
+        if (!firstInvalid) firstInvalid = groupRadios.find(isVisible) || f;
+        valid = false;
+      } else {
+        groupRadios.forEach(r => { r.style.outline = ''; });
+      }
+      return;
+    }
+    // Unsichtbare Felder (ausgeblendete Conditionals / Person-Zweige) überspringen
+    if (!isVisible(f)) { f.style.borderColor = ''; return; }
+    let fieldValid = !(!f.value || (f.type === 'checkbox' && !f.checked));
+    if (fieldValid && f.type === 'email') fieldValid = emailRegex.test(f.value.trim());
+    if (!fieldValid) {
       f.style.borderColor = 'var(--error)';
       valid = false;
       if (!firstInvalid) firstInvalid = f;
@@ -1591,7 +1749,8 @@ async function submitForm() {
   });
 
   if (!valid) {
-    showToast('Bitte füllen Sie alle Pflichtfelder aus.', 'error');
+    const lbl = firstInvalid ? getFieldLabelText(firstInvalid) : '';
+    showToast(lbl ? `Bitte füllen Sie alle Pflichtfelder aus (z. B. „${lbl}").` : 'Bitte füllen Sie alle Pflichtfelder aus.', 'error');
     if (firstInvalid) firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
     return;
   }
@@ -1658,7 +1817,8 @@ function showSubmitConfirmation() {
       </h2>
 
       <p style="color:#5a5a5a;font-size:0.9rem;margin:0.5rem 0 1.25rem;line-height:1.5;">
-        Jetzt das PDF direkt an die Kanzlei übermitteln:
+        Ihre Formulardaten werden direkt an die Kanzlei übermittelt – das ausgefüllte PDF wird dabei als Anhang mitgesendet.<br>
+        Zusätzlich erhalten Sie das erstellte PDF als Download für Ihre Unterlagen:
       </p>
 
       <div style="margin:0 0 1.25rem;">
@@ -1798,37 +1958,36 @@ function sendDirectUpload(btn) {
 
   const absenderName = (document.querySelector('[name="ausfueller_name"]')?.value) || 'Mandant';
 
-  const payload = {
-    _subject: 'Handelsregisteranmeldung – Formulardaten von ' + absenderName,
-    _template: 'table',
-    _captcha: 'false',
-    _replyto: (document.querySelector('[name="ausfueller_email"]') || document.querySelector('[name="auftraggeber_email"]') || document.querySelector('[name$="_email"]') || {}).value || '',
-    'Absender': absenderName,
-    'Formular': 'Handelsregisteranmeldung',
-    'Eingangsdatum': new Date().toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }),
-    'Hinweis': 'PDF wurde dem Mandanten zum lokalen Download bereitgestellt.',
-    ...fields
-  };
+  // Formsubmit.co – Daten als multipart/form-data senden (unterstützt Dateianhänge)
+  const formData = new FormData();
+  formData.append('_subject', 'Handelsregisteranmeldung – Formulardaten von ' + absenderName);
+  formData.append('_template', 'table');
+  formData.append('_captcha', 'false');
+  formData.append('_replyto', (document.querySelector('[name="ausfueller_email"]') || document.querySelector('[name="auftraggeber_email"]') || document.querySelector('[name$="_email"]') || {}).value || '');
+  formData.append('Absender', absenderName);
+  formData.append('Formular', 'Handelsregisteranmeldung');
+  formData.append('Eingangsdatum', new Date().toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }));
+  Object.entries(fields).forEach(([key, val]) => formData.append(key, val));
 
-  fetch('https://formsubmit.co/ajax/info@notar-beck-erfurt.de', {
+  // PDF als echten Dateianhang mitsenden
+  if (window.__lastPdfBlob) {
+    const pdfFile = new File([window.__lastPdfBlob], window.__lastPdfFileName || 'Handelsregister_Beck.pdf', { type: 'application/pdf' });
+    formData.append('attachment', pdfFile);
+  }
+
+  // ÜBERGANG: Nicht-ajax-Endpunkt, damit der PDF-Anhang zugestellt wird
+  // (der /ajax/-Endpunkt verwirft Anhänge). mode:'no-cors' → Antwort ist
+  // "opaque"/nicht auslesbar; erfolgreicher Versand löst auf, ein echter
+  // Block (Adblocker/Netzwerk) wirft und landet im catch.
+  fetch('https://formsubmit.co/info@notar-beck-erfurt.de', {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'Accept': 'application/json'
-    },
-    body: JSON.stringify(payload)
+    mode: 'no-cors',
+    body: formData
   })
-  .then(response => {
-    // Robust gegen Nicht-JSON-Antworten (z. B. HTML-Fehlerseite bei Rate-Limit/Wartung)
-    return response.text().then(text => {
-      let data;
-      try {
-        data = JSON.parse(text);
-      } catch (e) {
-        data = { success: 'false', message: response.ok ? 'Unerwartete Antwort vom Server' : ('Server-Fehler ' + response.status) };
-      }
-      return { status: response.status, ok: response.ok, data };
-    });
+  .then(() => {
+    // no-cors liefert eine opaque Response (nicht auslesbar). Aufgelöster
+    // fetch = Anfrage ging raus → als Erfolg behandeln.
+    return { status: 0, ok: true, data: { success: 'true' } };
   })
   .then(({ status, ok, data }) => {
     if (data.success === 'true' || data.success === true) {

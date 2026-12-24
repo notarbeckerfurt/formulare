@@ -441,7 +441,9 @@ input[type="radio"], input[type="checkbox"] {
 <div class="intro">
   Bei einer Unterschriftsbeglaubigung bestätigt der Notar die Echtheit Ihrer Unterschrift auf einem Dokument. Die Beglaubigung wird häufig für Vollmachten, Handelsregisteranmeldungen oder Erklärungen benötigt.
   Bitte füllen Sie unser Online-Formular aus und klicken Sie am Ende auf <strong>&bdquo;PDF erstellen &amp; senden&ldquo;</strong>.
-  Es wird ein PDF mit Ihren Angaben erstellt, das Sie anschließend direkt an unser Notariat senden, per E-Mail übermitteln oder herunterladen können.
+  Ihre Formulardaten können Sie anschließend direkt an unser Notariat übermitteln; das erstellte PDF erhalten Sie als Download für Ihre Unterlagen.
+  <br><br>
+  Sie ben&ouml;tigen eine beglaubigte <strong>Kopie</strong> eines Dokuments (z.&nbsp;B. Zeugnis, Urkunde)? Das ist eine Abschriftsbeglaubigung &mdash; daf&uuml;r ist kein Formular n&ouml;tig, rufen Sie uns einfach an.
   Für Fragen stehen wir Ihnen gerne zur Verfügung.
 </div>
 
@@ -458,6 +460,10 @@ input[type="radio"], input[type="checkbox"] {
 
   <div class="info-box" style="margin-bottom:1.25rem">
     <strong>Hinweis:</strong> Bitte geben Sie die Daten der Person(en) an, deren Unterschrift beglaubigt werden soll.
+  </div>
+
+  <div class="info-box" style="margin-bottom:1.25rem">
+    <strong>Wichtig:</strong> Bitte bringen Sie zum Termin einen <strong>g&uuml;ltigen</strong> Personalausweis oder Reisepass mit &mdash; ohne g&uuml;ltiges Ausweisdokument darf die Beglaubigung nicht vorgenommen werden.
   </div>
 
   <div class="field-group">
@@ -503,6 +509,13 @@ input[type="radio"], input[type="checkbox"] {
     </div>
   </div>
 
+  <div class="conditional" id="cond_registerhinweis">
+    <div class="info-box">
+      <strong>Tipp:</strong> F&uuml;r Registeranmeldungen nutzen Sie am besten unsere Spezialformulare &mdash; dort erfassen Sie alle n&ouml;tigen Angaben strukturiert und wir &uuml;bernehmen den Registervollzug:
+      <a href="handelsregisteranmeldung.html" style="color:var(--primary)">Handelsregister</a> / <a href="vereinsregister.html" style="color:var(--primary)">Vereinsregister</a> / <a href="gbr_register.html" style="color:var(--primary)">GbR-Register</a>.
+    </div>
+  </div>
+
   <div class="field-group">
     <label>Wurde das Dokument bereits erstellt?</label>
     <div class="radio-group">
@@ -520,10 +533,12 @@ input[type="radio"], input[type="checkbox"] {
       <label><input type="radio" name="dok_unterschrift_vor_notar" value="ja"><span>Ja</span></label>
       <label><input type="radio" name="dok_unterschrift_vor_notar" value="nein"><span>Nein &ndash; Unterschrift wird anerkannt</span></label>
     </div>
+    <span class="label-hint">&bdquo;Nein &ndash; Unterschrift wird anerkannt&ldquo; bedeutet: Sie haben bereits unterschrieben und best&auml;tigen die Unterschrift vor dem Notar als Ihre eigene.</span>
   </div>
 
   <div class="field-group">
-    <label>Anzahl der ben&ouml;tigten Ausfertigungen</label>
+    <label>Anzahl der zu beglaubigenden Exemplare</label>
+    <span class="label-hint">Wie viele unterschriebene Originale sollen beglaubigt werden?</span>
     <select name="dok_ausfertigungen">
       <option value="1">1</option>
       <option value="2">2</option>
@@ -531,6 +546,40 @@ input[type="radio"], input[type="checkbox"] {
       <option value="4">4</option>
       <option value="5">5</option>
     </select>
+  </div>
+
+  <div class="field-group">
+    <label>In welcher Sprache ist das Dokument verfasst?</label>
+    <div class="radio-group">
+      <label><input type="radio" name="dok_sprache" value="deutsch" onchange="toggleConditional()"><span>Deutsch</span></label>
+      <label><input type="radio" name="dok_sprache" value="andere" onchange="toggleConditional()"><span>Andere Sprache</span></label>
+    </div>
+  </div>
+  <div class="conditional" id="cond_sprache">
+    <div class="field-group">
+      <label>Welche Sprache?</label>
+      <input type="text" name="dok_sprache_andere" placeholder="z.B. Englisch">
+    </div>
+  </div>
+  <div class="info-box">
+    <strong>Hinweis:</strong> Blanko-Unterschriften (leere oder unvollst&auml;ndige Dokumente) d&uuml;rfen nicht beglaubigt werden.
+  </div>
+
+  <div class="field-group">
+    <label>Wird das Dokument im Ausland verwendet?</label>
+    <div class="radio-group">
+      <label><input type="radio" name="dok_ausland" value="ja" onchange="toggleConditional()"><span>Ja</span></label>
+      <label><input type="radio" name="dok_ausland" value="nein" onchange="toggleConditional()"><span>Nein</span></label>
+    </div>
+  </div>
+  <div class="conditional" id="cond_ausland">
+    <div class="field-group">
+      <label>In welchem Land?</label>
+      <input type="text" name="dok_ausland_land" placeholder="z.B. Spanien">
+    </div>
+    <div class="info-box">
+      F&uuml;r die Verwendung im Ausland kann eine <strong>Apostille oder Legalisation</strong> erforderlich sein &mdash; wir beraten Sie dazu und k&uuml;mmern uns auf Wunsch um die Einholung.
+    </div>
   </div>
 
   <div class="field-group">
@@ -584,15 +633,23 @@ input[type="radio"], input[type="checkbox"] {
     </div>
   </div>
 
+  <div class="subsection-title">Beauftragung / Kostenhinweis <span class="required">*</span></div>
+  <div class="field-group">
+    <div class="radio-group" style="flex-direction:column">
+      <label><input type="radio" name="beauftragung" value="auftrag" required><span>Ich beauftrage Notar Beck mit der Vorbereitung. Mir ist bewusst, dass durch die Bearbeitung Kosten nach dem GNotKG entstehen.</span></label>
+      <label><input type="radio" name="beauftragung" value="vorabinfo"><span>Ich bitte zun&auml;chst nur um eine unverbindliche Vorabinformation / einen R&uuml;ckruf.</span></label>
+    </div>
+  </div>
+
   <div class="info-box" style="margin-top:1rem">
     <strong>So funktioniert die &Uuml;bermittlung:</strong> Nach dem Absenden wird ein PDF erstellt.
-    Sie k&ouml;nnen es dann <strong>direkt an die Kanzlei senden</strong>, per E-Mail mit Anhang verschicken oder manuell herunterladen.
+    Ihre Formulardaten werden dabei <strong>direkt an die Kanzlei &uuml;bermittelt</strong>; das erstellte PDF erhalten Sie als Download f&uuml;r Ihre Unterlagen &mdash; alternativ k&ouml;nnen Sie es per E-Mail mit Anhang verschicken.
   </div>
 
   <div class="field-group">
     <label>
       <input type="checkbox" name="datenschutz" required style="width:auto; margin-right:0.5rem">
-      Ich habe die <a href="https://www.notar-beck-erfurt.de/datenschutz/" target="_blank" style="color:var(--primary)">Datenschutzhinweise</a> gelesen. <span class="required">*</span>
+      Ich habe die <a href="https://www.notar-beck-erfurt.de/datenschutz/" target="_blank" style="color:var(--primary)">Datenschutzhinweise</a> gelesen. Der Direktversand erfolgt technisch &uuml;ber den Dienst formsubmit.co. <span class="required">*</span>
     </label>
   </div>
 </section>
@@ -645,12 +702,12 @@ function generatePersonBlock(index) {
 
     <div class="field-row">
       <div class="field-group">
-        <label>Vorname${index === 1 ? ' <span class="required">*</span>' : ''}</label>
-        <input type="text" name="${p}_vorname"${index === 1 ? ' required' : ''}>
+        <label>Vorname <span class="required">*</span></label>
+        <input type="text" name="${p}_vorname" required>
       </div>
       <div class="field-group">
-        <label>Nachname${index === 1 ? ' <span class="required">*</span>' : ''}</label>
-        <input type="text" name="${p}_nachname"${index === 1 ? ' required' : ''}>
+        <label>Nachname <span class="required">*</span></label>
+        <input type="text" name="${p}_nachname" required>
       </div>
     </div>
 
@@ -695,6 +752,17 @@ function generatePersonBlock(index) {
         <input type="email" name="${p}_email">
       </div>
     </div>
+
+    <div class="field-group">
+      <label>Ausweisart (optional)</label>
+      <select name="${p}_ausweisart">
+        <option value="">Bitte ausw&auml;hlen</option>
+        <option value="personalausweis">Personalausweis</option>
+        <option value="reisepass">Reisepass</option>
+        <option value="auslaendischer_pass">Ausl&auml;ndischer Pass</option>
+        <option value="sonstiges">Sonstiges</option>
+      </select>
+    </div>
   </div>`;
 }
 
@@ -732,6 +800,17 @@ function toggleConditional() {
   // Dokumentart: Sonstige
   const da = document.querySelector('[name="dok_art"]')?.value;
   toggle('cond_dok_sonstige', da === 'sonstige');
+
+  // Registeranmeldungen: Hinweis auf die Spezialformulare
+  toggle('cond_registerhinweis', da === 'handelsregisteranmeldung' || da === 'vereinsregisteranmeldung');
+
+  // Dokumentsprache: andere Sprache
+  const sprache = document.querySelector('input[name="dok_sprache"]:checked')?.value;
+  toggle('cond_sprache', sprache === 'andere');
+
+  // Auslandsverwendung
+  const ausland = document.querySelector('input[name="dok_ausland"]:checked')?.value;
+  toggle('cond_ausland', ausland === 'ja');
 }
 
 function toggle(id, show) {
@@ -1040,6 +1119,7 @@ async function generatePDF() {
     addField('Anschrift', [getVal(`${p}_strasse`), [getVal(`${p}_plz`), getVal(`${p}_ort`)].filter(Boolean).join(' ')].filter(Boolean).join(', '));
     addField('Telefon', getVal(`${p}_telefon`));
     addField('E-Mail', getVal(`${p}_email`));
+    addField('Ausweisart', getVal(`${p}_ausweisart`));
   }
 
   // Section II - Angaben zum Dokument
@@ -1050,7 +1130,15 @@ async function generatePDF() {
   }
   addField('Dokument erstellt', getVal('dok_erstellt'));
   addField('Unterschrift vor Notar', getVal('dok_unterschrift_vor_notar'));
-  addField('Ausfertigungen', getVal('dok_ausfertigungen'));
+  addField('Anzahl Exemplare', getVal('dok_ausfertigungen'));
+  addField('Dokumentsprache', getVal('dok_sprache'));
+  if (document.querySelector('input[name="dok_sprache"]:checked')?.value === 'andere') {
+    addField('Sprache (andere)', getVal('dok_sprache_andere'));
+  }
+  addField('Verwendung im Ausland', getVal('dok_ausland'));
+  if (document.querySelector('input[name="dok_ausland"]:checked')?.value === 'ja') {
+    addField('Verwendungsland', getVal('dok_ausland_land'));
+  }
   addField('Verwendungszweck', getVal('dok_verwendungszweck'));
 
   // Section III - Angaben zum Auftrag
@@ -1061,6 +1149,7 @@ async function generatePDF() {
   addField('Gew\u00fcnschter Termin', getVal('ausfueller_termin'));
   addField('Bemerkungen', getVal('ausfueller_bemerkungen'));
   addField('Kontaktweg', getVal('kontaktweg'));
+  addField('Beauftragung', getVal('beauftragung'));
 
   // Footer on each page
   const totalPages = doc.getNumberOfPages();
@@ -1104,25 +1193,88 @@ async function generatePDF() {
 // SUBMIT FORM
 // ============================================================
 let isSubmitting = false;
+
+// Sichtbarkeits-Helper: Elemente in ausgeblendeten Bereichen haben keinen offsetParent
+const isVisible = el => !!el.offsetParent;
+
+// Menschenlesbares Label eines Pflichtfelds ermitteln (fuer die Fehlermeldung)
+function getFieldLabel(f) {
+  const blockTitle = f.closest('.person-block')?.querySelector('.person-block-title')?.textContent.trim() || '';
+  const group = f.closest('.field-group');
+  let text = '';
+  if (group) {
+    const lbl = group.querySelector(':scope > label');
+    if (lbl) {
+      const clone = lbl.cloneNode(true);
+      clone.querySelectorAll('.required, .label-hint, input').forEach(n => n.remove());
+      text = clone.textContent.replace(/\s+/g, ' ').trim();
+    }
+    if (!text) {
+      let prev = group.previousElementSibling;
+      while (prev && !text) {
+        if (prev.classList && prev.classList.contains('subsection-title')) {
+          const clone = prev.cloneNode(true);
+          clone.querySelectorAll('.required').forEach(n => n.remove());
+          text = clone.textContent.replace(/\s+/g, ' ').trim();
+        }
+        prev = prev.previousElementSibling;
+      }
+    }
+  }
+  if (!text) text = f.name || 'Pflichtfeld';
+  if (blockTitle) text = blockTitle + ' \u2013 ' + text;
+  if (text.length > 60) text = text.slice(0, 57).trimEnd() + '\u2026';
+  return text;
+}
+
 async function submitForm() {
   if (isSubmitting) return;
   const form = document.getElementById('mainForm');
 
   const requiredFields = form.querySelectorAll('[required]');
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   let valid = true;
   let firstInvalid = null;
+  let firstInvalidLabel = '';
+  let firstInvalidIsEmail = false;
+  const validatedRadioGroups = new Set();
   requiredFields.forEach(f => {
-    if (!f.value || (f.type === 'checkbox' && !f.checked)) {
+    if (f.type === 'radio') {
+      if (validatedRadioGroups.has(f.name)) return;
+      validatedRadioGroups.add(f.name);
+      const radios = Array.from(form.querySelectorAll(`input[name="${f.name}"]`));
+      // Radio-Gruppen nur pruefen, wenn mindestens ein Radio sichtbar ist
+      if (!radios.some(isVisible)) return;
+      if (!form.querySelector(`input[name="${f.name}"]:checked`)) {
+        radios.forEach(r => { r.style.outline = '2px solid var(--error)'; });
+        valid = false;
+        if (!firstInvalid) { firstInvalid = f; firstInvalidLabel = getFieldLabel(f); }
+      } else {
+        radios.forEach(r => { r.style.outline = ''; });
+      }
+      return;
+    }
+    // Unsichtbare Felder (ausgeblendete Bereiche) ueberspringen
+    if (!isVisible(f)) return;
+    const empty = (f.type === 'checkbox') ? !f.checked : !(f.value && f.value.trim());
+    const badEmail = f.type === 'email' && !empty && !emailRegex.test(f.value.trim());
+    if (empty || badEmail) {
       f.style.borderColor = 'var(--error)';
       valid = false;
-      if (!firstInvalid) firstInvalid = f;
+      if (!firstInvalid) {
+        firstInvalid = f;
+        firstInvalidLabel = getFieldLabel(f);
+        firstInvalidIsEmail = badEmail;
+      }
     } else {
       f.style.borderColor = '';
     }
   });
 
   if (!valid) {
-    showToast('Bitte f\u00fcllen Sie alle Pflichtfelder aus.', 'error');
+    showToast(firstInvalidIsEmail
+      ? 'Bitte geben Sie eine g\u00fcltige E-Mail-Adresse ein (\u201e' + firstInvalidLabel + '\u201c).'
+      : 'Bitte f\u00fcllen Sie alle Pflichtfelder aus (z. B. \u201e' + firstInvalidLabel + '\u201c).', 'error');
     if (firstInvalid) firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
     return;
   }
@@ -1191,7 +1343,7 @@ function showSubmitConfirmation() {
       </h2>
 
       <p style="color:#5a5a5a;font-size:0.9rem;margin:0.5rem 0 1.25rem;line-height:1.5;">
-        Jetzt das PDF direkt an die Kanzlei \u00fcbermitteln:
+        Ihre Formulardaten werden direkt an die Kanzlei \u00fcbermittelt. Das erstellte PDF erhalten Sie als Download f\u00fcr Ihre Unterlagen.
       </p>
 
       <div style="margin:0 0 1.25rem;">
@@ -1339,42 +1491,41 @@ function sendDirectUpload(btn) {
 
   const absenderName = getValLocal('ausfueller_name') || 'Mandant';
 
-  const payload = {
-    _subject: 'Unterschriftsbeglaubigung \u2013 Formulardaten von ' + absenderName,
-    _template: 'table',
-    _captcha: 'false',
-    _replyto: (document.querySelector('[name="ausfueller_email"]') || document.querySelector('[name$="_email"]') || {}).value || '',
-    'Absender': absenderName,
-    'Formular': 'Unterschriftsbeglaubigung',
-    'Eingangsdatum': new Date().toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }),
-    'Hinweis': 'PDF wurde dem Mandanten zum lokalen Download bereitgestellt.',
-    ...fields
-  };
+  // Formsubmit.co \u2013 Daten als multipart/form-data senden (unterst\u00fctzt Dateianh\u00e4nge)
+  const formData = new FormData();
+  formData.append('_subject', 'Unterschriftsbeglaubigung \u2013 Formulardaten von ' + absenderName);
+  formData.append('_template', 'table');
+  formData.append('_captcha', 'false');
+  formData.append('_replyto', (document.querySelector('[name="ausfueller_email"]') || document.querySelector('[name$="_email"]') || {}).value || '');
+  formData.append('Absender', absenderName);
+  formData.append('Formular', 'Unterschriftsbeglaubigung');
+  formData.append('Eingangsdatum', new Date().toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }));
+  Object.entries(fields).forEach(([key, val]) => formData.append(key, val));
+
+  // PDF als echten Dateianhang mitsenden
+  if (window.__lastPdfBlob) {
+    const pdfFile = new File([window.__lastPdfBlob], window.__lastPdfFileName || 'Unterschriftsbeglaubigung_Beck.pdf', { type: 'application/pdf' });
+    formData.append('attachment', pdfFile);
+  }
 
   function getValLocal(name) {
     const el = document.querySelector(`[name="${name}"]`);
     return el ? el.value : '';
   }
 
-  fetch('https://formsubmit.co/ajax/info@notar-beck-erfurt.de', {
+  // ÜBERGANG: Nicht-ajax-Endpunkt, damit der PDF-Anhang zugestellt wird
+  // (der /ajax/-Endpunkt verwirft Anhänge). mode:'no-cors' → Antwort ist
+  // "opaque"/nicht auslesbar; erfolgreicher Versand löst auf, ein echter
+  // Block (Adblocker/Netzwerk) wirft und landet im catch.
+  fetch('https://formsubmit.co/info@notar-beck-erfurt.de', {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'Accept': 'application/json'
-    },
-    body: JSON.stringify(payload)
+    mode: 'no-cors',
+    body: formData
   })
-  .then(response => {
-    // Robust gegen Nicht-JSON-Antworten (z. B. HTML-Fehlerseite bei Rate-Limit/Wartung)
-    return response.text().then(text => {
-      let data;
-      try {
-        data = JSON.parse(text);
-      } catch (e) {
-        data = { success: 'false', message: response.ok ? 'Unerwartete Antwort vom Server' : ('Server-Fehler ' + response.status) };
-      }
-      return { status: response.status, ok: response.ok, data };
-    });
+  .then(() => {
+    // no-cors liefert eine opaque Response (nicht auslesbar). Aufgelöster
+    // fetch = Anfrage ging raus → als Erfolg behandeln.
+    return { status: 0, ok: true, data: { success: 'true' } };
   })
   .then(({ status, ok, data }) => {
     if (data.success === 'true' || data.success === true) {

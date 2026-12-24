@@ -491,13 +491,6 @@ vorab per E-Mail an <em><a href="mailto:info@notar-beck-erfurt.de">info@notar-be
     </div>
   </div>
 
-  <div class="conditional" id="cond_baujahr">
-    <div class="field-group">
-      <label>Baujahr</label>
-      <input type="text" name="baujahr" placeholder="z.B. 1985">
-    </div>
-  </div>
-
   <div class="conditional" id="cond_teilflaeche">
     <div class="info-box">
       Bitte senden Sie uns einen Plan, aus dem sich die genauen Grenzen 
@@ -524,6 +517,12 @@ Lage und Grenze eindeutig feststellen können.
     </div>
   </div>
 
+  <div class="field-group">
+    <label>Ungefährer Verkehrswert der Immobilie in EUR (optional)</label>
+    <span class="label-hint">Eine grobe Schätzung genügt — benötigt für die Kostenberechnung und die gesetzlich vorgeschriebene Anzeige an das Finanzamt.</span>
+    <input type="text" name="verkehrswert" placeholder="z.B. 250.000">
+  </div>
+
   <!-- Erblasser -->
   <div class="subsection-title">Eigentümerverhältnisse</div>
   <div class="field-group">
@@ -531,6 +530,7 @@ Lage und Grenze eindeutig feststellen können.
     <div class="radio-group">
       <label><input type="radio" name="erblasser" value="ja" onchange="toggleConditional()"><span>Ja</span></label>
       <label><input type="radio" name="erblasser" value="nein" onchange="toggleConditional()"><span>Nein</span></label>
+      <label><input type="radio" name="erblasser" value="unbekannt" onchange="toggleConditional()"><span>Weiß ich nicht</span></label>
     </div>
   </div>
   <div class="conditional" id="cond_erblasser">
@@ -549,6 +549,7 @@ Lage und Grenze eindeutig feststellen können.
     <div class="radio-group">
       <label><input type="radio" name="belastung_abt2" value="ja" onchange="toggleConditional()"><span>Ja</span></label>
       <label><input type="radio" name="belastung_abt2" value="nein" onchange="toggleConditional()"><span>Nein</span></label>
+      <label><input type="radio" name="belastung_abt2" value="unbekannt" onchange="toggleConditional()"><span>Weiß ich nicht</span></label>
     </div>
   </div>
   <div class="conditional" id="cond_belastung_abt2">
@@ -570,6 +571,7 @@ Lage und Grenze eindeutig feststellen können.
     <div class="radio-group">
       <label><input type="radio" name="belastung_abt3" value="ja" onchange="toggleConditional()"><span>Ja</span></label>
       <label><input type="radio" name="belastung_abt3" value="nein" onchange="toggleConditional()"><span>Nein</span></label>
+      <label><input type="radio" name="belastung_abt3" value="unbekannt" onchange="toggleConditional()"><span>Weiß ich nicht</span></label>
     </div>
   </div>
   <div class="conditional" id="cond_belastung_abt3">
@@ -740,14 +742,24 @@ Lage und Grenze eindeutig feststellen können.
           <label><input type="radio" name="vk_1_gueterstand" value="ausland"><span>Ausländischer Güterstand</span></label>
         </div>
       </div>
+      <div class="field-group">
+        <label>Stellt die Immobilie im Wesentlichen das gesamte Vermögen des Veräußerers dar?</label>
+        <span class="label-hint">Dann kann die Zustimmung des Ehegatten erforderlich sein (§ 1365 BGB) — wir prüfen das.</span>
+        <div class="radio-group">
+          <label><input type="radio" name="vk_1_gesamtvermoegen" value="ja"><span>Ja</span></label>
+          <label><input type="radio" name="vk_1_gesamtvermoegen" value="nein"><span>Nein</span></label>
+          <label><input type="radio" name="vk_1_gesamtvermoegen" value="unsicher"><span>Unsicher</span></label>
+        </div>
+      </div>
     </div>
     
     
     
     
-    <!-- Bankverbindung (nur Veräußerer) -->
+    <!-- Bankverbindung (nur Veräußerer; nur bei vereinbarter Zahlung an den Veräußerer) -->
+    <div class="conditional" id="vk_1_bank_section">
     <div class="subsection-title" style="font-size:1rem;margin-top:1.5rem">Bankverbindung Veräußerer 1</div>
-    <span class="label-hint" style="margin-bottom:0.75rem;display:block">Nur erforderlich, wenn eine Auszahlung vereinbart werden soll.</span>
+    <span class="label-hint" style="margin-bottom:0.75rem;display:block">Wird für die vereinbarte Auszahlung/Leibrente benötigt — kann auch nachgereicht werden.</span>
     <div class="field-group">
       <label>Kontoinhaber</label>
       <input type="text" name="vk_1_kontoinhaber">
@@ -771,6 +783,7 @@ Lage und Grenze eindeutig feststellen können.
         <label>Abweichender Kontoinhaber (Name, Vorname)</label>
         <input type="text" name="vk_1_kontoinhaber_abw">
       </div>
+    </div>
     </div>
     
 
@@ -1033,6 +1046,11 @@ Lage und Grenze eindeutig feststellen können.
   </div>
 
   <!-- Nießbrauch -->
+  <div class="info-box">
+    <strong>Nießbrauch</strong> = umfassendes Nutzungsrecht: Der Veräußerer darf die Immobilie weiter nutzen UND z.&nbsp;B. vermieten.
+    <strong>Wohnungsrecht</strong> = das Recht, bestimmte Räume selbst zu bewohnen (keine Vermietung).
+    Im Zweifel wählen Sie eine Option und wir beraten Sie im Termin.
+  </div>
   <div class="subsection-title">Nießbrauch</div>
   <div class="field-group">
     <label>Nießbrauch für Veräußerer vorbehalten?</label>
@@ -1044,6 +1062,7 @@ Lage und Grenze eindeutig feststellen können.
   <div class="conditional" id="cond_niessbrauch">
     <div class="field-group">
       <label>Trägt der Veräußerer neben den laufenden ordentlichen Lasten auch die außerordentlichen Lasten des Grundstücks?</label>
+      <span class="label-hint">Außerordentliche Lasten: z.&nbsp;B. Dachsanierung, neue Heizung. Laufende Lasten: Grundsteuer, Versicherung, kleinere Reparaturen.</span>
       <div class="radio-group">
         <label><input type="radio" name="niessbrauch_lasten" value="ja"><span>Ja</span></label>
         <label><input type="radio" name="niessbrauch_lasten" value="nein"><span>Nein</span></label>
@@ -1105,7 +1124,7 @@ Lage und Grenze eindeutig feststellen können.
     <div class="info-box">
       Häufig wird ein Rückforderungsrecht für bestimmte Fälle geregelt, 
 insbesondere für den Fall der unberechtigten Weiterveräußerung, des 
-Vorversterbens des Beschenkten oder dessen Vermögensverfall. Es 
+Vorversterbens des Erwerbers oder dessen Vermögensverfall. Es
 empfiehlt sich in aller Regel, solche Rückforderungsrechte vorzusehen.
     </div>
   </div>
@@ -1142,8 +1161,14 @@ empfiehlt sich in aller Regel, solche Rückforderungsrechte vorzusehen.
   <div class="field-group">
     <label>Soll eine Wart- und Pflegevereinbarung getroffen werden?</label>
     <div class="radio-group">
-      <label><input type="radio" name="pflege" value="ja"><span>Ja</span></label>
-      <label><input type="radio" name="pflege" value="nein"><span>Nein</span></label>
+      <label><input type="radio" name="pflege" value="ja" onchange="toggleConditional()"><span>Ja</span></label>
+      <label><input type="radio" name="pflege" value="nein" onchange="toggleConditional()"><span>Nein</span></label>
+    </div>
+  </div>
+  <div class="conditional" id="cond_pflege">
+    <div class="field-group">
+      <label>Was soll vereinbart werden (wer pflegt, in welchem Umfang)?</label>
+      <textarea name="pflege_details" rows="2" placeholder="z.B. Erwerber übernimmt die häusliche Pflege, solange gesundheitlich zumutbar"></textarea>
     </div>
   </div>
 
@@ -1205,6 +1230,44 @@ empfiehlt sich in aller Regel, solche Rückforderungsrechte vorzusehen.
     </div>
   </div>
 
+  <!-- Vorschenkungen -->
+  <div class="subsection-title">Frühere Schenkungen</div>
+  <div class="field-group">
+    <label>Gab es in den letzten 10 Jahren bereits Schenkungen des Veräußerers an den/die Erwerber?</label>
+    <div class="radio-group">
+      <label><input type="radio" name="vorschenkung" value="ja" onchange="toggleConditional()"><span>Ja</span></label>
+      <label><input type="radio" name="vorschenkung" value="nein" onchange="toggleConditional()"><span>Nein</span></label>
+    </div>
+  </div>
+  <div class="conditional" id="cond_vorschenkung">
+    <div class="field-group">
+      <label>Welche Schenkungen gab es? (was, wann, ungefährer Wert)</label>
+      <textarea name="vorschenkung_details" rows="3" placeholder="z.B. Geldbetrag 20.000 € im Jahr 2019"></textarea>
+    </div>
+  </div>
+
+  <!-- Weitere Kinder / Anrechnung -->
+  <div class="subsection-title">Weitere Kinder des Veräußerers</div>
+  <div class="field-group">
+    <label>Hat der Veräußerer weitere Kinder, die nicht Erwerber sind?</label>
+    <div class="radio-group">
+      <label><input type="radio" name="weitere_kinder" value="ja" onchange="toggleConditional()"><span>Ja</span></label>
+      <label><input type="radio" name="weitere_kinder" value="nein" onchange="toggleConditional()"><span>Nein</span></label>
+    </div>
+  </div>
+  <div class="conditional" id="cond_weitere_kinder">
+    <div class="field-group">
+      <label>Soll die Zuwendung später auf Erbteil/Pflichtteil angerechnet oder unter den Kindern ausgeglichen werden?</label>
+      <span class="label-hint">Eine solche Regelung beugt späterem Streit unter den Kindern im Erbfall vor.</span>
+      <div class="radio-group" style="flex-direction:column">
+        <label><input type="radio" name="anrechnung_regelung" value="anrechnung"><span>Anrechnung auf Erbteil/Pflichtteil</span></label>
+        <label><input type="radio" name="anrechnung_regelung" value="ausgleichung"><span>Ausgleichung unter den Kindern</span></label>
+        <label><input type="radio" name="anrechnung_regelung" value="keine"><span>Keine Regelung</span></label>
+        <label><input type="radio" name="anrechnung_regelung" value="beratung"><span>Beratung gewünscht</span></label>
+      </div>
+    </div>
+  </div>
+
   <!-- Kosten -->
   <div class="subsection-title">Kosten</div>
   <div class="field-group">
@@ -1248,15 +1311,10 @@ empfiehlt sich in aller Regel, solche Rückforderungsrechte vorzusehen.
   </div>
 
   <div class="field-group">
-    <label>Beauftragung</label>
-    <div class="checkbox-group">
-      <label>
-        <input type="checkbox" name="beauftragung" value="ja" required="">
-        <span>Ich beauftrage den Notar, die Beurkundung des 
-Grundstücksüberlassungsvertrages vorzubereiten. Mir ist bewusst, dass 
-durch die Entwurfserstellung Kosten entstehen, auch wenn es nicht zur 
-Beurkundung kommt.</span>
-      </label>
+    <label>Beauftragung <span class="required">*</span></label>
+    <div class="radio-group" style="flex-direction:column">
+      <label><input type="radio" name="beauftragung" value="auftrag" required><span>Ich beauftrage Notar Beck mit der Vorbereitung. Mir ist bewusst, dass durch die Bearbeitung Kosten nach dem GNotKG entstehen.</span></label>
+      <label><input type="radio" name="beauftragung" value="vorabinfo"><span>Ich bitte zunächst nur um eine unverbindliche Vorabinformation / einen Rückruf.</span></label>
     </div>
   </div>
 
@@ -1310,7 +1368,7 @@ Beurkundung kommt.</span>
   <div class="field-group">
     <label>
       <input type="checkbox" name="datenschutz" required style="width:auto; margin-right:0.5rem">
-      Ich habe die <a href="https://www.notar-beck-erfurt.de/datenschutz/" target="_blank" style="color:var(--primary)">Datenschutzhinweise</a> gelesen. <span class="required">*</span>
+      Ich habe die <a href="https://www.notar-beck-erfurt.de/datenschutz/" target="_blank" style="color:var(--primary)">Datenschutzhinweise</a> gelesen. Der Direktversand erfolgt technisch über den Dienst formsubmit.co. <span class="required">*</span>
     </label>
   </div>
 
@@ -1472,6 +1530,16 @@ function generatePersonBlock(type, index) {
           <label><input type="radio" name="${prefix}_gueterstand" value="ausland"><span>Ausländischer Güterstand</span></label>
         </div>
       </div>
+      ${type === 'vk' ? `
+      <div class="field-group">
+        <label>Stellt die Immobilie im Wesentlichen das gesamte Vermögen des Veräußerers dar?</label>
+        <span class="label-hint">Dann kann die Zustimmung des Ehegatten erforderlich sein (§ 1365 BGB) — wir prüfen das.</span>
+        <div class="radio-group">
+          <label><input type="radio" name="${prefix}_gesamtvermoegen" value="ja"><span>Ja</span></label>
+          <label><input type="radio" name="${prefix}_gesamtvermoegen" value="nein"><span>Nein</span></label>
+          <label><input type="radio" name="${prefix}_gesamtvermoegen" value="unsicher"><span>Unsicher</span></label>
+        </div>
+      </div>` : ''}
     </div>
     
     ${type === 'ka' ? `
@@ -1498,9 +1566,10 @@ function generatePersonBlock(type, index) {
     ` : ''}
     
     ${type === 'vk' ? `
-    <!-- Bankverbindung (nur Veräußerer) -->
+    <!-- Bankverbindung (nur Veräußerer; nur bei vereinbarter Zahlung an den Veräußerer) -->
+    <div class="conditional" id="${prefix}_bank_section">
     <div class="subsection-title" style="font-size:1rem;margin-top:1.5rem">Bankverbindung ${label} ${index}</div>
-    <span class="label-hint" style="margin-bottom:0.75rem;display:block">Nur erforderlich, wenn eine Auszahlung vereinbart werden soll.</span>
+    <span class="label-hint" style="margin-bottom:0.75rem;display:block">Wird für die vereinbarte Auszahlung/Leibrente benötigt — kann auch nachgereicht werden.</span>
     <div class="field-group">
       <label>Kontoinhaber</label>
       <input type="text" name="${prefix}_kontoinhaber">
@@ -1524,6 +1593,7 @@ function generatePersonBlock(type, index) {
         <label>Abweichender Kontoinhaber (Name, Vorname)</label>
         <input type="text" name="${prefix}_kontoinhaber_abw">
       </div>
+    </div>
     </div>
     ` : ''}
 
@@ -1559,6 +1629,26 @@ function togglePersonCount(type) {
   const existing = container.querySelectorAll('.person-block');
   const currentCount = existing.length;
 
+  // Rückfrage, wenn wegfallende Blöcke bereits Eingaben enthalten
+  if (count < currentCount) {
+    let hasData = false;
+    for (let i = count + 1; i <= currentCount; i++) {
+      const block = document.getElementById(`${type}_${i}_block`);
+      if (!block) continue;
+      block.querySelectorAll('input:not([type=radio]):not([type=checkbox]), select, textarea').forEach(el => {
+        if (el.value && el.value.trim() !== '') hasData = true;
+      });
+    }
+    if (hasData) {
+      const label = type === 'vk' ? 'Veräußerer' : 'Erwerber';
+      if (!confirm(`Achtung: Die Eingaben zu ${label} ${count + 1}${currentCount > count + 1 ? ' bis ' + currentCount : ''} gehen dabei verloren. Fortfahren?`)) {
+        const prevRadio = document.querySelector(`input[name="anz_${type}"][value="${currentCount}"]`);
+        if (prevRadio) prevRadio.checked = true;
+        return;
+      }
+    }
+  }
+
   // Remove excess blocks from the end
   for (let i = currentCount; i > count; i--) {
     const block = document.getElementById(`${type}_${i}_block`);
@@ -1568,6 +1658,8 @@ function togglePersonCount(type) {
   for (let i = currentCount + 1; i <= count; i++) {
     container.insertAdjacentHTML('beforeend', generatePersonBlock(type, i));
   }
+  // Sichtbarkeiten (z. B. Bankverbindung) auch für neu erzeugte Blöcke anwenden
+  toggleConditional();
 }
 
 function toggleFamstand(prefix) {
@@ -1788,10 +1880,8 @@ function toggleConditional() {
 
   const kg = document.querySelector('[name="kaufgegenstand"]')?.value;
   const isETW = kg === 'eigentumswohnung';
-  const isBebaut = kg === 'wohnhaus' || kg === 'gewerbe' || kg === 'eigentumswohnung';
   const isTeilflaeche = kg === 'teilflaeche';
   toggle('cond_etw', isETW);
-  toggle('cond_baujahr', isBebaut);
   toggle('cond_teilflaeche', isTeilflaeche);
 
   const anteil = document.querySelector('input[name="anteil"]:checked')?.value;
@@ -1829,6 +1919,22 @@ function toggleConditional() {
 
   const leibr = document.querySelector('input[name="leibrente"]:checked')?.value;
   toggle('cond_leibrente', leibr === 'ja');
+
+  // Bankverbindung nur einblenden, wenn eine Zahlung an den Veräußerer vereinbart ist
+  const zahlungAnVeraeusserer = (ausz === 'ja') || (leibr === 'ja');
+  document.querySelectorAll('[id$="_bank_section"]').forEach(el => {
+    if (zahlungAnVeraeusserer) el.classList.add('visible');
+    else el.classList.remove('visible');
+  });
+
+  const pflegeVal = document.querySelector('input[name="pflege"]:checked')?.value;
+  toggle('cond_pflege', pflegeVal === 'ja');
+
+  const vorsch = document.querySelector('input[name="vorschenkung"]:checked')?.value;
+  toggle('cond_vorschenkung', vorsch === 'ja');
+
+  const weitereKinder = document.querySelector('input[name="weitere_kinder"]:checked')?.value;
+  toggle('cond_weitere_kinder', weitereKinder === 'ja');
 
   const invest = document.querySelector('input[name="investition"]:checked')?.value;
   toggle('cond_investition', invest === 'ja');
@@ -2165,10 +2271,8 @@ async function generatePDF() {
   addField('Vertragsgegenstand', getVal('kaufgegenstand'));
   const kgRaw = document.querySelector('[name="kaufgegenstand"]')?.value;
   if (kgRaw === 'eigentumswohnung') addField('Wohnungsnr.', getVal('etw_nr'));
-  if (kgRaw === 'wohnhaus' || kgRaw === 'gewerbe' || kgRaw === 'eigentumswohnung') {
-    addField('Baujahr', getVal('baujahr'));
-  }
   addField('Überlassungsanteil', getRadio('anteil') === 'Sonstiger Anteil' ? getVal('anteil_sonstige') : getRadio('anteil'));
+  addField('Verkehrswert (ca.)', getVal('verkehrswert') ? getVal('verkehrswert') + ' €' : '');
   addField('Erblasser im GB', getRadio('erblasser'));
   addField('Belastungen Abt. II', getRadio('belastung_abt2'));
   if (getRadio('belastung_abt2').toLowerCase().includes('ja')) {
@@ -2208,14 +2312,18 @@ async function generatePDF() {
     addField('Familienstand', getVal(`${p}_famstand`));
     addField('Ehevertrag', getRadio(`${p}_ehevertrag`));
     addField('Güterstand', getRadio(`${p}_gueterstand`));
+    addField('Immobilie = ges. Vermögen', getRadio(`${p}_gesamtvermoegen`));
     addField('Dolmetscher', getRadio(`${p}_dolmetscher`));
     addField('Dolmetscher Sprache', getVal(`${p}_dolmetscher_sprache`));
     addField('Anmerkungen', getVal(`${p}_anmerkungen`));
-    addField('Kontoinhaber', getVal(`${p}_kontoinhaber`));
-    addField('IBAN', getVal(`${p}_iban`));
-    addField('BIC', getVal(`${p}_bic`));
-    addField('Bank', getVal(`${p}_bank`));
-    addField('Abw. Kontoinhaber', getVal(`${p}_kontoinhaber_abw`));
+    // Bankverbindung nur ausgeben, wenn sie im Formular eingeblendet ist (Zahlung vereinbart)
+    if (document.getElementById(`${p}_bank_section`)?.classList.contains('visible')) {
+      addField('Kontoinhaber', getVal(`${p}_kontoinhaber`));
+      addField('IBAN', getVal(`${p}_iban`));
+      addField('BIC', getVal(`${p}_bic`));
+      addField('Bank', getVal(`${p}_bank`));
+      addField('Abw. Kontoinhaber', getVal(`${p}_kontoinhaber_abw`));
+    }
   }
   
   // Section III - Erwerber
@@ -2280,6 +2388,9 @@ async function generatePDF() {
     addField('Monatl. Betrag', getVal('leibrente_betrag') ? getVal('leibrente_betrag') + ' €' : '');
   }
   addField('Pflegevereinbarung', getRadio('pflege'));
+  if (getRadio('pflege').toLowerCase().includes('ja')) {
+    addField('Pflege Details', getVal('pflege_details'));
+  }
   addField('Beerdigungsvereinb.', getRadio('beerdigung'));
   addField('Invest. Erwerber', getRadio('investition'));
   if (getRadio('investition').toLowerCase().includes('ja')) {
@@ -2293,6 +2404,14 @@ async function generatePDF() {
   if (getRadio('pflichtteil').toLowerCase().includes('ja')) {
     addField('Von wem', getVal('pflichtteil_von'));
   }
+  addField('Vorschenkungen (10 J.)', getRadio('vorschenkung'));
+  if (getRadio('vorschenkung').toLowerCase().includes('ja')) {
+    addField('Vorschenkung Details', getVal('vorschenkung_details'));
+  }
+  addField('Weitere Kinder', getRadio('weitere_kinder'));
+  if (getRadio('weitere_kinder').toLowerCase().includes('ja')) {
+    addField('Anrechnung/Ausgleichung', getRadio('anrechnung_regelung'));
+  }
   addField('Kosten Notar/GB', getRadio('kosten'));
   
   // Section V
@@ -2301,10 +2420,7 @@ async function generatePDF() {
   addField('Ausfüllende/r', getVal('ausfueller_name'));
   addField('E-Mail', getVal('ausfueller_email'));
   addField('Telefon', getVal('ausfueller_tel'));
-  const beauftr = document.querySelector('input[name="beauftragung"]');
-  if (beauftr?.checked) {
-    addField('Beauftragung', 'Ich beauftrage den Notar, die Beurkundung des Grundstücksüberlassungsvertrages vorzubereiten. Mir ist bewusst, dass durch die Entwurfserstellung Kosten entstehen, auch wenn es nicht zur Beurkundung kommt.');
-  }
+  addField('Beauftragung', getRadio('beauftragung'));
   addField('Auftraggeber', getRadio('auftraggeber'));
   addField('Versand an VK', getRadio('versand_vk'));
   addField('Versand an Erwerber', getRadio('versand_ka'));
@@ -2365,12 +2481,28 @@ async function generatePDF() {
 // ============================================================
 // SUBMIT FORM
 // ============================================================
+// Label-Text eines Feldes für Fehlermeldungen ermitteln
+function getFieldLabel(f) {
+  const fg = f.closest('.field-group');
+  let lbl = fg ? fg.querySelector(':scope > label') : null;
+  if (!lbl) lbl = f.closest('label');
+  if (!lbl && fg) lbl = fg.querySelector('label');
+  if (!lbl) return '';
+  const clone = lbl.cloneNode(true);
+  clone.querySelectorAll('.label-hint, .required, input').forEach(n => n.remove());
+  let text = clone.textContent.replace(/\s+/g, ' ').trim();
+  if (text.length > 60) text = text.slice(0, 57) + '…';
+  return text;
+}
+
 let _submitRunning = false;
 async function submitForm() {
   if (_submitRunning) return;
   _submitRunning = true;
   try {
   const form = document.getElementById('mainForm');
+  // Sichtbarkeitsbewusste Pflichtfeld-Validierung: ausgeblendete Felder werden übersprungen
+  const isVisible = el => !!el.offsetParent;
   const requiredFields = form.querySelectorAll('[required]');
   let valid = true;
   let firstInvalid = null;
@@ -2379,6 +2511,8 @@ async function submitForm() {
     if (f.type === 'radio') {
       if (checkedRadioGroups.has(f.name)) return;
       checkedRadioGroups.add(f.name);
+      const radios = Array.from(form.querySelectorAll(`input[name="${f.name}"]`));
+      if (!radios.some(isVisible)) return; // Gruppe komplett unsichtbar → nicht prüfen
       const groupChecked = form.querySelector(`input[name="${f.name}"]:checked`);
       if (!groupChecked) {
         f.closest('.radio-group')?.querySelectorAll('label').forEach(l => l.style.borderColor = 'var(--error)');
@@ -2387,25 +2521,50 @@ async function submitForm() {
       } else {
         f.closest('.radio-group')?.querySelectorAll('label').forEach(l => l.style.borderColor = '');
       }
-    } else if (f.type === 'checkbox' && !f.checked) {
-      const lbl = f.closest('label');
-      if (lbl) { lbl.style.color = 'var(--error)'; lbl.style.fontWeight = '700'; }
-      if (!firstInvalid) firstInvalid = f;
-      valid = false;
-    } else if (!f.value) {
-      f.style.borderColor = 'var(--error)';
-      if (!firstInvalid) firstInvalid = f;
-      valid = false;
-    } else {
-      f.style.borderColor = '';
-      if (f.type === 'checkbox') {
+    } else if (f.type === 'checkbox') {
+      if (!isVisible(f)) return;
+      if (!f.checked) {
+        const lbl = f.closest('label');
+        if (lbl) { lbl.style.color = 'var(--error)'; lbl.style.fontWeight = '700'; }
+        if (!firstInvalid) firstInvalid = f;
+        valid = false;
+      } else {
         const lbl = f.closest('label');
         if (lbl) { lbl.style.color = ''; lbl.style.fontWeight = ''; }
       }
+    } else {
+      if (!isVisible(f)) return;
+      if (!f.value) {
+        f.style.borderColor = 'var(--error)';
+        if (!firstInvalid) firstInvalid = f;
+        valid = false;
+      } else {
+        f.style.borderColor = '';
+      }
     }
   });
+
+  // E-Mail-Format aller sichtbaren, ausgefüllten E-Mail-Felder prüfen (Formular hat novalidate)
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  form.querySelectorAll('input[type="email"]').forEach(f => {
+    if (!isVisible(f)) return;
+    const v = (f.value || '').trim();
+    if (v && !emailRegex.test(v)) {
+      f.style.borderColor = 'var(--error)';
+      if (!firstInvalid) firstInvalid = f;
+      valid = false;
+    }
+  });
+
   if (!valid) {
-    showToast('Bitte füllen Sie alle Pflichtfelder aus.', 'error');
+    if (firstInvalid && firstInvalid.type === 'email' && (firstInvalid.value || '').trim()) {
+      showToast('Bitte geben Sie eine gültige E-Mail-Adresse ein.', 'error');
+    } else {
+      const lblText = firstInvalid ? getFieldLabel(firstInvalid) : '';
+      showToast(lblText
+        ? `Bitte füllen Sie alle Pflichtfelder aus (z. B. „${lblText}").`
+        : 'Bitte füllen Sie alle Pflichtfelder aus.', 'error');
+    }
     if (firstInvalid) firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
     return;
   }
@@ -2693,24 +2852,19 @@ function sendDirectUpload(btn) {
     formData.append('attachment', pdfFile);
   }
 
-  fetch('https://formsubmit.co/ajax/info@notar-beck-erfurt.de', {
+  // ÜBERGANG: Nicht-ajax-Endpunkt, damit der PDF-Anhang zugestellt wird
+  // (der /ajax/-Endpunkt verwirft Anhänge). mode:'no-cors' → Antwort ist
+  // "opaque"/nicht auslesbar; erfolgreicher Versand löst auf, ein echter
+  // Block (Adblocker/Netzwerk) wirft und landet im catch.
+  fetch('https://formsubmit.co/info@notar-beck-erfurt.de', {
     method: 'POST',
-    headers: {
-      'Accept': 'application/json'
-    },
+    mode: 'no-cors',
     body: formData
   })
-  .then(response => {
-    // Robust gegen Nicht-JSON-Antworten (z. B. HTML-Fehlerseite bei Rate-Limit/Wartung)
-    return response.text().then(text => {
-      let data;
-      try {
-        data = JSON.parse(text);
-      } catch (e) {
-        data = { success: 'false', message: response.ok ? 'Unerwartete Antwort vom Server' : ('Server-Fehler ' + response.status) };
-      }
-      return { status: response.status, ok: response.ok, data };
-    });
+  .then(() => {
+    // no-cors liefert eine opaque Response (nicht auslesbar). Aufgelöster
+    // fetch = Anfrage ging raus → als Erfolg behandeln.
+    return { status: 0, ok: true, data: { success: 'true' } };
   })
   .then(({ status, ok, data }) => {
     if (data.success === 'true' || data.success === true) {

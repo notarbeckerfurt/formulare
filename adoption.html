@@ -431,7 +431,7 @@ input[type="radio"], input[type="checkbox"] {
   <div class="progress-inner">
     <div class="progress-step active" data-section="1" onclick="scrollToSection(1)">I. Art der Adoption</div>
     <div class="progress-step" data-section="2" onclick="scrollToSection(2)">II. Annehmende</div>
-    <div class="progress-step" data-section="3" onclick="scrollToSection(3)">III. Adoptivkind</div>
+    <div class="progress-step" data-section="3" id="progress_step_kind" onclick="scrollToSection(3)">III. Adoptivkind</div>
     <div class="progress-step" data-section="4" onclick="scrollToSection(4)">IV. Leibliche Eltern</div>
     <div class="progress-step" data-section="5" onclick="scrollToSection(5)">V. Namensführung</div>
     <div class="progress-step" data-section="6" onclick="scrollToSection(6)">VI. Anmerkungen</div>
@@ -459,17 +459,24 @@ input[type="radio"], input[type="checkbox"] {
     <div class="section-title">Art der Adoption</div>
   </div>
 
+  <div class="info-box" style="margin-bottom:1.25rem">
+    <strong>Was bedeutet das?</strong> Bei der Adoption eines <strong>Minderjährigen</strong> erlöschen die rechtlichen Beziehungen zur bisherigen Familie vollständig &ndash; das Kind wird rechtlich in vollem Umfang Ihr Kind (Volladoption). Bei der Adoption eines <strong>Volljährigen</strong> bleiben die Beziehungen zur Herkunftsfamilie grundsätzlich bestehen (&bdquo;schwache&ldquo; Adoption); das Familiengericht kann auf Antrag ausnahmsweise die Wirkungen einer Volladoption anordnen.
+  </div>
+
   <div class="field-group">
     <label>Art der Adoption <span class="required">*</span></label>
     <div class="radio-group" style="flex-direction:column">
-      <label><input type="radio" name="adoptionsart" value="minderjaehrig" onchange="toggleConditional()" required><span>Minderjährigenadoption</span></label>
-      <label><input type="radio" name="adoptionsart" value="volljaehrig" onchange="toggleConditional()"><span>Volljährigenadoption</span></label>
-      <label><input type="radio" name="adoptionsart" value="stiefkind" onchange="toggleConditional()"><span>Stiefkindadoption</span></label>
+      <label><input type="radio" name="adoptionsart" value="minderjaehrig" onchange="toggleConditional()" required><span>Minderjährigenadoption (unter 18)</span></label>
+      <label><input type="radio" name="adoptionsart" value="volljaehrig" onchange="toggleConditional()"><span>Volljährigenadoption (18 oder älter)</span></label>
     </div>
   </div>
 
-  <div class="info-box">
-    <strong>Hinweis:</strong> Bei der Minderjährigenadoption erlöschen die verwandtschaftlichen Beziehungen zu den bisherigen Verwandten (Volladoption). Bei der Volljährigenadoption bleiben die verwandtschaftlichen Beziehungen zur bisherigen Familie grundsätzlich bestehen (schwache Adoption), sofern das Familiengericht nicht die Wirkungen einer Volladoption anordnet.
+  <div class="field-group" style="margin-top:1.5rem">
+    <label>Ist die anzunehmende Person das Kind Ihres Ehegatten/Ihrer Ehegattin bzw. eingetragenen Partners (Stiefkindadoption)?</label>
+    <div class="radio-group">
+      <label><input type="radio" name="stiefkind" value="ja" onchange="toggleConditional()"><span>Ja</span></label>
+      <label><input type="radio" name="stiefkind" value="nein" onchange="toggleConditional()"><span>Nein</span></label>
+    </div>
   </div>
 
   <div class="field-group" style="margin-top:1.5rem">
@@ -492,7 +499,7 @@ input[type="radio"], input[type="checkbox"] {
   </div>
 
   <div class="field-group" style="margin-top:1.5rem">
-    <label>Besteht bereits eine Pflegschaftsbeziehung?</label>
+    <label>Besteht bereits ein Pflegeverhältnis (Pflegekind)?</label>
     <div class="radio-group">
       <label><input type="radio" name="pflegschaft" value="ja" onchange="toggleConditional()"><span>Ja</span></label>
       <label><input type="radio" name="pflegschaft" value="nein" onchange="toggleConditional()"><span>Nein</span></label>
@@ -500,7 +507,7 @@ input[type="radio"], input[type="checkbox"] {
   </div>
   <div class="conditional" id="cond_pflegschaft">
     <div class="field-group">
-      <label>Seit wann besteht die Pflegschaftsbeziehung?</label>
+      <label>Seit wann besteht das Pflegeverhältnis?</label>
       <input type="date" name="pflegschaft_seit">
     </div>
   </div>
@@ -522,6 +529,10 @@ input[type="radio"], input[type="checkbox"] {
       <label><input type="radio" name="annehmende_art" value="ehepaar" onchange="toggleConditional()"><span>Ehepaar</span></label>
       <label><input type="radio" name="annehmende_art" value="lebenspartner" onchange="toggleConditional()"><span>Lebenspartner</span></label>
     </div>
+  </div>
+
+  <div class="info-box">
+    <strong>Hinweis:</strong> Der Annehmende muss grundsätzlich mindestens 25 Jahre alt sein (bei Stiefkind-/Ehegattenadoption 21).
   </div>
 
   <!-- Annehmender 1 -->
@@ -557,7 +568,7 @@ input[type="radio"], input[type="checkbox"] {
     </div>
     <div class="field-group">
       <label>Familienstand</label>
-      <select name="ann1_familienstand">
+      <select name="ann1_familienstand" onchange="toggleConditional()">
         <option value="">Bitte auswählen</option>
         <option value="ledig">ledig</option>
         <option value="verheiratet">verheiratet</option>
@@ -565,6 +576,15 @@ input[type="radio"], input[type="checkbox"] {
         <option value="verwitwet">verwitwet</option>
         <option value="eingetragene_lebenspartnerschaft">eingetragene Lebenspartnerschaft</option>
       </select>
+    </div>
+    <div class="conditional" id="cond_ann1_ehegatte">
+      <div class="field-group">
+        <label>Name Ihres Ehegatten/Ihrer Ehegattin</label>
+        <input type="text" name="ann1_ehegatte_name" placeholder="Vor- und Nachname">
+      </div>
+      <div class="info-box">
+        <strong>Hinweis:</strong> Ihr Ehegatte muss der Adoption zustimmen bzw. bei einer Stiefkindadoption mitwirken.
+      </div>
     </div>
     <div class="field-group">
       <label>Beruf</label>
@@ -692,7 +712,7 @@ input[type="radio"], input[type="checkbox"] {
 <section class="form-section" id="section-3">
   <div class="section-header">
     <div class="section-number">III</div>
-    <div class="section-title">Angaben zum Anzunehmenden (Adoptivkind)</div>
+    <div class="section-title" id="kind_section_title">Angaben zum Anzunehmenden (Adoptivkind)</div>
   </div>
 
   <div class="field-row">
@@ -729,7 +749,7 @@ input[type="radio"], input[type="checkbox"] {
     </select>
   </div>
 
-  <div class="subsection-title">Anschrift des Kindes</div>
+  <div class="subsection-title" id="kind_anschrift_title">Anschrift des Kindes</div>
   <div class="field-group">
     <label>Straße und Hausnummer</label>
     <input type="text" name="kind_strasse">
@@ -746,7 +766,7 @@ input[type="radio"], input[type="checkbox"] {
   </div>
 
   <div class="field-group" style="margin-top:1.5rem">
-    <label>Lebt das Kind bereits im Haushalt des/der Annehmenden?</label>
+    <label id="kind_haushalt_label">Lebt das Kind bereits im Haushalt des/der Annehmenden?</label>
     <div class="radio-group">
       <label><input type="radio" name="kind_im_haushalt" value="ja" onchange="toggleConditional()"><span>Ja</span></label>
       <label><input type="radio" name="kind_im_haushalt" value="nein" onchange="toggleConditional()"><span>Nein</span></label>
@@ -754,7 +774,7 @@ input[type="radio"], input[type="checkbox"] {
   </div>
   <div class="conditional" id="cond_kind_im_haushalt">
     <div class="field-group">
-      <label>Seit wann lebt das Kind im Haushalt?</label>
+      <label id="kind_haushalt_seit_label">Seit wann lebt das Kind im Haushalt?</label>
       <input type="date" name="kind_im_haushalt_seit">
     </div>
   </div>
@@ -764,7 +784,7 @@ input[type="radio"], input[type="checkbox"] {
     <div class="subsection-title">Ergänzende Angaben (Volljährigenadoption)</div>
     <div class="field-group">
       <label>Familienstand</label>
-      <select name="kind_familienstand">
+      <select name="kind_familienstand" onchange="toggleConditional()">
         <option value="">Bitte auswählen</option>
         <option value="ledig">ledig</option>
         <option value="verheiratet">verheiratet</option>
@@ -772,9 +792,23 @@ input[type="radio"], input[type="checkbox"] {
         <option value="verwitwet">verwitwet</option>
       </select>
     </div>
+    <div class="conditional" id="cond_kind_ehegatte">
+      <div class="field-group">
+        <label>Name des Ehegatten/der Ehegattin der anzunehmenden Person</label>
+        <input type="text" name="kind_ehegatte_name" placeholder="Vor- und Nachname">
+      </div>
+      <div class="info-box">
+        <strong>Hinweis:</strong> Dessen Einwilligung ist erforderlich.
+      </div>
+    </div>
     <div class="field-group">
       <label>Beruf</label>
       <input type="text" name="kind_beruf">
+    </div>
+    <div class="field-group">
+      <label>Wie ist die Eltern-Kind-Beziehung entstanden, seit wann besteht sie, und was ist der Anlass der Adoption? <span class="required">*</span></label>
+      <span class="label-hint">Das Familiengericht prüft, ob ein echtes Eltern-Kind-Verhältnis besteht (&bdquo;sittliche Rechtfertigung&ldquo;) &ndash; eine kurze, ehrliche Schilderung hilft bei der Antragsbegründung.</span>
+      <textarea name="volljaehrig_beziehung" rows="4" required placeholder="z.B. Stiefkind, das seit dem 10. Lebensjahr im Haushalt lebt; enge familiäre Bindung; Anlass: ..."></textarea>
     </div>
     <div class="field-group">
       <label>Hat der Anzunehmende eigene Kinder?</label>
@@ -801,8 +835,22 @@ input[type="radio"], input[type="checkbox"] {
     <div class="section-title">Angaben zu den leiblichen Eltern</div>
   </div>
 
+  <div class="conditional" id="cond_eltern_volljaehrig">
+    <div class="info-box">
+      <strong>Hinweis:</strong> Eine Einwilligung der leiblichen Eltern ist bei der Volljährigenadoption nicht erforderlich; das Gericht hört sie ggf. an. Sie können diesen Abschnitt überspringen.
+    </div>
+  </div>
+
+  <div class="conditional" id="cond_eltern_minderjaehrig">
+
   <div class="info-box" style="margin-bottom:1.25rem">
     <strong>Hinweis:</strong> Für die Adoption ist grundsätzlich die Einwilligung beider leiblichen Elternteile erforderlich. Die Einwilligung muss notariell beurkundet werden. Unter bestimmten Voraussetzungen kann die Einwilligung durch das Familiengericht ersetzt werden.
+  </div>
+
+  <div class="conditional" id="cond_eltern_stiefkind_hinweis">
+    <div class="info-box">
+      <strong>Stiefkindadoption:</strong> Ein leiblicher Elternteil ist Ihr Ehegatte/Ihre Ehegattin &ndash; tragen Sie hier den <strong>anderen</strong> leiblichen Elternteil ein.
+    </div>
   </div>
 
   <!-- Leibliche Mutter -->
@@ -913,6 +961,8 @@ input[type="radio"], input[type="checkbox"] {
       <textarea name="vaterschaft_details" rows="3" placeholder="Bitte erläutern Sie die Situation näher."></textarea>
     </div>
   </div>
+
+  </div><!-- /cond_eltern_minderjaehrig -->
 </section>
 
 <!-- ============================================================ -->
@@ -944,7 +994,7 @@ input[type="radio"], input[type="checkbox"] {
   </div>
 
   <div class="field-group" style="margin-top:1.5rem">
-    <label>Soll der Vorname des Kindes geändert werden?</label>
+    <label id="vorname_aendern_label">Soll der Vorname des Kindes geändert werden?</label>
     <div class="radio-group">
       <label><input type="radio" name="vorname_aendern" value="ja" onchange="toggleConditional()"><span>Ja</span></label>
       <label><input type="radio" name="vorname_aendern" value="nein" onchange="toggleConditional()"><span>Nein</span></label>
@@ -1006,7 +1056,7 @@ input[type="radio"], input[type="checkbox"] {
     Sie können es dann <strong>direkt an die Kanzlei senden</strong>, per E-Mail mit Anhang verschicken oder manuell herunterladen.
   </div>
 
-  <div class="subsection-title">Beauftragung</div>
+  <div class="subsection-title">Beauftragung <span class="required">*</span></div>
   <div class="field-group">
     <div class="radio-group" style="flex-direction:column">
       <label><input type="radio" name="beauftragung" value="auftrag" required><span>Ich beauftrage den Notar, die Adoption vorzubereiten. Mir ist bewusst, dass durch die Bearbeitung Kosten entstehen, auch wenn es nicht zur Beurkundung kommt.</span></label>
@@ -1042,7 +1092,7 @@ input[type="radio"], input[type="checkbox"] {
   <div class="field-group">
     <label>
       <input type="checkbox" name="datenschutz" required style="width:auto; margin-right:0.5rem">
-      Ich habe die <a href="https://www.notar-beck-erfurt.de/datenschutz/" target="_blank" style="color:var(--primary)">Datenschutzhinweise</a> gelesen. <span class="required">*</span>
+      Ich habe die <a href="https://www.notar-beck-erfurt.de/datenschutz/" target="_blank" style="color:var(--primary)">Datenschutzhinweise</a> gelesen. Der Direktversand erfolgt technisch über den Dienst formsubmit.co. <span class="required">*</span>
     </label>
   </div>
 </section>
@@ -1080,9 +1130,25 @@ input[type="radio"], input[type="checkbox"] {
 // CONDITIONAL LOGIC
 // ============================================================
 function toggleConditional() {
-  // Art der Adoption
+  // Art der Adoption + Stiefkind-Frage
   const art = document.querySelector('input[name="adoptionsart"]:checked')?.value;
+  const stief = document.querySelector('input[name="stiefkind"]:checked')?.value;
   toggle('cond_volljaehrig_kind', art === 'volljaehrig');
+
+  // Abschnitt IV (leibliche Eltern): nur bei Minderjährigenadoption
+  toggle('cond_eltern_minderjaehrig', art === 'minderjaehrig');
+  toggle('cond_eltern_stiefkind_hinweis', art === 'minderjaehrig' && stief === 'ja');
+  toggle('cond_eltern_volljaehrig', art === 'volljaehrig');
+
+  // Dynamische Bezeichnungen: "Kind/Adoptivkind" vs. "Anzunehmende Person"
+  const vollj = art === 'volljaehrig';
+  const setTxt = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+  setTxt('kind_section_title', vollj ? 'Angaben zur anzunehmenden Person' : 'Angaben zum Anzunehmenden (Adoptivkind)');
+  setTxt('progress_step_kind', vollj ? 'III. Anzunehmende Person' : 'III. Adoptivkind');
+  setTxt('kind_anschrift_title', vollj ? 'Anschrift der anzunehmenden Person' : 'Anschrift des Kindes');
+  setTxt('kind_haushalt_label', vollj ? 'Lebt die anzunehmende Person bereits im Haushalt des/der Annehmenden?' : 'Lebt das Kind bereits im Haushalt des/der Annehmenden?');
+  setTxt('kind_haushalt_seit_label', vollj ? 'Seit wann lebt die anzunehmende Person im Haushalt?' : 'Seit wann lebt das Kind im Haushalt?');
+  setTxt('vorname_aendern_label', vollj ? 'Soll der Vorname der anzunehmenden Person geändert werden?' : 'Soll der Vorname des Kindes geändert werden?');
 
   // Vermittlung
   const vm = document.querySelector('input[name="vermittlung"]:checked')?.value;
@@ -1095,6 +1161,14 @@ function toggleConditional() {
   // Annehmender 2
   const aa = document.querySelector('input[name="annehmende_art"]:checked')?.value;
   toggle('cond_annehmender2', aa === 'ehepaar' || aa === 'lebenspartner');
+
+  // Ehegatte des Annehmenden (Einzelperson + verheiratet)
+  const ann1Fam = document.querySelector('select[name="ann1_familienstand"]')?.value;
+  toggle('cond_ann1_ehegatte', aa === 'einzelperson' && ann1Fam === 'verheiratet');
+
+  // Ehegatte der anzunehmenden Person (Volljährigenadoption + verheiratet)
+  const kindFam = document.querySelector('select[name="kind_familienstand"]')?.value;
+  toggle('cond_kind_ehegatte', art === 'volljaehrig' && kindFam === 'verheiratet');
 
   // Eigene Kinder
   const ek = document.querySelector('input[name="eigene_kinder"]:checked')?.value;
@@ -1395,16 +1469,18 @@ async function generatePDF() {
   y += 6;
 
   // Section I - Art der Adoption
+  const adoptArt = document.querySelector('input[name="adoptionsart"]:checked')?.value;
   addTitle('I. Art der Adoption');
   addField('Art der Adoption', getVal('adoptionsart'));
+  addField('Stiefkindadoption', getVal('stiefkind'));
   addField('Vermittlungsverfahren', getVal('vermittlung'));
   if (document.querySelector('input[name="vermittlung"]:checked')?.value === 'ja') {
     addField('Vermittlungsstelle', getVal('vermittlungsstelle'));
     addField('Aktenzeichen', getVal('vermittlung_aktenzeichen'));
   }
-  addField('Pflegschaftsbeziehung', getVal('pflegschaft'));
+  addField('Pflegeverhältnis', getVal('pflegschaft'));
   if (document.querySelector('input[name="pflegschaft"]:checked')?.value === 'ja') {
-    addField('Pflegschaft seit', getVal('pflegschaft_seit'));
+    addField('Pflegeverhältnis seit', getVal('pflegschaft_seit'));
   }
 
   // Section II - Annehmende
@@ -1418,6 +1494,10 @@ async function generatePDF() {
   addField('Geburtsort', getVal('ann1_geburtsort'));
   addField('Staatsangehörigkeit', getVal('ann1_staatsangehoerigkeit'));
   addField('Familienstand', getVal('ann1_familienstand'));
+  if (document.querySelector('input[name="annehmende_art"]:checked')?.value === 'einzelperson' &&
+      document.querySelector('select[name="ann1_familienstand"]')?.value === 'verheiratet') {
+    addField('Ehegatte d. Annehmenden', getVal('ann1_ehegatte_name'));
+  }
   addField('Beruf', getVal('ann1_beruf'));
   addField('Anschrift', [getVal('ann1_strasse'), getVal('ann1_plz'), getVal('ann1_ort')].filter(Boolean).join(', '));
   addField('Telefon', getVal('ann1_telefon'));
@@ -1443,8 +1523,8 @@ async function generatePDF() {
     addField('Kinder Details', getVal('eigene_kinder_details'));
   }
 
-  // Section III - Adoptivkind
-  addTitle('III. Angaben zum Anzunehmenden (Adoptivkind)');
+  // Section III - Anzunehmende Person / Adoptivkind
+  addTitle(adoptArt === 'volljaehrig' ? 'III. Angaben zur anzunehmenden Person' : 'III. Angaben zum Anzunehmenden (Adoptivkind)');
   addField('Name', [getVal('kind_vorname'), getVal('kind_nachname')].filter(Boolean).join(' '));
   addField('Geburtsdatum', getVal('kind_geburtsdatum'));
   addField('Geburtsort', getVal('kind_geburtsort'));
@@ -1455,35 +1535,40 @@ async function generatePDF() {
   if (document.querySelector('input[name="kind_im_haushalt"]:checked')?.value === 'ja') {
     addField('Im Haushalt seit', getVal('kind_im_haushalt_seit'));
   }
-  const adoptArt = document.querySelector('input[name="adoptionsart"]:checked')?.value;
   if (adoptArt === 'volljaehrig') {
     addField('Familienstand', getVal('kind_familienstand'));
+    if (document.querySelector('select[name="kind_familienstand"]')?.value === 'verheiratet') {
+      addField('Ehegatte d. Anzunehm.', getVal('kind_ehegatte_name'));
+    }
     addField('Beruf', getVal('kind_beruf'));
+    addField('Eltern-Kind-Beziehung', getVal('volljaehrig_beziehung'));
     addField('Eigene Kinder', getVal('kind_eigene_kinder'));
     if (document.querySelector('input[name="kind_eigene_kinder"]:checked')?.value === 'ja') {
       addField('Kinder Details', getVal('kind_eigene_kinder_details'));
     }
   }
 
-  // Section IV - Leibliche Eltern
-  addTitle('IV. Angaben zu den leiblichen Eltern');
-  addSubtitle('Leibliche Mutter');
-  addField('Name', [getVal('mutter_vorname'), getVal('mutter_nachname')].filter(Boolean).join(' '));
-  addField('Geburtsdatum', getVal('mutter_geburtsdatum'));
-  addField('Anschrift', [getVal('mutter_strasse'), getVal('mutter_plz'), getVal('mutter_ort')].filter(Boolean).join(', '));
-  addField('Einwilligung', getVal('mutter_einwilligung'));
+  // Section IV - Leibliche Eltern (nur bei Minderjährigenadoption)
+  if (adoptArt === 'minderjaehrig') {
+    addTitle('IV. Angaben zu den leiblichen Eltern');
+    addSubtitle('Leibliche Mutter');
+    addField('Name', [getVal('mutter_vorname'), getVal('mutter_nachname')].filter(Boolean).join(' '));
+    addField('Geburtsdatum', getVal('mutter_geburtsdatum'));
+    addField('Anschrift', [getVal('mutter_strasse'), getVal('mutter_plz'), getVal('mutter_ort')].filter(Boolean).join(', '));
+    addField('Einwilligung', getVal('mutter_einwilligung'));
 
-  addSubtitle('Leiblicher Vater');
-  addField('Name', [getVal('vater_vorname'), getVal('vater_nachname')].filter(Boolean).join(' '));
-  addField('Geburtsdatum', getVal('vater_geburtsdatum'));
-  addField('Anschrift', [getVal('vater_strasse'), getVal('vater_plz'), getVal('vater_ort')].filter(Boolean).join(', '));
-  addField('Einwilligung', getVal('vater_einwilligung'));
+    addSubtitle('Leiblicher Vater');
+    addField('Name', [getVal('vater_vorname'), getVal('vater_nachname')].filter(Boolean).join(' '));
+    addField('Geburtsdatum', getVal('vater_geburtsdatum'));
+    addField('Anschrift', [getVal('vater_strasse'), getVal('vater_plz'), getVal('vater_ort')].filter(Boolean).join(', '));
+    addField('Einwilligung', getVal('vater_einwilligung'));
 
-  addField('Elternteil verstorben', getVal('elternteil_verstorben'));
-  addField('Vaterschaft geklärt', getVal('vaterschaft_geklaert'));
-  const vatKl = document.querySelector('input[name="vaterschaft_geklaert"]:checked')?.value;
-  if (vatKl === 'nein' || vatKl === 'unklar') {
-    addField('Vaterschaft Details', getVal('vaterschaft_details'));
+    addField('Elternteil verstorben', getVal('elternteil_verstorben'));
+    addField('Vaterschaft geklärt', getVal('vaterschaft_geklaert'));
+    const vatKl = document.querySelector('input[name="vaterschaft_geklaert"]:checked')?.value;
+    if (vatKl === 'nein' || vatKl === 'unklar') {
+      addField('Vaterschaft Details', getVal('vaterschaft_details'));
+    }
   }
 
   // Section V - Namensführung
@@ -1555,38 +1640,75 @@ async function generatePDF() {
 // ============================================================
 // SUBMIT FORM
 // ============================================================
+function fieldLabelText(f) {
+  const clean = t => (t || '').replace(/\*/g, '').replace(/\s+/g, ' ').trim();
+  let txt = '';
+  const group = f.closest('.field-group');
+  if (group) {
+    const direct = group.querySelector(':scope > label');
+    if (direct) txt = clean(direct.textContent);
+    if (!txt) {
+      let prev = group.previousElementSibling;
+      while (prev && !txt) {
+        if (prev.classList && prev.classList.contains('subsection-title')) txt = clean(prev.textContent);
+        prev = prev.previousElementSibling;
+      }
+    }
+  }
+  if (!txt) {
+    const wrap = f.closest('label');
+    if (wrap) txt = clean(wrap.textContent);
+  }
+  if (!txt) txt = f.name || 'Pflichtfeld';
+  if (txt.length > 60) txt = txt.slice(0, 57) + '…';
+  return txt;
+}
+
 let isSubmitting = false;
 async function submitForm() {
   if (isSubmitting) return;
   const form = document.getElementById('mainForm');
 
   const requiredFields = form.querySelectorAll('[required]');
+  const isVisible = el => !!el.offsetParent;
+  const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   let valid = true;
   let firstInvalid = null;
+  let firstInvalidBadEmail = false;
   const validatedRadioGroups = new Set();
   requiredFields.forEach(f => {
     if (f.type === 'radio') {
       if (validatedRadioGroups.has(f.name)) return;
       validatedRadioGroups.add(f.name);
+      const radios = Array.from(form.querySelectorAll(`input[name="${f.name}"]`));
+      if (!radios.some(isVisible)) { radios.forEach(r => r.style.outline = ''); return; }
       const checked = form.querySelector(`input[name="${f.name}"]:checked`);
       if (!checked) {
         f.style.outline = '2px solid var(--error)';
         valid = false;
         if (!firstInvalid) firstInvalid = f;
       } else {
-        form.querySelectorAll(`input[name="${f.name}"]`).forEach(r => r.style.outline = '');
+        radios.forEach(r => r.style.outline = '');
       }
-    } else if (!f.value || (f.type === 'checkbox' && !f.checked)) {
-      f.style.borderColor = 'var(--error)';
-      valid = false;
-      if (!firstInvalid) firstInvalid = f;
     } else {
-      f.style.borderColor = '';
+      if (!isVisible(f)) { f.style.borderColor = ''; return; }
+      const missing = (f.type === 'checkbox') ? !f.checked : (!f.value || !f.value.trim());
+      const badEmail = !missing && f.type === 'email' && !emailRe.test(f.value.trim());
+      if (missing || badEmail) {
+        f.style.borderColor = 'var(--error)';
+        valid = false;
+        if (!firstInvalid) { firstInvalid = f; firstInvalidBadEmail = badEmail; }
+      } else {
+        f.style.borderColor = '';
+      }
     }
   });
 
   if (!valid) {
-    showToast('Bitte füllen Sie alle Pflichtfelder aus.', 'error');
+    const lbl = fieldLabelText(firstInvalid);
+    showToast(firstInvalidBadEmail
+      ? 'Bitte geben Sie eine gültige E-Mail-Adresse an (Feld „' + lbl + '“).'
+      : 'Bitte füllen Sie alle Pflichtfelder aus (z. B. „' + lbl + '“).', 'error');
     if (firstInvalid) firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
     return;
   }
@@ -1665,7 +1787,7 @@ function showSubmitConfirmation() {
           <span style="font-size:1.4rem;flex-shrink:0;" class="sendIcon">🚀</span>
           <span style="text-align:left;flex:1;">
             <span style="display:block;" class="sendLabel">Jetzt direkt an Notar Beck senden</span>
-            <span style="display:block;font-size:0.75rem;font-weight:400;opacity:0.85;margin-top:2px;" class="sendSub">Formulardaten werden sofort an die Kanzlei übermittelt</span>
+            <span style="display:block;font-size:0.75rem;font-weight:400;opacity:0.85;margin-top:2px;" class="sendSub">Formulardaten und ausgefülltes PDF werden sofort an die Kanzlei übermittelt</span>
           </span>
           <span style="font-size:1.1rem;flex-shrink:0;">→</span>
         </button>
@@ -1801,37 +1923,36 @@ function sendDirectUpload(btn) {
 
   const absenderName = getVal('ausfueller_name') || 'Mandant';
 
-  const payload = {
-    _subject: 'Adoption – Formulardaten von ' + absenderName,
-    _template: 'table',
-    _captcha: 'false',
-    _replyto: (document.querySelector('[name="ausfueller_email"]') || document.querySelector('[name="auftraggeber_email"]') || document.querySelector('[name$="_email"]') || {}).value || '',
-    'Absender': absenderName,
-    'Formular': 'Adoption',
-    'Eingangsdatum': new Date().toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }),
-    'Hinweis': 'PDF wurde dem Mandanten zum lokalen Download bereitgestellt.',
-    ...fields
-  };
+  // Formsubmit.co – Daten als multipart/form-data senden (unterstützt Dateianhänge)
+  const formData = new FormData();
+  formData.append('_subject', 'Adoption – Formulardaten von ' + absenderName);
+  formData.append('_template', 'table');
+  formData.append('_captcha', 'false');
+  formData.append('_replyto', (document.querySelector('[name="ausfueller_email"]') || document.querySelector('[name="auftraggeber_email"]') || document.querySelector('[name$="_email"]') || {}).value || '');
+  formData.append('Absender', absenderName);
+  formData.append('Formular', 'Adoption');
+  formData.append('Eingangsdatum', new Date().toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }));
+  Object.entries(fields).forEach(([key, val]) => formData.append(key, val));
 
-  fetch('https://formsubmit.co/ajax/info@notar-beck-erfurt.de', {
+  // PDF als echten Dateianhang mitsenden
+  if (window.__lastPdfBlob) {
+    const pdfFile = new File([window.__lastPdfBlob], window.__lastPdfFileName || 'Adoption_Beck.pdf', { type: 'application/pdf' });
+    formData.append('attachment', pdfFile);
+  }
+
+  // ÜBERGANG: Nicht-ajax-Endpunkt, damit der PDF-Anhang zugestellt wird
+  // (der /ajax/-Endpunkt verwirft Anhänge). mode:'no-cors' → Antwort ist
+  // "opaque"/nicht auslesbar; erfolgreicher Versand löst auf, ein echter
+  // Block (Adblocker/Netzwerk) wirft und landet im catch.
+  fetch('https://formsubmit.co/info@notar-beck-erfurt.de', {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'Accept': 'application/json'
-    },
-    body: JSON.stringify(payload)
+    mode: 'no-cors',
+    body: formData
   })
-  .then(response => {
-    // Robust gegen Nicht-JSON-Antworten (z. B. HTML-Fehlerseite bei Rate-Limit/Wartung)
-    return response.text().then(text => {
-      let data;
-      try {
-        data = JSON.parse(text);
-      } catch (e) {
-        data = { success: 'false', message: response.ok ? 'Unerwartete Antwort vom Server' : ('Server-Fehler ' + response.status) };
-      }
-      return { status: response.status, ok: response.ok, data };
-    });
+  .then(() => {
+    // no-cors liefert eine opaque Response (nicht auslesbar). Aufgelöster
+    // fetch = Anfrage ging raus → als Erfolg behandeln.
+    return { status: 0, ok: true, data: { success: 'true' } };
   })
   .then(({ status, ok, data }) => {
     if (data.success === 'true' || data.success === true) {

@@ -499,6 +499,31 @@ input[type="radio"], input[type="checkbox"] {
   </div>
 
   <div class="field-group" style="margin-top:1.5rem">
+    <label>Haben Sie Kinder (gemeinsame oder aus fr&uuml;heren Beziehungen)?</label>
+    <div class="radio-group">
+      <label><input type="radio" name="kinder" value="ja" onchange="toggleConditional()"><span>Ja</span></label>
+      <label><input type="radio" name="kinder" value="nein" onchange="toggleConditional()"><span>Nein</span></label>
+    </div>
+  </div>
+  <div class="conditional" id="cond_kinder">
+    <div class="field-group">
+      <label>Anzahl und Alter der Kinder</label>
+      <textarea name="kinder_details" rows="2" placeholder="z.B. zwei gemeinsame Kinder (4 und 7 Jahre), ein Kind aus fr&uuml;herer Beziehung (12 Jahre)"></textarea>
+    </div>
+  </div>
+  <div class="field-group">
+    <label>Sind (weitere) Kinder geplant?</label>
+    <div class="radio-group">
+      <label><input type="radio" name="kinder_geplant" value="ja"><span>Ja</span></label>
+      <label><input type="radio" name="kinder_geplant" value="nein"><span>Nein</span></label>
+      <label><input type="radio" name="kinder_geplant" value="offen"><span>Noch offen</span></label>
+    </div>
+  </div>
+  <div class="info-box">
+    <strong>Hinweis:</strong> Kinder wirken sich auf Unterhalts-, Pflichtteils- und Wirksamkeitsfragen aus.
+  </div>
+
+  <div class="field-group" style="margin-top:1.5rem">
     <label>Besteht bereits ein Ehevertrag?</label>
     <div class="radio-group">
       <label><input type="radio" name="bestehender_ehevertrag" value="ja" onchange="toggleConditional()"><span>Ja</span></label>
@@ -582,6 +607,7 @@ input[type="radio"], input[type="checkbox"] {
         <input type="text" name="eg1_geburtenregisternr" placeholder="z.B. 123/1975">
       </div>
     </div>
+    <span class="label-hint" style="margin:-0.75rem 0 1.25rem">Erforderlich f&uuml;r die Meldung an das Zentrale Testamentsregister, wenn der Vertrag erbrechtlich relevante Regelungen enth&auml;lt (auch G&uuml;terstands&auml;nderungen wirken sich auf Erbquoten aus). Die Angaben stehen auf Ihrer Geburtsurkunde und k&ouml;nnen nachgereicht werden.</span>
     <div class="field-group">
       <label>Staatsangeh&ouml;rigkeit</label>
       <input type="text" name="eg1_staatsangehoerigkeit" placeholder="z.B. deutsch">
@@ -653,6 +679,7 @@ input[type="radio"], input[type="checkbox"] {
         <input type="text" name="eg2_geburtenregisternr" placeholder="z.B. 123/1975">
       </div>
     </div>
+    <span class="label-hint" style="margin:-0.75rem 0 1.25rem">Erforderlich f&uuml;r die Meldung an das Zentrale Testamentsregister, wenn der Vertrag erbrechtlich relevante Regelungen enth&auml;lt (auch G&uuml;terstands&auml;nderungen wirken sich auf Erbquoten aus). Die Angaben stehen auf Ihrer Geburtsurkunde und k&ouml;nnen nachgereicht werden.</span>
     <div class="field-group">
       <label>Staatsangeh&ouml;rigkeit</label>
       <input type="text" name="eg2_staatsangehoerigkeit" placeholder="z.B. deutsch">
@@ -686,6 +713,24 @@ input[type="radio"], input[type="checkbox"] {
       </div>
     </div>
   </div>
+
+  <div class="field-group" style="margin-top:1.5rem">
+    <label>Hat einer von Ihnen eine ausl&auml;ndische Staatsangeh&ouml;rigkeit oder leben Sie (bzw. planen Sie zu leben) im Ausland?</label>
+    <div class="radio-group">
+      <label><input type="radio" name="auslandsbezug" value="ja" onchange="toggleConditional()"><span>Ja</span></label>
+      <label><input type="radio" name="auslandsbezug" value="nein" onchange="toggleConditional()"><span>Nein</span></label>
+    </div>
+  </div>
+  <div class="conditional" id="cond_auslandsbezug">
+    <div class="field-group">
+      <label>N&auml;here Angaben zum Auslandsbezug</label>
+      <span class="label-hint">Welche Staatsangeh&ouml;rigkeit(en), Wohnsitz bzw. geplanter Wohnsitz im Ausland</span>
+      <textarea name="auslandsbezug_details" rows="2"></textarea>
+    </div>
+    <div class="info-box">
+      <strong>Hinweis:</strong> Dann kann eine Rechtswahl sinnvoll sein &ndash; wir beraten Sie.
+    </div>
+  </div>
 </section>
 
 <!-- ============================================================ -->
@@ -703,6 +748,16 @@ input[type="radio"], input[type="checkbox"] {
 
   <div class="field-group">
     <label>Gew&uuml;nschte G&uuml;terstandsregelung <span class="required">*</span></label>
+    <div class="info-box" style="margin-top:0.25rem">
+      <strong>Was bedeuten die Optionen?</strong>
+      <ul style="margin:0.35rem 0 0 1.1rem; padding:0">
+        <li><strong>Zugewinngemeinschaft:</strong> gesetzlicher Regelfall &ndash; getrennte Verm&ouml;gen, Ausgleich des Zugewinns erst bei Scheidung/Tod.</li>
+        <li><strong>Modifizierte Zugewinngemeinschaft:</strong> Regelfall mit gezielten Anpassungen, z.&nbsp;B. Herausnahme von Unternehmen oder Immobilien aus dem Ausgleich.</li>
+        <li><strong>G&uuml;tertrennung:</strong> vollst&auml;ndige Trennung der Verm&ouml;gen, kein Ausgleich.</li>
+        <li><strong>G&uuml;tergemeinschaft:</strong> gemeinsames Verm&ouml;gen beider &ndash; heute selten.</li>
+        <li><strong>Wahl-Zugewinngemeinschaft:</strong> deutsch-franz&ouml;sischer Sonderg&uuml;terstand.</li>
+      </ul>
+    </div>
     <div class="radio-group" style="flex-direction:column">
       <label><input type="radio" name="gueterstand" value="zugewinn" onchange="toggleConditional()" required><span>Zugewinngemeinschaft beibehalten (gesetzlicher G&uuml;terstand)</span></label>
       <label><input type="radio" name="gueterstand" value="modifiziert" onchange="toggleConditional()"><span>Modifizierte Zugewinngemeinschaft</span></label>
@@ -717,11 +772,11 @@ input[type="radio"], input[type="checkbox"] {
     <div class="field-group">
       <label>Gew&uuml;nschte Modifikationen</label>
       <div class="checkbox-group" style="flex-direction:column">
-        <label><input type="checkbox" name="mod_scheidung" onchange="toggleConditional()"><span>Ausschluss des Zugewinnausgleichs nur f&uuml;r den Fall der Scheidung (nicht f&uuml;r den Todesfall)</span></label>
-        <label><input type="checkbox" name="mod_herausnahme" onchange="toggleConditional()"><span>Herausnahme bestimmter Verm&ouml;gensgegenst&auml;nde aus dem Zugewinn</span></label>
-        <label><input type="checkbox" name="mod_begrenzung" onchange="toggleConditional()"><span>Begrenzung des Zugewinnausgleichs der H&ouml;he nach</span></label>
-        <label><input type="checkbox" name="mod_pauschal" onchange="toggleConditional()"><span>Vereinbarung eines pauschalen Zugewinnausgleichs</span></label>
-        <label><input type="checkbox" name="mod_sonstige" onchange="toggleConditional()"><span>Sonstige Modifikation</span></label>
+        <label style="flex-wrap:wrap"><input type="checkbox" name="mod_scheidung" onchange="toggleConditional()"><span>Ausschluss des Zugewinnausgleichs nur f&uuml;r den Fall der Scheidung (nicht f&uuml;r den Todesfall)</span><span class="label-hint" style="width:100%; margin:0.1rem 0 0 calc(16px + 0.4rem)">H&auml;ufige Gestaltung: Schutz im Scheidungsfall, im Todesfall bleibt der (oft steuerlich g&uuml;nstige) Ausgleich erhalten.</span></label>
+        <label style="flex-wrap:wrap"><input type="checkbox" name="mod_herausnahme" onchange="toggleConditional()"><span>Herausnahme bestimmter Verm&ouml;gensgegenst&auml;nde aus dem Zugewinn</span><span class="label-hint" style="width:100%; margin:0.1rem 0 0 calc(16px + 0.4rem)">z.&nbsp;B. Unternehmen, Immobilien oder Erbschaften werden beim Ausgleich nicht mitgerechnet.</span></label>
+        <label style="flex-wrap:wrap"><input type="checkbox" name="mod_begrenzung" onchange="toggleConditional()"><span>Begrenzung des Zugewinnausgleichs der H&ouml;he nach</span><span class="label-hint" style="width:100%; margin:0.1rem 0 0 calc(16px + 0.4rem)">Der Ausgleichsanspruch wird auf einen H&ouml;chstbetrag gedeckelt.</span></label>
+        <label style="flex-wrap:wrap"><input type="checkbox" name="mod_pauschal" onchange="toggleConditional()"><span>Vereinbarung eines pauschalen Zugewinnausgleichs</span><span class="label-hint" style="width:100%; margin:0.1rem 0 0 calc(16px + 0.4rem)">Statt genauer Berechnung wird ein fester Betrag vereinbart.</span></label>
+        <label style="flex-wrap:wrap"><input type="checkbox" name="mod_sonstige" onchange="toggleConditional()"><span>Sonstige Modifikation</span><span class="label-hint" style="width:100%; margin:0.1rem 0 0 calc(16px + 0.4rem)">Beschreiben Sie Ihren Wunsch &ndash; wir pr&uuml;fen die Umsetzung.</span></label>
       </div>
     </div>
     <div class="conditional" id="cond_mod_herausnahme">
@@ -958,6 +1013,7 @@ input[type="radio"], input[type="checkbox"] {
   <div class="field-group">
     <label>Name des Ausf&uuml;llenden <span class="required">*</span></label>
     <input type="text" name="ausfueller_name" required>
+    <button type="button" class="btn btn-secondary btn-sm" style="margin-top:0.5rem" onclick="uebernehmeEhegatte1()">Ich bin Ehegatte 1 &ndash; Name &uuml;bernehmen</button>
   </div>
   <div class="field-row">
     <div class="field-group">
@@ -984,7 +1040,7 @@ input[type="radio"], input[type="checkbox"] {
     Sie k&ouml;nnen es dann <strong>direkt an die Kanzlei senden</strong>, per E-Mail mit Anhang verschicken oder manuell herunterladen.
   </div>
 
-  <div class="subsection-title">Beauftragung</div>
+  <div class="subsection-title">Beauftragung <span class="required">*</span></div>
   <div class="field-group">
     <div class="radio-group" style="flex-direction:column">
       <label><input type="radio" name="beauftragung" value="auftrag" required><span>Ich beauftrage den Notar, den Ehevertrag vorzubereiten. Mir ist bewusst, dass durch die Bearbeitung Kosten entstehen, auch wenn es nicht zur Beurkundung kommt.</span></label>
@@ -1021,7 +1077,7 @@ input[type="radio"], input[type="checkbox"] {
   <div class="field-group">
     <label>
       <input type="checkbox" name="datenschutz" required style="width:auto; margin-right:0.5rem">
-      Ich habe die <a href="https://www.notar-beck-erfurt.de/datenschutz/" target="_blank" style="color:var(--primary)">Datenschutzhinweise</a> gelesen. <span class="required">*</span>
+      Ich habe die <a href="https://www.notar-beck-erfurt.de/datenschutz/" target="_blank" style="color:var(--primary)">Datenschutzhinweise</a> gelesen. Der Direktversand erfolgt technisch &uuml;ber den Dienst formsubmit.co. <span class="required">*</span>
     </label>
   </div>
 </section>
@@ -1067,6 +1123,14 @@ function toggleConditional() {
   // Bestehender Ehevertrag
   const bev = document.querySelector('input[name="bestehender_ehevertrag"]:checked')?.value;
   toggle('cond_bestehender_ehevertrag', bev === 'ja');
+
+  // Kinder
+  const kin = document.querySelector('input[name="kinder"]:checked')?.value;
+  toggle('cond_kinder', kin === 'ja');
+
+  // Auslandsbezug
+  const ausl = document.querySelector('input[name="auslandsbezug"]:checked')?.value;
+  toggle('cond_auslandsbezug', ausl === 'ja');
 
   // Güterstand
   const gs = document.querySelector('input[name="gueterstand"]:checked')?.value;
@@ -1404,6 +1468,11 @@ async function generatePDF() {
   if (verh === 'nein') {
     addField('Geplantes Datum', getVal('geplantes_datum'));
   }
+  addField('Kinder vorhanden', getVal('kinder'));
+  if (document.querySelector('input[name="kinder"]:checked')?.value === 'ja') {
+    addField('Kinder (Anzahl/Alter)', getVal('kinder_details'));
+  }
+  addField('Kinder geplant', getVal('kinder_geplant'));
   addField('Besteh. Ehevertrag', getVal('bestehender_ehevertrag'));
   if (document.querySelector('input[name="bestehender_ehevertrag"]:checked')?.value === 'ja') {
     addField('Datum EV', getVal('ev_datum'));
@@ -1441,6 +1510,11 @@ async function generatePDF() {
   addField('Anschrift', [getVal('eg2_strasse'), getVal('eg2_plzort')].filter(Boolean).join(', '));
   addField('Telefon', getVal('eg2_telefon'));
   addField('E-Mail', getVal('eg2_email'));
+
+  addField('Auslandsbezug', getVal('auslandsbezug'));
+  if (document.querySelector('input[name="auslandsbezug"]:checked')?.value === 'ja') {
+    addField('Auslandsbezug Details', getVal('auslandsbezug_details'));
+  }
 
   // Section III - Güterrecht
   addTitle('III. G\u00fcterrecht');
@@ -1548,40 +1622,96 @@ async function generatePDF() {
 }
 
 // ============================================================
+// AUSF\u00dcLLER-\u00dcBERNAHME (Ehegatte 1)
+// ============================================================
+function uebernehmeEhegatte1() {
+  const v = (document.querySelector('[name="eg1_vorname"]')?.value || '').trim();
+  const n = (document.querySelector('[name="eg1_nachname"]')?.value || '').trim();
+  const full = (v + ' ' + n).trim();
+  if (!full) {
+    showToast('Bitte tragen Sie zuerst Vor- und Nachname bei Ehegatte 1 ein.', 'error');
+    return;
+  }
+  const target = document.querySelector('[name="ausfueller_name"]');
+  if (target) {
+    target.value = full;
+    target.dispatchEvent(new Event('input', { bubbles: true }));
+    showToast('Name aus Ehegatte 1 \u00fcbernommen.', 'success');
+  }
+}
+
+// ============================================================
 // SUBMIT FORM
 // ============================================================
+function fieldLabelText(f) {
+  const clean = t => (t || '').replace(/\*/g, '').replace(/\s+/g, ' ').trim();
+  let txt = '';
+  const group = f.closest('.field-group');
+  if (group) {
+    const direct = group.querySelector(':scope > label');
+    if (direct) txt = clean(direct.textContent);
+    if (!txt) {
+      let prev = group.previousElementSibling;
+      while (prev && !txt) {
+        if (prev.classList && prev.classList.contains('subsection-title')) txt = clean(prev.textContent);
+        prev = prev.previousElementSibling;
+      }
+    }
+  }
+  if (!txt) {
+    const wrap = f.closest('label');
+    if (wrap) txt = clean(wrap.textContent);
+  }
+  if (!txt) txt = f.name || 'Pflichtfeld';
+  if (txt.length > 60) txt = txt.slice(0, 57) + '\u2026';
+  return txt;
+}
+
 let isSubmitting = false;
 async function submitForm() {
   if (isSubmitting) return;
   const form = document.getElementById('mainForm');
 
   const requiredFields = form.querySelectorAll('[required]');
+  const isVisible = el => !!el.offsetParent;
+  const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   let valid = true;
   let firstInvalid = null;
+  let firstInvalidBadEmail = false;
   const validatedRadioGroups = new Set();
   requiredFields.forEach(f => {
     if (f.type === 'radio') {
       if (validatedRadioGroups.has(f.name)) return;
       validatedRadioGroups.add(f.name);
+      const radios = Array.from(form.querySelectorAll(`input[name="${f.name}"]`));
+      if (!radios.some(isVisible)) { radios.forEach(r => r.style.outline = ''); return; }
       const checked = form.querySelector(`input[name="${f.name}"]:checked`);
       if (!checked) {
         f.style.outline = '2px solid var(--error)';
         valid = false;
         if (!firstInvalid) firstInvalid = f;
       } else {
-        form.querySelectorAll(`input[name="${f.name}"]`).forEach(r => r.style.outline = '');
+        radios.forEach(r => r.style.outline = '');
       }
-    } else if (!f.value || (f.type === 'checkbox' && !f.checked)) {
-      f.style.borderColor = 'var(--error)';
-      valid = false;
-      if (!firstInvalid) firstInvalid = f;
     } else {
-      f.style.borderColor = '';
+      if (!isVisible(f)) { f.style.borderColor = ''; return; }
+      const missing = (f.type === 'checkbox') ? !f.checked : (!f.value || !f.value.trim());
+      const badEmail = !missing && f.type === 'email' && !emailRe.test(f.value.trim());
+      if (missing || badEmail) {
+        f.style.borderColor = 'var(--error)';
+        valid = false;
+        if (!firstInvalid) { firstInvalid = f; firstInvalidBadEmail = badEmail; }
+      } else {
+        f.style.borderColor = '';
+      }
     }
   });
 
   if (!valid) {
-    showToast('Bitte f\u00fcllen Sie alle Pflichtfelder aus.', 'error');
+    const lbl = fieldLabelText(firstInvalid);
+    showToast(firstInvalidBadEmail
+      ? 'Bitte geben Sie eine g\u00fcltige E-Mail-Adresse an (Feld \u201e' + lbl + '\u201c).'
+      : 'Bitte f\u00fcllen Sie alle Pflichtfelder aus (z. B. \u201e' + lbl + '\u201c).', 'error');
     if (firstInvalid) firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
     return;
   }
@@ -1660,7 +1790,7 @@ function showSubmitConfirmation() {
           <span style="font-size:1.4rem;flex-shrink:0;" class="sendIcon">&#128640;</span>
           <span style="text-align:left;flex:1;">
             <span style="display:block;" class="sendLabel">Jetzt direkt an Notar Beck senden</span>
-            <span style="display:block;font-size:0.75rem;font-weight:400;opacity:0.85;margin-top:2px;" class="sendSub">Formulardaten werden sofort an die Kanzlei \u00fcbermittelt</span>
+            <span style="display:block;font-size:0.75rem;font-weight:400;opacity:0.85;margin-top:2px;" class="sendSub">Formulardaten und ausgef\u00fclltes PDF werden sofort an die Kanzlei \u00fcbermittelt</span>
           </span>
           <span style="font-size:1.1rem;flex-shrink:0;">\u2192</span>
         </button>
@@ -1791,37 +1921,36 @@ function sendDirectUpload(btn) {
 
   const absenderName = (function(){ const el = document.querySelector('[name="ausfueller_name"]'); return el ? el.value : ''; })() || 'Mandant';
 
-  const payload = {
-    _subject: 'Ehevertrag \u2013 Formulardaten von ' + absenderName,
-    _template: 'table',
-    _captcha: 'false',
-    _replyto: (document.querySelector('[name="ausfueller_email"]') || document.querySelector('[name="auftraggeber_email"]') || document.querySelector('[name$="_email"]') || {}).value || '',
-    'Absender': absenderName,
-    'Formular': 'Ehevertrag',
-    'Eingangsdatum': new Date().toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }),
-    'Hinweis': 'PDF wurde dem Mandanten zum lokalen Download bereitgestellt.',
-    ...fields
-  };
+  // Formsubmit.co \u2013 Daten als multipart/form-data senden (unterst\u00fctzt Dateianh\u00e4nge)
+  const formData = new FormData();
+  formData.append('_subject', 'Ehevertrag \u2013 Formulardaten von ' + absenderName);
+  formData.append('_template', 'table');
+  formData.append('_captcha', 'false');
+  formData.append('_replyto', (document.querySelector('[name="ausfueller_email"]') || document.querySelector('[name="auftraggeber_email"]') || document.querySelector('[name$="_email"]') || {}).value || '');
+  formData.append('Absender', absenderName);
+  formData.append('Formular', 'Ehevertrag');
+  formData.append('Eingangsdatum', new Date().toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }));
+  Object.entries(fields).forEach(([key, val]) => formData.append(key, val));
 
-  fetch('https://formsubmit.co/ajax/info@notar-beck-erfurt.de', {
+  // PDF als echten Dateianhang mitsenden
+  if (window.__lastPdfBlob) {
+    const pdfFile = new File([window.__lastPdfBlob], window.__lastPdfFileName || 'Ehevertrag_Beck.pdf', { type: 'application/pdf' });
+    formData.append('attachment', pdfFile);
+  }
+
+  // ÜBERGANG: Nicht-ajax-Endpunkt, damit der PDF-Anhang zugestellt wird
+  // (der /ajax/-Endpunkt verwirft Anhänge). mode:'no-cors' → Antwort ist
+  // "opaque"/nicht auslesbar; erfolgreicher Versand löst auf, ein echter
+  // Block (Adblocker/Netzwerk) wirft und landet im catch.
+  fetch('https://formsubmit.co/info@notar-beck-erfurt.de', {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'Accept': 'application/json'
-    },
-    body: JSON.stringify(payload)
+    mode: 'no-cors',
+    body: formData
   })
-  .then(response => {
-    // Robust gegen Nicht-JSON-Antworten (z. B. HTML-Fehlerseite bei Rate-Limit/Wartung)
-    return response.text().then(text => {
-      let data;
-      try {
-        data = JSON.parse(text);
-      } catch (e) {
-        data = { success: 'false', message: response.ok ? 'Unerwartete Antwort vom Server' : ('Server-Fehler ' + response.status) };
-      }
-      return { status: response.status, ok: response.ok, data };
-    });
+  .then(() => {
+    // no-cors liefert eine opaque Response (nicht auslesbar). Aufgelöster
+    // fetch = Anfrage ging raus → als Erfolg behandeln.
+    return { status: 0, ok: true, data: { success: 'true' } };
   })
   .then(({ status, ok, data }) => {
     if (data.success === 'true' || data.success === true) {

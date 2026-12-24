@@ -430,7 +430,7 @@ input[type="radio"], input[type="checkbox"] {
 <nav class="progress-bar">
   <div class="progress-inner">
     <div class="progress-step active" data-section="1" onclick="scrollToSection(1)">I. Art</div>
-    <div class="progress-step" data-section="2" onclick="scrollToSection(2)">II. Erblasser</div>
+    <div class="progress-step" data-section="2" onclick="scrollToSection(2)">II. Personen</div>
     <div class="progress-step" data-section="3" onclick="scrollToSection(3)">III. Familie</div>
     <div class="progress-step" data-section="4" onclick="scrollToSection(4)">IV. Verm&ouml;gen</div>
     <div class="progress-step" data-section="5" onclick="scrollToSection(5)">V. Regelungen</div>
@@ -494,10 +494,24 @@ input[type="radio"], input[type="checkbox"] {
         <label><input type="radio" name="widerruf" value="klaeren"><span>Noch zu kl&auml;ren</span></label>
       </div>
     </div>
+    <div class="field-row">
+      <div class="field-group">
+        <label>Mit wem wurde die Verf&uuml;gung errichtet?</label>
+        <span class="label-hint">Nur bei gemeinschaftlichem Testament / Erbvertrag relevant &ndash; wichtig f&uuml;r eine etwaige Bindungswirkung.</span>
+        <input type="text" name="bestehendes_testament_mitwem">
+      </div>
+      <div class="field-group">
+        <label>Lebt diese Person noch?</label>
+        <div class="radio-group">
+          <label><input type="radio" name="bestehendes_testament_person_lebt" value="ja"><span>Ja</span></label>
+          <label><input type="radio" name="bestehendes_testament_person_lebt" value="nein"><span>Nein</span></label>
+        </div>
+      </div>
+    </div>
   </div>
 
   <div class="field-group" style="margin-top:1.5rem">
-    <label>Besteht ein Ehevertrag mit erbrechtlichen Regelungen?</label>
+    <label>Besteht ein Ehevertrag?</label>
     <div class="radio-group">
       <label><input type="radio" name="ehevertrag" value="ja"><span>Ja</span></label>
       <label><input type="radio" name="ehevertrag" value="nein"><span>Nein</span></label>
@@ -512,10 +526,10 @@ input[type="radio"], input[type="checkbox"] {
 <section class="form-section" id="section-2">
   <div class="section-header">
     <div class="section-number">II</div>
-    <div class="section-title">Angaben zum Erblasser / zu den Erblassern</div>
+    <div class="section-title">Angaben zu den testierenden Personen</div>
   </div>
 
-  <div class="subsection-title">Erblasser 1 (Testierender)</div>
+  <div class="subsection-title">Testierende Person 1 (Ihre Angaben)</div>
 
   <div class="field-row">
     <div class="field-group">
@@ -553,6 +567,7 @@ input[type="radio"], input[type="checkbox"] {
       <input type="text" name="erb1_geburtenregisternr" placeholder="z.B. 123/1975">
     </div>
   </div>
+  <div class="label-hint" style="margin:-0.75rem 0 1.25rem">F&uuml;r die Meldung an das Zentrale Testamentsregister erforderlich; die Angaben stehen auf Ihrer Geburtsurkunde und k&ouml;nnen nachgereicht werden.</div>
 
   <div class="field-group">
     <label>Staatsangeh&ouml;rigkeit</label>
@@ -561,7 +576,7 @@ input[type="radio"], input[type="checkbox"] {
 
   <div class="field-group">
     <label>Familienstand</label>
-    <select name="erb1_familienstand">
+    <select name="erb1_familienstand" onchange="toggleConditional()">
       <option value="">Bitte ausw&auml;hlen</option>
       <option value="ledig">ledig</option>
       <option value="verheiratet">verheiratet</option>
@@ -569,6 +584,21 @@ input[type="radio"], input[type="checkbox"] {
       <option value="verwitwet">verwitwet</option>
       <option value="lebenspartnerschaft">eingetragene Lebenspartnerschaft</option>
     </select>
+  </div>
+
+  <div class="conditional" id="cond_gueterstand">
+    <div class="field-group">
+      <label>G&uuml;terstand</label>
+      <span class="label-hint">Der G&uuml;terstand wirkt sich auf Erb- und Pflichtteilsquoten aus.</span>
+      <select name="gueterstand">
+        <option value="">Bitte ausw&auml;hlen</option>
+        <option value="zugewinngemeinschaft">Zugewinngemeinschaft (gesetzlicher Regelfall)</option>
+        <option value="guetertrennung">G&uuml;tertrennung</option>
+        <option value="guetergemeinschaft">G&uuml;tergemeinschaft</option>
+        <option value="ehevertrag">Ehevertrag vorhanden</option>
+        <option value="weiss_nicht">Wei&szlig; nicht</option>
+      </select>
+    </div>
   </div>
 
   <div class="field-group">
@@ -597,14 +627,9 @@ input[type="radio"], input[type="checkbox"] {
     </div>
   </div>
 
-  <div class="field-group">
-    <label>Beruf / T&auml;tigkeit</label>
-    <input type="text" name="erb1_beruf">
-  </div>
-
   <!-- Erblasser 2 / Ehegatte (conditional) -->
   <div class="conditional" id="cond_erblasser2">
-    <div class="subsection-title">Erblasser 2 / Ehegatte</div>
+    <div class="subsection-title">Testierende Person 2</div>
 
     <div class="field-row">
       <div class="field-group">
@@ -642,6 +667,7 @@ input[type="radio"], input[type="checkbox"] {
         <input type="text" name="erb2_geburtenregisternr" placeholder="z.B. 123/1975">
       </div>
     </div>
+    <div class="label-hint" style="margin:-0.75rem 0 1.25rem">F&uuml;r die Meldung an das Zentrale Testamentsregister erforderlich; die Angaben stehen auf der Geburtsurkunde und k&ouml;nnen nachgereicht werden.</div>
 
     <div class="field-group">
       <label>Staatsangeh&ouml;rigkeit</label>
@@ -660,6 +686,7 @@ input[type="radio"], input[type="checkbox"] {
       </select>
     </div>
 
+    <button type="button" class="btn btn-secondary btn-sm" style="margin-bottom:1rem" onclick="uebernehmeAnschrift()">&#8595; Anschrift wie Testierende Person 1 &uuml;bernehmen</button>
     <div class="field-group">
       <label>Stra&szlig;e und Hausnummer</label>
       <input type="text" name="erb2_strasse">
@@ -686,10 +713,6 @@ input[type="radio"], input[type="checkbox"] {
       </div>
     </div>
 
-    <div class="field-group">
-      <label>Beruf / T&auml;tigkeit</label>
-      <input type="text" name="erb2_beruf">
-    </div>
   </div>
 </section>
 
@@ -741,27 +764,33 @@ input[type="radio"], input[type="checkbox"] {
     </div>
   </div>
 
-  <div class="field-group" style="margin-top:1.5rem">
-    <label>Leben die Eltern des Erblassers noch?</label>
-    <div class="radio-group">
-      <label><input type="radio" name="eltern" value="beide"><span>Beide</span></label>
-      <label><input type="radio" name="eltern" value="nur_mutter"><span>Nur Mutter</span></label>
-      <label><input type="radio" name="eltern" value="nur_vater"><span>Nur Vater</span></label>
-      <label><input type="radio" name="eltern" value="keine"><span>Keine</span></label>
+  <div class="conditional" id="cond_eltern_geschwister">
+    <div class="info-box" style="margin-top:1.5rem">
+      <strong>Hinweis:</strong> Da keine Kinder vorhanden sind, k&ouml;nnen Eltern und Geschwister f&uuml;r die gesetzliche Erbfolge und den Pflichtteil relevant sein.
     </div>
-  </div>
 
-  <div class="field-group" style="margin-top:1.5rem">
-    <label>Gibt es Geschwister?</label>
-    <div class="radio-group">
-      <label><input type="radio" name="geschwister" value="ja" onchange="toggleConditional()"><span>Ja</span></label>
-      <label><input type="radio" name="geschwister" value="nein" onchange="toggleConditional()"><span>Nein</span></label>
+    <div class="field-group" style="margin-top:1.5rem">
+      <label>Leben die Eltern der testierenden Person noch?</label>
+      <div class="radio-group">
+        <label><input type="radio" name="eltern" value="beide"><span>Beide</span></label>
+        <label><input type="radio" name="eltern" value="nur_mutter"><span>Nur Mutter</span></label>
+        <label><input type="radio" name="eltern" value="nur_vater"><span>Nur Vater</span></label>
+        <label><input type="radio" name="eltern" value="keine"><span>Keine</span></label>
+      </div>
     </div>
-  </div>
-  <div class="conditional" id="cond_geschwister">
-    <div class="field-group">
-      <label>Anzahl und Namen der Geschwister</label>
-      <textarea name="geschwister_details" rows="3" placeholder="z.B. 2 Geschwister: Maria Muster (geb. 1975), Thomas Muster (geb. 1980)"></textarea>
+
+    <div class="field-group" style="margin-top:1.5rem">
+      <label>Gibt es Geschwister?</label>
+      <div class="radio-group">
+        <label><input type="radio" name="geschwister" value="ja" onchange="toggleConditional()"><span>Ja</span></label>
+        <label><input type="radio" name="geschwister" value="nein" onchange="toggleConditional()"><span>Nein</span></label>
+      </div>
+    </div>
+    <div class="conditional" id="cond_geschwister">
+      <div class="field-group">
+        <label>Anzahl und Namen der Geschwister</label>
+        <textarea name="geschwister_details" rows="3" placeholder="z.B. 2 Geschwister: Maria Muster (geb. 1975), Thomas Muster (geb. 1980)"></textarea>
+      </div>
     </div>
   </div>
 </section>
@@ -789,6 +818,7 @@ input[type="radio"], input[type="checkbox"] {
       <label><input type="checkbox" name="verm_lebensversicherung"><span>Lebensversicherungen</span></label>
       <label><input type="checkbox" name="verm_fahrzeuge"><span>Fahrzeuge</span></label>
       <label><input type="checkbox" name="verm_wertgegenstaende"><span>Wertgegenst&auml;nde (Schmuck, Kunst, etc.)</span></label>
+      <label><input type="checkbox" name="verm_ausland"><span>Verm&ouml;gen im Ausland</span></label>
       <label><input type="checkbox" name="verm_sonstiges"><span>Sonstiges Verm&ouml;gen</span></label>
     </div>
   </div>
@@ -913,6 +943,7 @@ input[type="radio"], input[type="checkbox"] {
 
     <div class="field-group">
       <label>&Auml;nderungsvorbehalt nach Tod des Erstversterbenden?</label>
+      <span class="label-hint">Darf der &uuml;berlebende Partner das gemeinsame Testament sp&auml;ter noch &auml;ndern?</span>
       <div class="radio-group" style="flex-direction:column">
         <label><input type="radio" name="aenderungsvorbehalt" value="bindend"><span>Bindende Verf&uuml;gung</span></label>
         <label><input type="radio" name="aenderungsvorbehalt" value="vorbehalt"><span>&Auml;nderungsvorbehalt f&uuml;r &Uuml;berlebenden</span></label>
@@ -922,6 +953,7 @@ input[type="radio"], input[type="checkbox"] {
 
     <div class="field-group">
       <label>Pflichtteilsstrafklausel?</label>
+      <span class="label-hint">Kinder, die beim ersten Erbfall den Pflichtteil fordern, werden beim zweiten Erbfall auf den Pflichtteil gesetzt.</span>
       <div class="radio-group">
         <label><input type="radio" name="pflichtteilsstrafklausel" value="ja"><span>Ja</span></label>
         <label><input type="radio" name="pflichtteilsstrafklausel" value="nein"><span>Nein</span></label>
@@ -950,6 +982,7 @@ input[type="radio"], input[type="checkbox"] {
   <div class="subsection-title">Vor- und Nacherbschaft</div>
   <div class="field-group">
     <label>Soll eine Vor- und Nacherbschaft angeordnet werden?</label>
+    <span class="label-hint">Das Erbe bleibt als Sonderverm&ouml;gen erhalten und f&auml;llt danach an einen festgelegten Nacherben.</span>
     <div class="radio-group">
       <label><input type="radio" name="vorundnacherbschaft" value="ja" onchange="toggleConditional()"><span>Ja</span></label>
       <label><input type="radio" name="vorundnacherbschaft" value="nein" onchange="toggleConditional()"><span>Nein</span></label>
@@ -1014,6 +1047,7 @@ input[type="radio"], input[type="checkbox"] {
 
   <div class="subsection-title">Beauftragung</div>
   <div class="field-group">
+    <label>Beauftragung <span class="required">*</span></label>
     <div class="radio-group" style="flex-direction:column">
       <label><input type="radio" name="beauftragung" value="auftrag" required><span>Ich beauftrage den Notar, mein Testament / meinen Erbvertrag vorzubereiten. Mir ist bewusst, dass durch die Bearbeitung Kosten entstehen, auch wenn es nicht zur Beurkundung kommt.</span></label>
       <label><input type="radio" name="beauftragung" value="vorabinfo"><span>Ein Testament soll derzeit noch nicht vorbereitet werden. Die vorstehenden Angaben dienen nur der Vorabinformation und Vorbereitung einer Besprechung.</span></label>
@@ -1048,7 +1082,7 @@ input[type="radio"], input[type="checkbox"] {
   <div class="field-group">
     <label>
       <input type="checkbox" name="datenschutz" required style="width:auto; margin-right:0.5rem">
-      Ich habe die <a href="https://www.notar-beck-erfurt.de/datenschutz/" target="_blank" style="color:var(--primary)">Datenschutzhinweise</a> gelesen. <span class="required">*</span>
+      Ich habe die <a href="https://www.notar-beck-erfurt.de/datenschutz/" target="_blank" style="color:var(--primary)">Datenschutzhinweise</a> gelesen. Der Direktversand erfolgt technisch &uuml;ber den Dienst formsubmit.co. <span class="required">*</span>
     </label>
   </div>
 </section>
@@ -1111,7 +1145,7 @@ function generateChildBlock(index) {
     <div class="field-group">
       <label>Status</label>
       <div class="radio-group">
-        <label><input type="radio" name="${prefix}_status" value="leiblich" checked><span>Leibliches Kind</span></label>
+        <label><input type="radio" name="${prefix}_status" value="leiblich"><span>Leibliches Kind</span></label>
         <label><input type="radio" name="${prefix}_status" value="adoptiv"><span>Adoptivkind</span></label>
         <label><input type="radio" name="${prefix}_status" value="stief"><span>Stiefkind</span></label>
       </div>
@@ -1120,7 +1154,7 @@ function generateChildBlock(index) {
     <div class="field-group">
       <label>Aus welcher Verbindung?</label>
       <div class="radio-group">
-        <label><input type="radio" name="${prefix}_verbindung" value="aktuell" checked><span>Aktuelle Ehe</span></label>
+        <label><input type="radio" name="${prefix}_verbindung" value="aktuell"><span>Aktuelle Ehe</span></label>
         <label><input type="radio" name="${prefix}_verbindung" value="frueher"><span>Fr\u00fchere Ehe/Partnerschaft</span></label>
       </div>
     </div>
@@ -1164,6 +1198,20 @@ function togglePersonCount(type) {
 }
 
 // ============================================================
+// ÜBERNAHME ANSCHRIFT PERSON 1 → PERSON 2
+// ============================================================
+function uebernehmeAnschrift() {
+  let copied = false;
+  [['erb1_strasse', 'erb2_strasse'], ['erb1_plz', 'erb2_plz'], ['erb1_ort', 'erb2_ort']].forEach(([src, dst]) => {
+    const s = document.querySelector(`[name="${src}"]`);
+    const d = document.querySelector(`[name="${dst}"]`);
+    if (s && d && s.value) { d.value = s.value; copied = true; }
+  });
+  if (copied) showToast('Anschrift der testierenden Person 1 wurde übernommen.', 'success');
+  else showToast('Bitte füllen Sie zunächst die Anschrift der testierenden Person 1 aus.', 'error');
+}
+
+// ============================================================
 // CONDITIONAL LOGIC
 // ============================================================
 function toggleConditional() {
@@ -1179,10 +1227,17 @@ function toggleConditional() {
   const bt = document.querySelector('input[name="bestehendes_testament"]:checked')?.value;
   toggle('cond_bestehendes_testament', bt === 'ja');
 
+  // Güterstand (nur bei verheiratet / eingetragener Lebenspartnerschaft)
+  const fs1 = document.querySelector('select[name="erb1_familienstand"]')?.value;
+  toggle('cond_gueterstand', fs1 === 'verheiratet' || fs1 === 'lebenspartnerschaft');
+
   // Kinder
   const kv = document.querySelector('input[name="kinder_vorhanden"]:checked')?.value;
   toggle('cond_kinder', kv === 'ja');
   if (kv === 'ja') togglePersonCount('kinder');
+
+  // Eltern/Geschwister nur relevant, wenn keine Kinder vorhanden
+  toggle('cond_eltern_geschwister', kv === 'nein');
 
   // Enkelkinder
   const ek = document.querySelector('input[name="enkelkinder"]:checked')?.value;
@@ -1538,12 +1593,14 @@ async function generatePDF() {
   if (bt === 'ja') {
     addField('Details', getVal('bestehendes_testament_details'));
     addField('Widerruf', getVal('widerruf'));
+    addField('Errichtet mit', getVal('bestehendes_testament_mitwem'));
+    addField('Person lebt noch', getVal('bestehendes_testament_person_lebt'));
   }
   addField('Ehevertrag', getVal('ehevertrag'));
 
-  // Section II - Erblasser
-  addTitle('II. Angaben zum Erblasser');
-  addSubtitle('Erblasser 1 (Testierender)');
+  // Section II - Testierende Personen
+  addTitle('II. Angaben zu den testierenden Personen');
+  addSubtitle('Testierende Person 1 (Ihre Angaben)');
   addField('Name', [getVal('erb1_vorname'), getVal('erb1_nachname')].filter(Boolean).join(' '));
   addField('Geburtsname', getVal('erb1_geburtsname'));
   addField('Geburtsdatum', getVal('erb1_geburtsdatum'));
@@ -1552,14 +1609,17 @@ async function generatePDF() {
   addField('Geburtenregisternr.', getVal('erb1_geburtenregisternr'));
   addField('Staatsangeh\u00f6rigkeit', getVal('erb1_staatsangehoerigkeit'));
   addField('Familienstand', getVal('erb1_familienstand'));
+  const fs1Val = document.querySelector('select[name="erb1_familienstand"]')?.value;
+  if (fs1Val === 'verheiratet' || fs1Val === 'lebenspartnerschaft') {
+    addField('Güterstand', getVal('gueterstand'));
+  }
   addField('Anschrift', [getVal('erb1_strasse'), getVal('erb1_plz'), getVal('erb1_ort')].filter(Boolean).join(', '));
   addField('Telefon', getVal('erb1_telefon'));
   addField('E-Mail', getVal('erb1_email'));
-  addField('Beruf', getVal('erb1_beruf'));
 
   const testArt = document.querySelector('input[name="testament_art"]:checked')?.value;
   if (testArt === 'gemeinschaftlich' || testArt === 'erbvertrag') {
-    addSubtitle('Erblasser 2 / Ehegatte');
+    addSubtitle('Testierende Person 2');
     addField('Name', [getVal('erb2_vorname'), getVal('erb2_nachname')].filter(Boolean).join(' '));
     addField('Geburtsname', getVal('erb2_geburtsname'));
     addField('Geburtsdatum', getVal('erb2_geburtsdatum'));
@@ -1571,7 +1631,6 @@ async function generatePDF() {
     addField('Anschrift', [getVal('erb2_strasse'), getVal('erb2_plz'), getVal('erb2_ort')].filter(Boolean).join(', '));
     addField('Telefon', getVal('erb2_telefon'));
     addField('E-Mail', getVal('erb2_email'));
-    addField('Beruf', getVal('erb2_beruf'));
   }
 
   // Section III - Familie
@@ -1594,10 +1653,12 @@ async function generatePDF() {
   if (document.querySelector('input[name="enkelkinder"]:checked')?.value === 'ja') {
     addField('Enkelkinder Details', getVal('enkelkinder_details'));
   }
-  addField('Eltern', getVal('eltern'));
-  addField('Geschwister', getVal('geschwister'));
-  if (document.querySelector('input[name="geschwister"]:checked')?.value === 'ja') {
-    addField('Geschwister Details', getVal('geschwister_details'));
+  if (kinderVorhanden === 'nein') {
+    addField('Eltern', getVal('eltern'));
+    addField('Geschwister', getVal('geschwister'));
+    if (document.querySelector('input[name="geschwister"]:checked')?.value === 'ja') {
+      addField('Geschwister Details', getVal('geschwister_details'));
+    }
   }
 
   // Section IV - Vermögen
@@ -1717,6 +1778,37 @@ async function submitForm() {
 
   const form = document.getElementById('mainForm');
 
+  // Sichtbarkeitsbewusste Pflichtfeld-Validierung
+  const isVisible = el => !!el.offsetParent;
+  const shortLabel = t => t.length > 60 ? t.slice(0, 57) + '\u2026' : t;
+  function getFieldLabelText(f) {
+    const group = f.closest('.field-group');
+    if (group) {
+      for (const lbl of group.querySelectorAll('label')) {
+        if (lbl.querySelector('input, select, textarea')) continue;
+        const clone = lbl.cloneNode(true);
+        clone.querySelectorAll('.required, .label-hint').forEach(n => n.remove());
+        const t = clone.textContent.replace(/\s+/g, ' ').trim();
+        if (t) return shortLabel(t);
+      }
+    }
+    const own = f.closest('label');
+    if (own) {
+      const clone = own.cloneNode(true);
+      clone.querySelectorAll('input, .required, .label-hint').forEach(n => n.remove());
+      const t = clone.textContent.replace(/\s+/g, ' ').trim();
+      if (t) return shortLabel(t);
+    }
+    if (group) {
+      let prev = group.previousElementSibling;
+      while (prev) {
+        if (prev.classList && prev.classList.contains('subsection-title')) return shortLabel(prev.textContent.trim());
+        prev = prev.previousElementSibling;
+      }
+    }
+    return '';
+  }
+
   const requiredFields = form.querySelectorAll('[required]');
   let valid = true;
   let firstInvalid = null;
@@ -1726,17 +1818,17 @@ async function submitForm() {
     if (f.type === 'radio') {
       if (validatedRadioGroups.has(f.name)) return;
       validatedRadioGroups.add(f.name);
-      if (!document.querySelector(`input[name="${f.name}"]:checked`)) {
-        form.querySelectorAll(`input[name="${f.name}"]`).forEach(r => {
-          r.style.outline = '2px solid var(--error)';
-        });
+      const radios = Array.from(form.querySelectorAll(`input[name="${f.name}"]`));
+      if (!radios.some(isVisible)) { radios.forEach(r => { r.style.outline = ''; }); return; }
+      if (!form.querySelector(`input[name="${f.name}"]:checked`)) {
+        radios.forEach(r => { r.style.outline = '2px solid var(--error)'; });
         if (!firstInvalid) firstInvalid = f;
         valid = false;
       } else {
-        form.querySelectorAll(`input[name="${f.name}"]`).forEach(r => {
-          r.style.outline = '';
-        });
+        radios.forEach(r => { r.style.outline = ''; });
       }
+    } else if (!isVisible(f)) {
+      f.style.borderColor = '';
     } else if (!f.value || (f.type === 'checkbox' && !f.checked)) {
       f.style.borderColor = 'var(--error)';
       if (!firstInvalid) firstInvalid = f;
@@ -1747,8 +1839,25 @@ async function submitForm() {
   });
 
   if (!valid) {
-    showToast('Bitte f\u00fcllen Sie alle Pflichtfelder aus.', 'error');
+    const lblText = firstInvalid ? getFieldLabelText(firstInvalid) : '';
+    showToast(lblText ? `Bitte f\u00fcllen Sie alle Pflichtfelder aus (z. B. \u201e${lblText}").` : 'Bitte f\u00fcllen Sie alle Pflichtfelder aus.', 'error');
     if (firstInvalid) firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
+  }
+
+  // E-Mail-Formatpruefung (sichtbare, ausgefuellte E-Mail-Felder)
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  let firstInvalidEmail = null;
+  form.querySelectorAll('input[type="email"]').forEach(f => {
+    if (!isVisible(f) || !f.value || !f.value.trim()) return;
+    if (!emailRegex.test(f.value.trim())) {
+      f.style.borderColor = 'var(--error)';
+      if (!firstInvalidEmail) firstInvalidEmail = f;
+    }
+  });
+  if (firstInvalidEmail) {
+    showToast('Bitte geben Sie eine g\u00fcltige E-Mail-Adresse ein.', 'error');
+    firstInvalidEmail.scrollIntoView({ behavior: 'smooth', block: 'center' });
     return;
   }
 
@@ -1958,42 +2067,41 @@ function sendDirectUpload(btn) {
 
   const absenderName = (getValGlobal('ausfueller_name')) || 'Mandant';
 
-  const payload = {
-    _subject: 'Testament \u2013 Formulardaten von ' + absenderName,
-    _template: 'table',
-    _captcha: 'false',
-    _replyto: (document.querySelector('[name="ausfueller_email"]') || document.querySelector('[name="auftraggeber_email"]') || document.querySelector('[name$="_email"]') || {}).value || '',
-    'Absender': absenderName,
-    'Formular': 'Testament',
-    'Eingangsdatum': new Date().toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }),
-    'Hinweis': 'PDF wurde dem Mandanten zum lokalen Download bereitgestellt.',
-    ...fields
-  };
+  // Formsubmit.co \u2013 Daten als multipart/form-data senden (unterst\u00fctzt Dateianh\u00e4nge)
+  const formData = new FormData();
+  formData.append('_subject', 'Testament \u2013 Formulardaten von ' + absenderName);
+  formData.append('_template', 'table');
+  formData.append('_captcha', 'false');
+  formData.append('_replyto', (document.querySelector('[name="ausfueller_email"]') || document.querySelector('[name="auftraggeber_email"]') || document.querySelector('[name$="_email"]') || {}).value || '');
+  formData.append('Absender', absenderName);
+  formData.append('Formular', 'Testament');
+  formData.append('Eingangsdatum', new Date().toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }));
+  Object.entries(fields).forEach(([key, val]) => formData.append(key, val));
+
+  // PDF als echten Dateianhang mitsenden
+  if (window.__lastPdfBlob) {
+    const pdfFile = new File([window.__lastPdfBlob], window.__lastPdfFileName || 'Testament_Beck.pdf', { type: 'application/pdf' });
+    formData.append('attachment', pdfFile);
+  }
 
   function getValGlobal(name) {
     const el = document.querySelector(`[name="${name}"]`);
     return el ? el.value : '';
   }
 
-  fetch('https://formsubmit.co/ajax/info@notar-beck-erfurt.de', {
+  // ÜBERGANG: Nicht-ajax-Endpunkt, damit der PDF-Anhang zugestellt wird
+  // (der /ajax/-Endpunkt verwirft Anhänge). mode:'no-cors' → Antwort ist
+  // "opaque"/nicht auslesbar; erfolgreicher Versand löst auf, ein echter
+  // Block (Adblocker/Netzwerk) wirft und landet im catch.
+  fetch('https://formsubmit.co/info@notar-beck-erfurt.de', {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'Accept': 'application/json'
-    },
-    body: JSON.stringify(payload)
+    mode: 'no-cors',
+    body: formData
   })
-  .then(response => {
-    // Robust gegen Nicht-JSON-Antworten (z. B. HTML-Fehlerseite bei Rate-Limit/Wartung)
-    return response.text().then(text => {
-      let data;
-      try {
-        data = JSON.parse(text);
-      } catch (e) {
-        data = { success: 'false', message: response.ok ? 'Unerwartete Antwort vom Server' : ('Server-Fehler ' + response.status) };
-      }
-      return { status: response.status, ok: response.ok, data };
-    });
+  .then(() => {
+    // no-cors liefert eine opaque Response (nicht auslesbar). Aufgelöster
+    // fetch = Anfrage ging raus → als Erfolg behandeln.
+    return { status: 0, ok: true, data: { success: 'true' } };
   })
   .then(({ status, ok, data }) => {
     if (data.success === 'true' || data.success === true) {
@@ -2009,7 +2117,7 @@ function sendDirectUpload(btn) {
       statusDiv.style.background = '#e8f5e9';
       statusDiv.style.border = '1px solid #a5d6a7';
       statusDiv.style.color = '#1b5e20';
-      statusDiv.innerHTML = '<strong>\u2713 Ihre Daten wurden erfolgreich \u00fcbermittelt.</strong><br>Sie k\u00f6nnen das PDF zus\u00e4tzlich \u00fcber \u201ePDF auf Ger\u00e4t speichern\u201c herunterladen. Wir melden uns zeitnah bei Ihnen. Vielen Dank!';
+      statusDiv.innerHTML = '<strong>\u2713 Ihre Daten wurden erfolgreich \u00fcbermittelt.</strong><br>Das ausgef\u00fcllte PDF wurde als Anhang mitgesendet und kann zus\u00e4tzlich \u00fcber \u201ePDF auf Ger\u00e4t speichern\u201c heruntergeladen werden. Wir melden uns zeitnah bei Ihnen. Vielen Dank!';
 
       showToast('Formulardaten wurden erfolgreich an die Kanzlei gesendet!', 'success');
     } else {

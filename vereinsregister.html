@@ -445,7 +445,7 @@ input[type="radio"], input[type="checkbox"] {
   Auch Änderungen des Vorstands, der Satzung oder des Vereinsnamens sind zur Eintragung anzumelden.
   Die Anmeldung zum Vereinsregister bedarf der notariellen Beglaubigung.
   Bitte füllen Sie unser Online-Formular aus und klicken Sie am Ende auf <strong>„PDF erstellen &amp; senden"</strong>.
-  Es wird ein PDF mit Ihren Angaben erstellt, das Sie anschließend direkt an unser Notariat senden, per E-Mail übermitteln oder herunterladen können.
+  Ihre Formulardaten können Sie anschließend direkt an unser Notariat übermitteln; das erstellte PDF erhalten Sie als Download für Ihre Unterlagen.
   Sie haben die Möglichkeit, Ihre Eingaben jederzeit <strong>zwischenzuspeichern</strong> und das Formular zu einem späteren Zeitpunkt zu vervollständigen.
   Für Fragen stehen wir Ihnen selbstverständlich gerne zur Verfügung.
 </div>
@@ -470,6 +470,12 @@ input[type="radio"], input[type="checkbox"] {
     </div>
   </div>
 
+  <div class="conditional" id="cond_neugruendung">
+    <div class="info-box">
+      <strong>Neugründung:</strong> Für die Eintragung sind mindestens 7 Gründungsmitglieder erforderlich; einzureichen sind das Gründungsprotokoll und die von mindestens 7 Mitgliedern unterschriebene Satzung (§§ 56, 59 BGB).
+    </div>
+  </div>
+
   <div class="conditional" id="cond_aenderung">
     <div class="field-group">
       <label>Welche Änderungen sollen eingetragen werden?</label>
@@ -477,18 +483,34 @@ input[type="radio"], input[type="checkbox"] {
         <label><input type="checkbox" name="aend_name"><span>Namensänderung</span></label>
         <label><input type="checkbox" name="aend_sitz"><span>Sitzänderung</span></label>
         <label><input type="checkbox" name="aend_satzung"><span>Satzungsänderung</span></label>
-        <label><input type="checkbox" name="aend_vorstand"><span>Vorstandsänderung</span></label>
+        <label><input type="checkbox" name="aend_vorstand" onchange="toggleConditional()"><span>Vorstandsänderung</span></label>
         <label><input type="checkbox" name="aend_zweck"><span>Zweckänderung</span></label>
         <label><input type="checkbox" name="aend_sonstige"><span>Sonstige</span></label>
       </div>
     </div>
-    <div class="field-group">
-      <label>Registergericht der bisherigen Eintragung</label>
-      <input type="text" name="aend_registergericht">
+    <div class="conditional" id="cond_vorstandswechsel">
+      <div class="field-group">
+        <label>Ausgeschiedene Vorstandsmitglieder (Name, Funktion, Datum)</label>
+        <textarea name="vw_ausgeschieden" rows="2" placeholder="z.B. Max Mustermann, Vorsitzender, ausgeschieden am 15.06.2026"></textarea>
+      </div>
+      <div class="field-group">
+        <label>Wiederwahl bestehender Mitglieder?</label>
+        <div class="radio-group">
+          <label><input type="radio" name="vw_wiederwahl" value="ja"><span>Ja</span></label>
+          <label><input type="radio" name="vw_wiederwahl" value="nein"><span>Nein</span></label>
+        </div>
+      </div>
+      <div class="info-box">
+        Bitte reichen Sie das Protokoll der Mitgliederversammlung ein.
+      </div>
     </div>
     <div class="field-group">
-      <label>VR-Nummer</label>
-      <input type="text" name="aend_vrnummer" placeholder="z.B. VR 12345">
+      <label>Registergericht der bisherigen Eintragung (Amtsgericht) <span class="required">*</span></label>
+      <input type="text" name="aend_registergericht" required>
+    </div>
+    <div class="field-group">
+      <label>VR-Nummer <span class="required">*</span></label>
+      <input type="text" name="aend_vrnummer" placeholder="z.B. VR 12345" required>
     </div>
   </div>
 
@@ -559,12 +581,13 @@ input[type="radio"], input[type="checkbox"] {
   </div>
 
   <div class="field-group" style="margin-top:1.5rem">
-    <label>Vereinszweck <span class="required">*</span></label>
+    <label>Vereinszweck <span class="required" id="verein_zweck_star">*</span></label>
     <textarea name="verein_zweck" rows="3" required placeholder="z.B. Förderung des Sports, kulturelle Zwecke"></textarea>
   </div>
 
   <div class="field-group">
     <label>Gemeinnützigkeit anerkannt?</label>
+    <span class="label-hint">Dient nur der Prüfung möglicher Gebührenbefreiungen — über die Gemeinnützigkeit selbst entscheidet das Finanzamt.</span>
     <div class="radio-group">
       <label><input type="radio" name="gemeinnuetzigkeit" value="ja"><span>Ja</span></label>
       <label><input type="radio" name="gemeinnuetzigkeit" value="nein"><span>Nein</span></label>
@@ -586,11 +609,16 @@ input[type="radio"], input[type="checkbox"] {
   </div>
   <div class="conditional" id="cond_satzung">
     <div class="field-group">
-      <label>Datum der letzten Satzungsänderung</label>
+      <label id="satzung_datum_label">Datum der letzten Satzungsänderung</label>
       <input type="date" name="satzung_datum">
     </div>
     <div class="info-box">
       Bitte senden Sie die aktuelle Satzung vorab per E-Mail an <em>info@notar-beck-erfurt.de</em>. Sie wird für die Anmeldung beim Registergericht benötigt.
+    </div>
+  </div>
+  <div class="conditional" id="cond_satzung_warnung">
+    <div class="info-box" style="background:#fff3cd;border-color:#ffe08a">
+      <strong>Wichtig:</strong> Ohne Satzung ist keine Eintragung möglich — sprechen Sie uns an, wir unterstützen bei der Erstellung.
     </div>
   </div>
 </section>
@@ -602,6 +630,12 @@ input[type="radio"], input[type="checkbox"] {
   <div class="section-header">
     <div class="section-number">III</div>
     <div class="section-title">Vorstand</div>
+  </div>
+
+  <div class="conditional" id="cond_vorstand_neu">
+    <div class="info-box" style="margin-bottom:1.25rem">
+      <strong>Hinweis:</strong> Tragen Sie den <strong>neuen (aktuellen)</strong> vertretungsberechtigten Vorstand ein.
+    </div>
   </div>
 
   <div class="info-box" style="margin-bottom:1.25rem">
@@ -643,10 +677,17 @@ input[type="radio"], input[type="checkbox"] {
 
   <div class="field-group" style="margin-top:1.5rem">
     <label>Befreiung vom Verbot des Insichgeschäfts (§ 181 BGB)?</label>
+    <span class="label-hint">Sollen einzelne oder alle Vorstandsmitglieder von den Beschränkungen des § 181 BGB befreit sein (Insichgeschäft / Mehrfachvertretung)?</span>
     <div class="radio-group">
       <label><input type="radio" name="befreiung_181" value="ja"><span>Ja</span></label>
       <label><input type="radio" name="befreiung_181" value="nein"><span>Nein</span></label>
     </div>
+  </div>
+
+  <div class="field-group" style="margin-top:1.5rem">
+    <label>Wer erscheint zum Beglaubigungstermin?</label>
+    <span class="label-hint">Die Anmeldung müssen Vorstandsmitglieder in vertretungsberechtigter Zahl unterschreiben (§§ 26, 77 BGB) — bei „je zwei gemeinsam" also mindestens zwei.</span>
+    <textarea name="wer_erscheint" rows="2" placeholder="z.B. Vorsitzende/r und Schatzmeister/in"></textarea>
   </div>
 </section>
 
@@ -656,7 +697,7 @@ input[type="radio"], input[type="checkbox"] {
 <section class="form-section" id="section-4">
   <div class="section-header">
     <div class="section-number">IV</div>
-    <div class="section-title">Mitgliederversammlung</div>
+    <div class="section-title" id="section4_title">Mitgliederversammlung</div>
   </div>
 
   <div class="field-group">
@@ -733,10 +774,10 @@ input[type="radio"], input[type="checkbox"] {
 
   <div class="info-box" style="margin-top:1rem">
     <strong>So funktioniert die Übermittlung:</strong> Nach dem Absenden wird ein PDF erstellt.
-    Sie können es dann <strong>direkt an die Kanzlei senden</strong>, per E-Mail mit Anhang verschicken oder manuell herunterladen.
+    Ihre Formulardaten werden dabei <strong>direkt an die Kanzlei übermittelt</strong>; das erstellte PDF erhalten Sie als Download für Ihre Unterlagen — alternativ können Sie es per E-Mail mit Anhang verschicken.
   </div>
 
-  <div class="subsection-title">Beauftragung</div>
+  <div class="subsection-title">Beauftragung <span class="required">*</span></div>
   <div class="field-group">
     <div class="radio-group" style="flex-direction:column">
       <label><input type="radio" name="beauftragung" value="auftrag" required><span>Ich beauftrage den Notar, die Vereinsregisteranmeldung vorzubereiten. Mir ist bewusst, dass durch die Bearbeitung Kosten entstehen, auch wenn es nicht zur Beglaubigung kommt.</span></label>
@@ -782,7 +823,7 @@ input[type="radio"], input[type="checkbox"] {
   <div class="field-group">
     <label>
       <input type="checkbox" name="datenschutz" required style="width:auto; margin-right:0.5rem">
-      Ich habe die <a href="https://www.notar-beck-erfurt.de/datenschutz/" target="_blank" style="color:var(--primary)">Datenschutzhinweise</a> gelesen. <span class="required">*</span>
+      Ich habe die <a href="https://www.notar-beck-erfurt.de/datenschutz/" target="_blank" style="color:var(--primary)">Datenschutzhinweise</a> gelesen. Der Direktversand erfolgt technisch über den Dienst formsubmit.co. <span class="required">*</span>
     </label>
   </div>
 </section>
@@ -829,11 +870,11 @@ function generateVorstandBlock(index) {
     <div class="field-row">
       <div class="field-group">
         <label>Vorname <span class="required">*</span></label>
-        <input type="text" name="${prefix}_vorname">
+        <input type="text" name="${prefix}_vorname" required>
       </div>
       <div class="field-group">
         <label>Nachname <span class="required">*</span></label>
-        <input type="text" name="${prefix}_nachname">
+        <input type="text" name="${prefix}_nachname" required>
       </div>
     </div>
     <div class="field-group">
@@ -842,6 +883,7 @@ function generateVorstandBlock(index) {
     </div>
     <div class="field-group">
       <label>Funktion</label>
+      <span class="label-hint">Ins Vereinsregister eingetragen wird nur der vertretungsberechtigte Vorstand nach § 26 BGB — Beisitzer nur angeben, wenn sie laut Satzung vertretungsberechtigt sind.</span>
       <select name="${prefix}_funktion">
         <option value="">Bitte auswählen</option>
         <option value="vorsitzender">Vorsitzender</option>
@@ -907,9 +949,38 @@ function toggleConditional() {
   toggle('cond_aenderung', art === 'aenderung');
   toggle('cond_loeschung', art === 'loeschung');
 
+  // Neugründung: Hinweis auf 7 Gründungsmitglieder (§§ 56, 59 BGB)
+  toggle('cond_neugruendung', art === 'erstanmeldung');
+
+  // Vorstandswechsel-Details (nur bei Änderungsanmeldung mit Vorstandsänderung)
+  toggle('cond_vorstandswechsel', art === 'aenderung' && !!document.querySelector('input[name="aend_vorstand"]')?.checked);
+
+  // Abschnitt III: bei Änderung den NEUEN Vorstand eintragen
+  toggle('cond_vorstand_neu', art === 'aenderung');
+
+  // Abschnitt-IV-Titel dynamisch
+  const s4Title = document.getElementById('section4_title');
+  if (s4Title) s4Title.textContent = (art === 'erstanmeldung') ? 'Gründungsversammlung' : 'Mitgliederversammlung';
+
+  // Vereinszweck nur bei Neugründung Pflicht
+  const zweckEl = document.querySelector('[name="verein_zweck"]');
+  if (zweckEl) {
+    const zweckPflicht = !art || art === 'erstanmeldung';
+    zweckEl.required = zweckPflicht;
+    const zweckStar = document.getElementById('verein_zweck_star');
+    if (zweckStar) zweckStar.style.display = zweckPflicht ? '' : 'none';
+  }
+
   // Satzung vorhanden
   const sv = document.querySelector('input[name="satzung_vorhanden"]:checked')?.value;
   toggle('cond_satzung', sv === 'ja');
+
+  // Neugründung ohne Satzung: Warnhinweis
+  toggle('cond_satzung_warnung', art === 'erstanmeldung' && sv === 'nein');
+
+  // Satzungsdatum-Label dynamisch
+  const sdLabel = document.getElementById('satzung_datum_label');
+  if (sdLabel) sdLabel.textContent = (art === 'erstanmeldung') ? 'Datum der Satzung (Errichtung)' : 'Datum der letzten Satzungsänderung';
 
   // Vertretung besondere Regelung
   const vt = document.querySelector('input[name="vertretung"]:checked')?.value;
@@ -1225,6 +1296,10 @@ async function generatePDF() {
   const anmArt = document.querySelector('input[name="anmeldungsart"]:checked')?.value;
   if (anmArt === 'aenderung') {
     addField('Änderungen', getCheckedCheckboxes('aend_'));
+    if (document.querySelector('input[name="aend_vorstand"]')?.checked) {
+      addField('Ausgeschiedene Vorstände', getVal('vw_ausgeschieden'));
+      addField('Wiederwahl best. Mitglieder', getVal('vw_wiederwahl'));
+    }
     addField('Registergericht', getVal('aend_registergericht'));
     addField('VR-Nummer', getVal('aend_vrnummer'));
   }
@@ -1245,7 +1320,7 @@ async function generatePDF() {
   addField('Gründungsdatum', getVal('verein_gruendung'));
   addField('Satzung vorhanden', getVal('satzung_vorhanden'));
   if (document.querySelector('input[name="satzung_vorhanden"]:checked')?.value === 'ja') {
-    addField('Letzte Satzungsänderung', getVal('satzung_datum'));
+    addField(anmArt === 'erstanmeldung' ? 'Datum der Satzung' : 'Letzte Satzungsänderung', getVal('satzung_datum'));
   }
 
   // Section III - Vorstand
@@ -1265,9 +1340,10 @@ async function generatePDF() {
     addField('Besondere Regelung', getVal('besondere_vertretung'));
   }
   addField('Befreiung § 181 BGB', getVal('befreiung_181'));
+  addField('Erscheint zum Termin', getVal('wer_erscheint'));
 
-  // Section IV - Mitgliederversammlung
-  addTitle('IV. Mitgliederversammlung');
+  // Section IV - Gründungs-/Mitgliederversammlung
+  addTitle(anmArt === 'erstanmeldung' ? 'IV. Gründungsversammlung' : 'IV. Mitgliederversammlung');
   addField('Datum MV', getVal('mv_datum'));
   addField('Beschlüsse', getVal('mv_beschluesse'));
   addField('Wahl durch', getVal('wahl_durch'));
@@ -1332,37 +1408,88 @@ async function generatePDF() {
 // SUBMIT FORM
 // ============================================================
 let isSubmitting = false;
+
+// Sichtbarkeits-Helper: Elemente in ausgeblendeten Bereichen haben keinen offsetParent
+const isVisible = el => !!el.offsetParent;
+
+// Menschenlesbares Label eines Pflichtfelds ermitteln (für die Fehlermeldung)
+function getFieldLabel(f) {
+  const blockTitle = f.closest('.person-block')?.querySelector('.person-block-title')?.textContent.trim() || '';
+  const group = f.closest('.field-group');
+  let text = '';
+  if (group) {
+    const lbl = group.querySelector(':scope > label');
+    if (lbl) {
+      const clone = lbl.cloneNode(true);
+      clone.querySelectorAll('.required, .label-hint, input').forEach(n => n.remove());
+      text = clone.textContent.replace(/\s+/g, ' ').trim();
+    }
+    if (!text) {
+      let prev = group.previousElementSibling;
+      while (prev && !text) {
+        if (prev.classList && prev.classList.contains('subsection-title')) {
+          const clone = prev.cloneNode(true);
+          clone.querySelectorAll('.required').forEach(n => n.remove());
+          text = clone.textContent.replace(/\s+/g, ' ').trim();
+        }
+        prev = prev.previousElementSibling;
+      }
+    }
+  }
+  if (!text) text = f.name || 'Pflichtfeld';
+  if (blockTitle) text = blockTitle + ' – ' + text;
+  if (text.length > 60) text = text.slice(0, 57).trimEnd() + '…';
+  return text;
+}
+
 async function submitForm() {
   if (isSubmitting) return;
   const form = document.getElementById('mainForm');
 
   const requiredFields = form.querySelectorAll('[required]');
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   let valid = true;
   let firstInvalid = null;
+  let firstInvalidLabel = '';
+  let firstInvalidIsEmail = false;
   const validatedRadioGroups = new Set();
   requiredFields.forEach(f => {
     if (f.type === 'radio') {
       if (validatedRadioGroups.has(f.name)) return;
       validatedRadioGroups.add(f.name);
-      const checked = form.querySelector(`input[name="${f.name}"]:checked`);
-      if (!checked) {
-        f.style.outline = '2px solid var(--error)';
+      const radios = Array.from(form.querySelectorAll(`input[name="${f.name}"]`));
+      // Radio-Gruppen nur prüfen, wenn mindestens ein Radio sichtbar ist
+      if (!radios.some(isVisible)) return;
+      if (!form.querySelector(`input[name="${f.name}"]:checked`)) {
+        radios.forEach(r => { r.style.outline = '2px solid var(--error)'; });
         valid = false;
-        if (!firstInvalid) firstInvalid = f;
+        if (!firstInvalid) { firstInvalid = f; firstInvalidLabel = getFieldLabel(f); }
       } else {
-        form.querySelectorAll(`input[name="${f.name}"]`).forEach(r => r.style.outline = '');
+        radios.forEach(r => { r.style.outline = ''; });
       }
-    } else if (!f.value || (f.type === 'checkbox' && !f.checked)) {
+      return;
+    }
+    // Unsichtbare Felder (ausgeblendete Bereiche) überspringen
+    if (!isVisible(f)) return;
+    const empty = (f.type === 'checkbox') ? !f.checked : !(f.value && f.value.trim());
+    const badEmail = f.type === 'email' && !empty && !emailRegex.test(f.value.trim());
+    if (empty || badEmail) {
       f.style.borderColor = 'var(--error)';
       valid = false;
-      if (!firstInvalid) firstInvalid = f;
+      if (!firstInvalid) {
+        firstInvalid = f;
+        firstInvalidLabel = getFieldLabel(f);
+        firstInvalidIsEmail = badEmail;
+      }
     } else {
       f.style.borderColor = '';
     }
   });
 
   if (!valid) {
-    showToast('Bitte füllen Sie alle Pflichtfelder aus.', 'error');
+    showToast(firstInvalidIsEmail
+      ? 'Bitte geben Sie eine gültige E-Mail-Adresse ein („' + firstInvalidLabel + '“).'
+      : 'Bitte füllen Sie alle Pflichtfelder aus (z. B. „' + firstInvalidLabel + '“).', 'error');
     if (firstInvalid) firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
     return;
   }
@@ -1431,7 +1558,7 @@ function showSubmitConfirmation() {
       </h2>
 
       <p style="color:#5a5a5a;font-size:0.9rem;margin:0.5rem 0 1.25rem;line-height:1.5;">
-        Jetzt das PDF direkt an die Kanzlei übermitteln:
+        Ihre Formulardaten werden direkt an die Kanzlei übermittelt. Das ausgefüllte PDF wird dabei als Anhang mitgesendet und steht Ihnen zusätzlich als Download für Ihre Unterlagen bereit.
       </p>
 
       <div style="margin:0 0 1.25rem;">
@@ -1574,42 +1701,41 @@ function sendDirectUpload(btn) {
 
   const absenderName = (getValSimple('ausfueller_name')) || 'Mandant';
 
-  const payload = {
-    _subject: 'Vereinsregister – Formulardaten von ' + absenderName,
-    _template: 'table',
-    _captcha: 'false',
-    _replyto: (document.querySelector('[name="ausfueller_email"]') || document.querySelector('[name="auftraggeber_email"]') || document.querySelector('[name$="_email"]') || {}).value || '',
-    'Absender': absenderName,
-    'Formular': 'Vereinsregister',
-    'Eingangsdatum': new Date().toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }),
-    'Hinweis': 'PDF wurde dem Mandanten zum lokalen Download bereitgestellt.',
-    ...fields
-  };
+  // Formsubmit.co – Daten als multipart/form-data senden (unterstützt Dateianhänge)
+  const formData = new FormData();
+  formData.append('_subject', 'Vereinsregister – Formulardaten von ' + absenderName);
+  formData.append('_template', 'table');
+  formData.append('_captcha', 'false');
+  formData.append('_replyto', (document.querySelector('[name="ausfueller_email"]') || document.querySelector('[name="auftraggeber_email"]') || document.querySelector('[name$="_email"]') || {}).value || '');
+  formData.append('Absender', absenderName);
+  formData.append('Formular', 'Vereinsregister');
+  formData.append('Eingangsdatum', new Date().toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }));
+  Object.entries(fields).forEach(([key, val]) => formData.append(key, val));
+
+  // PDF als echten Dateianhang mitsenden
+  if (window.__lastPdfBlob) {
+    const pdfFile = new File([window.__lastPdfBlob], window.__lastPdfFileName || 'Vereinsregister_Beck.pdf', { type: 'application/pdf' });
+    formData.append('attachment', pdfFile);
+  }
 
   function getValSimple(name) {
     const el = document.querySelector(`[name="${name}"]`);
     return el ? el.value : '';
   }
 
-  fetch('https://formsubmit.co/ajax/info@notar-beck-erfurt.de', {
+  // ÜBERGANG: Nicht-ajax-Endpunkt, damit der PDF-Anhang zugestellt wird
+  // (der /ajax/-Endpunkt verwirft Anhänge). mode:'no-cors' → Antwort ist
+  // "opaque"/nicht auslesbar; erfolgreicher Versand löst auf, ein echter
+  // Block (Adblocker/Netzwerk) wirft und landet im catch.
+  fetch('https://formsubmit.co/info@notar-beck-erfurt.de', {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'Accept': 'application/json'
-    },
-    body: JSON.stringify(payload)
+    mode: 'no-cors',
+    body: formData
   })
-  .then(response => {
-    // Robust gegen Nicht-JSON-Antworten (z. B. HTML-Fehlerseite bei Rate-Limit/Wartung)
-    return response.text().then(text => {
-      let data;
-      try {
-        data = JSON.parse(text);
-      } catch (e) {
-        data = { success: 'false', message: response.ok ? 'Unerwartete Antwort vom Server' : ('Server-Fehler ' + response.status) };
-      }
-      return { status: response.status, ok: response.ok, data };
-    });
+  .then(() => {
+    // no-cors liefert eine opaque Response (nicht auslesbar). Aufgelöster
+    // fetch = Anfrage ging raus → als Erfolg behandeln.
+    return { status: 0, ok: true, data: { success: 'true' } };
   })
   .then(({ status, ok, data }) => {
     if (data.success === 'true' || data.success === true) {
