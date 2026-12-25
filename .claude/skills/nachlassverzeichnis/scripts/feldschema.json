@@ -1,0 +1,1944 @@
+{
+ "_quelle": "nachlassverzeichnis.html",
+ "statisch": {
+  "ur_nr": {
+   "type": "text",
+   "label": "UR-Nr.",
+   "values": [],
+   "euro": false
+  },
+  "ur_jahr": {
+   "type": "text",
+   "label": "Jahr",
+   "values": [],
+   "euro": false
+  },
+  "aktenzeichen": {
+   "type": "text",
+   "label": "Aktenzeichen",
+   "values": [],
+   "euro": false
+  },
+  "verhandlungsort": {
+   "type": "text",
+   "label": "Verhandlungsort",
+   "values": [],
+   "euro": false
+  },
+  "verhandlungsdatum": {
+   "type": "date",
+   "label": "Verhandlungsdatum",
+   "values": [],
+   "euro": false
+  },
+  "notar_name": {
+   "type": "text",
+   "label": "Name des Notars",
+   "values": [],
+   "euro": false
+  },
+  "notar_amtssitz": {
+   "type": "text",
+   "label": "Amtssitz",
+   "values": [],
+   "euro": false
+  },
+  "bearbeiter": {
+   "type": "text",
+   "label": "Bearbeiter/in (Kürzel)",
+   "values": [],
+   "euro": false
+  },
+  "ausweisdokument": {
+   "type": "select",
+   "label": "Ausweisdokument der Erschienenen",
+   "values": [
+    "g\\u00fcltiger Personalausweis",
+    "g\\u00fcltiger Reisepass",
+    "amtliche Bekanntheit"
+   ],
+   "euro": false
+  },
+  "antragsteller_vorname": {
+   "type": "text",
+   "label": "Vorname",
+   "values": [],
+   "euro": false
+  },
+  "antragsteller_nachname": {
+   "type": "text",
+   "label": "Nachname",
+   "values": [],
+   "euro": false
+  },
+  "antragsteller_geschlecht": {
+   "type": "radio",
+   "label": "Geschlecht",
+   "values": [
+    "m",
+    "w"
+   ],
+   "euro": false
+  },
+  "antragsteller_geburtsname": {
+   "type": "text",
+   "label": "Geburtsname",
+   "values": [],
+   "euro": false
+  },
+  "antragsteller_geburtsdatum": {
+   "type": "date",
+   "label": "Geburtsdatum",
+   "values": [],
+   "euro": false
+  },
+  "antragsteller_strasse": {
+   "type": "text",
+   "label": "Straße und Hausnummer",
+   "values": [],
+   "euro": false
+  },
+  "antragsteller_plz_ort": {
+   "type": "text",
+   "label": "PLZ / Ort",
+   "values": [],
+   "euro": false
+  },
+  "antragsteller_telefon": {
+   "type": "tel",
+   "label": "Telefon",
+   "values": [],
+   "euro": false
+  },
+  "antragsteller_email": {
+   "type": "email",
+   "label": "E-Mail",
+   "values": [],
+   "euro": false
+  },
+  "antragsteller_verhaeltnis": {
+   "type": "radio",
+   "label": "Verhältnis zum Erblasser",
+   "values": [
+    "erbe",
+    "miterbe",
+    "testamentsvollstrecker",
+    "nachlassverwalter",
+    "sonstiges"
+   ],
+   "euro": false
+  },
+  "hat_auskunftsberechtigten": {
+   "type": "radio",
+   "label": "Wurde das Nachlassverzeichnis von einem Pflichtteilsberechtigten verlangt?",
+   "values": [
+    "ja",
+    "nein"
+   ],
+   "euro": false
+  },
+  "auskunft_vorname": {
+   "type": "text",
+   "label": "Vorname",
+   "values": [],
+   "euro": false
+  },
+  "auskunft_nachname": {
+   "type": "text",
+   "label": "Nachname",
+   "values": [],
+   "euro": false
+  },
+  "auskunft_strasse": {
+   "type": "text",
+   "label": "Straße und Hausnummer",
+   "values": [],
+   "euro": false
+  },
+  "auskunft_plz_ort": {
+   "type": "text",
+   "label": "PLZ / Ort",
+   "values": [],
+   "euro": false
+  },
+  "pflichtteil_grund": {
+   "type": "radio",
+   "label": "Pflichtteilsrecht aufgrund von",
+   "values": [
+    "enterbung",
+    "ausschlagung",
+    "sonstiges"
+   ],
+   "euro": false
+  },
+  "auskunft_anwalt": {
+   "type": "text",
+   "label": "Rechtsanwalt / Bevollmächtigter des Auskunftsberechtigten",
+   "values": [],
+   "euro": false
+  },
+  "zuziehung_verlangt": {
+   "type": "radio",
+   "label": "Zuziehung bei der Aufnahme verlangt?",
+   "values": [
+    "ja",
+    "nein",
+    "unklar"
+   ],
+   "euro": false
+  },
+  "zuziehung_status": {
+   "type": "select",
+   "label": "Zuziehung / Terminstand",
+   "values": [
+    "nicht_verlangt",
+    "eingeladen",
+    "teilgenommen",
+    "verzicht",
+    "nicht_erschienen",
+    "offen"
+   ],
+   "euro": false
+  },
+  "zuziehung_details": {
+   "type": "textarea",
+   "label": "Zuziehung - Dokumentation",
+   "values": [],
+   "euro": false
+  },
+  "wertermittlung_verlangt": {
+   "type": "radio",
+   "label": "Wertermittlung verlangt?",
+   "values": [
+    "ja",
+    "nein",
+    "unklar"
+   ],
+   "euro": false
+  },
+  "wertermittlung_status": {
+   "type": "select",
+   "label": "Wertermittlung / Stand",
+   "values": [
+    "nicht_verlangt",
+    "offen",
+    "beauftragt",
+    "vorliegend",
+    "nicht_veranlasst"
+   ],
+   "euro": false
+  },
+  "wertermittlung_details": {
+   "type": "textarea",
+   "label": "Wertermittlung - Dokumentation",
+   "values": [],
+   "euro": false
+  },
+  "erblasser_vorname": {
+   "type": "text",
+   "label": "Vorname",
+   "values": [],
+   "euro": false
+  },
+  "erblasser_nachname": {
+   "type": "text",
+   "label": "Nachname",
+   "values": [],
+   "euro": false
+  },
+  "erblasser_geschlecht": {
+   "type": "radio",
+   "label": "Geschlecht",
+   "values": [
+    "m",
+    "w"
+   ],
+   "euro": false
+  },
+  "erblasser_geburtsname": {
+   "type": "text",
+   "label": "Geburtsname",
+   "values": [],
+   "euro": false
+  },
+  "erblasser_geburtsdatum": {
+   "type": "date",
+   "label": "Geburtsdatum",
+   "values": [],
+   "euro": false
+  },
+  "erblasser_sterbedatum": {
+   "type": "date",
+   "label": "Sterbedatum",
+   "values": [],
+   "euro": false
+  },
+  "erblasser_geburtsort": {
+   "type": "text",
+   "label": "Geburtsort",
+   "values": [],
+   "euro": false
+  },
+  "erblasser_sterbeort": {
+   "type": "text",
+   "label": "Sterbeort",
+   "values": [],
+   "euro": false
+  },
+  "erblasser_staatsangehoerigkeit": {
+   "type": "text",
+   "label": "Staatsangehörigkeit",
+   "values": [],
+   "euro": false
+  },
+  "erblasser_strasse": {
+   "type": "text",
+   "label": "Straße und Hausnummer",
+   "values": [],
+   "euro": false
+  },
+  "erblasser_plz_ort": {
+   "type": "text",
+   "label": "PLZ / Ort",
+   "values": [],
+   "euro": false
+  },
+  "erblasser_gewoehnlicher_aufenthalt": {
+   "type": "text",
+   "label": "Letzter gewöhnlicher Aufenthalt (nur falls abweichend von Meldeadresse)",
+   "values": [],
+   "euro": false
+  },
+  "erblasser_familienstand": {
+   "type": "select",
+   "label": "Familienstand zum Zeitpunkt des Todes",
+   "values": [
+    "ledig",
+    "verheiratet",
+    "getrennt_lebend",
+    "geschieden",
+    "verwitwet",
+    "lebenspartnerschaft"
+   ],
+   "euro": false
+  },
+  "ehepartner_vorname": {
+   "type": "text",
+   "label": "Vorname",
+   "values": [],
+   "euro": false
+  },
+  "ehepartner_nachname": {
+   "type": "text",
+   "label": "Nachname",
+   "values": [],
+   "euro": false
+  },
+  "ehepartner_geburtsdatum": {
+   "type": "date",
+   "label": "Geburtsdatum",
+   "values": [],
+   "euro": false
+  },
+  "ehepartner_heiratsdatum": {
+   "type": "date",
+   "label": "Datum der Eheschließung",
+   "values": [],
+   "euro": false
+  },
+  "ehepartner_gueterstand": {
+   "type": "select",
+   "label": "Güterstand",
+   "values": [
+    "zugewinngemeinschaft",
+    "guetertrennung",
+    "guetergemeinschaft",
+    "modifiziert",
+    "deutsch_franzoesisch"
+   ],
+   "euro": false
+  },
+  "ehevertrag": {
+   "type": "radio",
+   "label": "Ehevertrag vorhanden?",
+   "values": [
+    "ja",
+    "nein"
+   ],
+   "euro": false
+  },
+  "erbfolge_art": {
+   "type": "radio",
+   "label": "Art der Erbfolge",
+   "values": [
+    "gesetzlich",
+    "testament",
+    "erbvertrag",
+    "gemeinschaftliches_testament"
+   ],
+   "euro": false
+  },
+  "verfuegung_datum": {
+   "type": "date",
+   "label": "Datum der Verfügung",
+   "values": [],
+   "euro": false
+  },
+  "verfuegung_form": {
+   "type": "radio",
+   "label": "Art der Verfügung",
+   "values": [
+    "notariell",
+    "handschriftlich"
+   ],
+   "euro": false
+  },
+  "verfuegung_urnr": {
+   "type": "text",
+   "label": "UR-Nr.",
+   "values": [],
+   "euro": false
+  },
+  "verfuegung_notar": {
+   "type": "text",
+   "label": "Notar/in",
+   "values": [],
+   "euro": false
+  },
+  "verfuegung_eroeffnet": {
+   "type": "radio",
+   "label": "Wurde die Verfügung eröffnet?",
+   "values": [
+    "ja",
+    "nein",
+    "weiss_nicht"
+   ],
+   "euro": false
+  },
+  "eroeffnung_gericht": {
+   "type": "text",
+   "label": "Nachlassgericht",
+   "values": [],
+   "euro": false
+  },
+  "eroeffnung_aktenzeichen": {
+   "type": "text",
+   "label": "Aktenzeichen",
+   "values": [],
+   "euro": false
+  },
+  "erbschein_vorhanden": {
+   "type": "radio",
+   "label": "Liegt ein Erbschein vor?",
+   "values": [
+    "ja",
+    "nein",
+    "beantragt"
+   ],
+   "euro": false
+  },
+  "erbschein_gericht": {
+   "type": "text",
+   "label": "Nachlassgericht",
+   "values": [],
+   "euro": false
+  },
+  "erbschein_aktenzeichen": {
+   "type": "text",
+   "label": "Aktenzeichen",
+   "values": [],
+   "euro": false
+  },
+  "anordnung_testamentsvollstreckung": {
+   "type": "checkbox",
+   "label": "Besondere Anordnungen",
+   "values": [],
+   "euro": false
+  },
+  "anordnung_vor_nacherbfolge": {
+   "type": "checkbox",
+   "label": "Besondere Anordnungen",
+   "values": [],
+   "euro": false
+  },
+  "testamentsvollstrecker_name": {
+   "type": "text",
+   "label": "Name des Testamentsvollstreckers",
+   "values": [],
+   "euro": false
+  },
+  "anz_erben": {
+   "type": "radio",
+   "label": "Anzahl der Erben",
+   "values": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10"
+   ],
+   "euro": false
+  },
+  "privates_verzeichnis": {
+   "type": "radio",
+   "label": "Liegt ein privates Nachlassverzeichnis vor?",
+   "values": [
+    "ja",
+    "nein"
+   ],
+   "euro": false
+  },
+  "auslandsvermoegen": {
+   "type": "radio",
+   "label": "Gibt es Auslandsvermögen?",
+   "values": [
+    "ja",
+    "nein"
+   ],
+   "euro": false
+  },
+  "auslandsvermoegen_details": {
+   "type": "textarea",
+   "label": "Angaben zum Auslandsvermögen",
+   "values": [],
+   "euro": false
+  },
+  "grundbesitz_vorhanden": {
+   "type": "radio",
+   "label": "Grundbesitz vorhanden?",
+   "values": [
+    "ja",
+    "nein"
+   ],
+   "euro": false
+  },
+  "anz_grundbesitz": {
+   "type": "radio",
+   "label": "Anzahl Grundstücke",
+   "values": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10"
+   ],
+   "euro": false
+  },
+  "bankkonten_vorhanden": {
+   "type": "radio",
+   "label": "Bankkonten vorhanden?",
+   "values": [
+    "ja",
+    "nein"
+   ],
+   "euro": false
+  },
+  "anz_bankkonten": {
+   "type": "radio",
+   "label": "Anzahl Konten",
+   "values": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10"
+   ],
+   "euro": false
+  },
+  "depots_vorhanden": {
+   "type": "radio",
+   "label": "Wertpapierdepots vorhanden?",
+   "values": [
+    "ja",
+    "nein"
+   ],
+   "euro": false
+  },
+  "anz_depots": {
+   "type": "radio",
+   "label": "Anzahl Depots",
+   "values": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8"
+   ],
+   "euro": false
+  },
+  "unternehmen_vorhanden": {
+   "type": "radio",
+   "label": "Unternehmensbeteiligungen vorhanden?",
+   "values": [
+    "ja",
+    "nein"
+   ],
+   "euro": false
+  },
+  "unternehmen_details": {
+   "type": "textarea",
+   "label": "Angaben zu Unternehmen / Beteiligungen",
+   "values": [],
+   "euro": false
+  },
+  "unternehmen_summe": {
+   "type": "text",
+   "label": "Gesamtsumme aller Unternehmensbeteiligungen (€)",
+   "values": [],
+   "euro": true
+  },
+  "kfz_vorhanden": {
+   "type": "radio",
+   "label": "Kraftfahrzeuge vorhanden?",
+   "values": [
+    "ja",
+    "nein"
+   ],
+   "euro": false
+  },
+  "anz_kfz": {
+   "type": "radio",
+   "label": "Anzahl Fahrzeuge",
+   "values": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6"
+   ],
+   "euro": false
+  },
+  "bargeld_eur": {
+   "type": "text",
+   "label": "Bargeld in EUR",
+   "values": [],
+   "euro": true
+  },
+  "bargeld_fremdwaehrung": {
+   "type": "text",
+   "label": "Bargeld in anderen Währungen",
+   "values": [],
+   "euro": false
+  },
+  "bargeld_fremdwaehrung_eur": {
+   "type": "text",
+   "label": "Fremdwährung Gegenwert in EUR (geschätzt)",
+   "values": [],
+   "euro": true
+  },
+  "versicherungen_vorhanden": {
+   "type": "radio",
+   "label": "Versicherungen vorhanden?",
+   "values": [
+    "ja",
+    "nein"
+   ],
+   "euro": false
+  },
+  "versicherungen_details": {
+   "type": "textarea",
+   "label": "Angaben zu Versicherungen",
+   "values": [],
+   "euro": false
+  },
+  "versicherungen_summe": {
+   "type": "text",
+   "label": "Gesamtsumme aller Versicherungen (€)",
+   "values": [],
+   "euro": true
+  },
+  "forderungen_vorhanden": {
+   "type": "radio",
+   "label": "Hat der Erblasser Forderungen gegen Dritte?",
+   "values": [
+    "ja",
+    "nein"
+   ],
+   "euro": false
+  },
+  "anz_forderungen": {
+   "type": "radio",
+   "label": "Anzahl Forderungen",
+   "values": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8"
+   ],
+   "euro": false
+  },
+  "schliessfaecher_vorhanden": {
+   "type": "radio",
+   "label": "Schließfächer vorhanden?",
+   "values": [
+    "ja",
+    "nein"
+   ],
+   "euro": false
+  },
+  "schliessfaecher_details": {
+   "type": "textarea",
+   "label": "Angaben zu Schließfächern",
+   "values": [],
+   "euro": false
+  },
+  "schliessfaecher_summe": {
+   "type": "text",
+   "label": "Gesamtsumme Schließfächer (€)",
+   "values": [],
+   "euro": true
+  },
+  "wertsachen_vorhanden": {
+   "type": "radio",
+   "label": "Wertgegenstände vorhanden?",
+   "values": [
+    "ja",
+    "nein"
+   ],
+   "euro": false
+  },
+  "wert_schmuck_beschreibung": {
+   "type": "text",
+   "label": "Schmuck",
+   "values": [],
+   "euro": false
+  },
+  "wert_schmuck_wert": {
+   "type": "text",
+   "label": "Geschätzter Wert (EUR)",
+   "values": [],
+   "euro": true
+  },
+  "wert_bilder_beschreibung": {
+   "type": "text",
+   "label": "Bilder / Gemälde",
+   "values": [],
+   "euro": false
+  },
+  "wert_bilder_wert": {
+   "type": "text",
+   "label": "Geschätzter Wert (EUR)",
+   "values": [],
+   "euro": true
+  },
+  "wert_kunst_beschreibung": {
+   "type": "text",
+   "label": "Sonstige Kunstgegenstände",
+   "values": [],
+   "euro": false
+  },
+  "wert_kunst_wert": {
+   "type": "text",
+   "label": "Geschätzter Wert (EUR)",
+   "values": [],
+   "euro": true
+  },
+  "wert_muenzen_beschreibung": {
+   "type": "text",
+   "label": "Münzsammlung",
+   "values": [],
+   "euro": false
+  },
+  "wert_muenzen_wert": {
+   "type": "text",
+   "label": "Geschätzter Wert (EUR)",
+   "values": [],
+   "euro": true
+  },
+  "wert_briefmarken_beschreibung": {
+   "type": "text",
+   "label": "Briefmarkensammlung",
+   "values": [],
+   "euro": false
+  },
+  "wert_briefmarken_wert": {
+   "type": "text",
+   "label": "Geschätzter Wert (EUR)",
+   "values": [],
+   "euro": true
+  },
+  "wert_edelmetalle_beschreibung": {
+   "type": "text",
+   "label": "Edelmetalle / Gold / Silber",
+   "values": [],
+   "euro": false
+  },
+  "wert_edelmetalle_wert": {
+   "type": "text",
+   "label": "Geschätzter Wert (EUR)",
+   "values": [],
+   "euro": true
+  },
+  "wertsachen_details": {
+   "type": "textarea",
+   "label": "Sonstige Wertgegenstände",
+   "values": [],
+   "euro": false
+  },
+  "hausrat_vorhanden": {
+   "type": "radio",
+   "label": "Hausrat / Wohnungseinrichtung vorhanden?",
+   "values": [
+    "ja",
+    "nein"
+   ],
+   "euro": false
+  },
+  "hausrat_beschreibung": {
+   "type": "text",
+   "label": "Beschreibung (kurz)",
+   "values": [],
+   "euro": false
+  },
+  "hausrat_wert": {
+   "type": "text",
+   "label": "Geschätzter Pauschalwert (EUR)",
+   "values": [],
+   "euro": true
+  },
+  "immateriell_vorhanden": {
+   "type": "radio",
+   "label": "Immaterielle Vermögensrechte vorhanden?",
+   "values": [
+    "ja",
+    "nein"
+   ],
+   "euro": false
+  },
+  "immat_urheber": {
+   "type": "text",
+   "label": "Urheberrechte",
+   "values": [],
+   "euro": false
+  },
+  "immat_urheber_wert": {
+   "type": "text",
+   "label": "Wert (EUR)",
+   "values": [],
+   "euro": true
+  },
+  "immat_patent": {
+   "type": "text",
+   "label": "Patentrechte",
+   "values": [],
+   "euro": false
+  },
+  "immat_patent_wert": {
+   "type": "text",
+   "label": "Wert (EUR)",
+   "values": [],
+   "euro": true
+  },
+  "immat_verlag": {
+   "type": "text",
+   "label": "Verlagsrechte",
+   "values": [],
+   "euro": false
+  },
+  "immat_verlag_wert": {
+   "type": "text",
+   "label": "Wert (EUR)",
+   "values": [],
+   "euro": true
+  },
+  "immat_sonstiges": {
+   "type": "textarea",
+   "label": "Sonstige immaterielle Rechte",
+   "values": [],
+   "euro": false
+  },
+  "erbengemeinschaft_vorhanden": {
+   "type": "radio",
+   "label": "War der Erblasser an einer Erbengemeinschaft beteiligt?",
+   "values": [
+    "ja",
+    "nein"
+   ],
+   "euro": false
+  },
+  "erbengemeinschaft_details": {
+   "type": "textarea",
+   "label": "Angaben zur Erbengemeinschaft",
+   "values": [],
+   "euro": false
+  },
+  "erbengemeinschaft_summe": {
+   "type": "text",
+   "label": "Wert der Beteiligung (€)",
+   "values": [],
+   "euro": true
+  },
+  "steuerschulden_vorhanden": {
+   "type": "radio",
+   "label": "Steuerschulden",
+   "values": [
+    "ja",
+    "nein"
+   ],
+   "euro": false
+  },
+  "steuerschulden_details": {
+   "type": "textarea",
+   "label": "Angaben zu Steuerschulden",
+   "values": [],
+   "euro": false
+  },
+  "steuerschulden_summe": {
+   "type": "text",
+   "label": "Gesamtsumme Steuerschulden (€)",
+   "values": [],
+   "euro": true
+  },
+  "darlehen_vorhanden": {
+   "type": "radio",
+   "label": "Darlehensverbindlichkeiten",
+   "values": [
+    "ja",
+    "nein"
+   ],
+   "euro": false
+  },
+  "darlehen_details": {
+   "type": "textarea",
+   "label": "Angaben zu Darlehen",
+   "values": [],
+   "euro": false
+  },
+  "darlehen_summe": {
+   "type": "text",
+   "label": "Gesamtsumme Darlehen (€)",
+   "values": [],
+   "euro": true
+  },
+  "arztkosten_vorhanden": {
+   "type": "radio",
+   "label": "Krankheits- und Arztkosten",
+   "values": [
+    "ja",
+    "nein"
+   ],
+   "euro": false
+  },
+  "arztkosten_details": {
+   "type": "textarea",
+   "label": "Angaben zu Krankheits- / Arztkosten",
+   "values": [],
+   "euro": false
+  },
+  "arztkosten_summe": {
+   "type": "text",
+   "label": "Gesamtsumme Arzt-/Krankheitskosten (€)",
+   "values": [],
+   "euro": true
+  },
+  "zugewinn_vorhanden": {
+   "type": "radio",
+   "label": "Zugewinnausgleichsanspruch gegen den Nachlass",
+   "values": [
+    "ja",
+    "nein"
+   ],
+   "euro": false
+  },
+  "zugewinn_berechtigter": {
+   "type": "text",
+   "label": "Berechtigter",
+   "values": [],
+   "euro": false
+  },
+  "zugewinn_betrag": {
+   "type": "text",
+   "label": "Betrag (EUR)",
+   "values": [],
+   "euro": true
+  },
+  "unterhalt_vorhanden": {
+   "type": "radio",
+   "label": "Unterhaltsansprüche gegen den Erblasser",
+   "values": [
+    "ja",
+    "nein"
+   ],
+   "euro": false
+  },
+  "unterhalt_berechtigter": {
+   "type": "text",
+   "label": "Berechtigter",
+   "values": [],
+   "euro": false
+  },
+  "unterhalt_betrag": {
+   "type": "text",
+   "label": "Betrag (EUR)",
+   "values": [],
+   "euro": true
+  },
+  "sonstige_verbindl_vorhanden": {
+   "type": "radio",
+   "label": "Sonstige Verbindlichkeiten",
+   "values": [
+    "ja",
+    "nein"
+   ],
+   "euro": false
+  },
+  "sonstige_verbindl_details": {
+   "type": "textarea",
+   "label": "Angaben zu sonstigen Verbindlichkeiten",
+   "values": [],
+   "euro": false
+  },
+  "sonstige_verbindl_summe": {
+   "type": "text",
+   "label": "Gesamtsumme sonstige Verbindlichkeiten (€)",
+   "values": [],
+   "euro": true
+  },
+  "beerdigungskosten": {
+   "type": "text",
+   "label": "Beerdigungskosten (EUR)",
+   "values": [],
+   "euro": true
+  },
+  "grabkosten": {
+   "type": "text",
+   "label": "Grabkosten (EUR)",
+   "values": [],
+   "euro": true
+  },
+  "grabstein_kosten": {
+   "type": "text",
+   "label": "Kosten für Grabstein (EUR)",
+   "values": [],
+   "euro": true
+  },
+  "sonstige_beerdigung_kosten": {
+   "type": "text",
+   "label": "Sonstige Beerdigungskosten (EUR)",
+   "values": [],
+   "euro": true
+  },
+  "gerichtskosten": {
+   "type": "text",
+   "label": "Kosten des nachlassgerichtlichen Verfahrens (EUR)",
+   "values": [],
+   "euro": true
+  },
+  "nachlassverzeichnis_kosten": {
+   "type": "text",
+   "label": "Kosten des Nachlassverzeichnisses (EUR)",
+   "values": [],
+   "euro": true
+  },
+  "sonstige_erbfallschulden": {
+   "type": "textarea",
+   "label": "Sonstige Erbfallschulden",
+   "values": [],
+   "euro": false
+  },
+  "schenkungen_vorhanden": {
+   "type": "radio",
+   "label": "Hat der Erblasser zu Lebzeiten Schenkungen oder sonstige Zuwendungen vorgenommen?",
+   "values": [
+    "ja",
+    "nein",
+    "weiss_nicht"
+   ],
+   "euro": false
+  },
+  "anz_schenkungen": {
+   "type": "radio",
+   "label": "Anzahl Zuwendungen",
+   "values": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10"
+   ],
+   "euro": false
+  },
+  "summe_aktiva": {
+   "type": "text",
+   "label": "Aktiva gesamt (EUR)",
+   "values": [],
+   "euro": false
+  },
+  "summe_passiva": {
+   "type": "text",
+   "label": "Passiva gesamt (EUR)",
+   "values": [],
+   "euro": false
+  },
+  "summe_netto": {
+   "type": "text",
+   "label": "Nettonachlass (Aktiva − Passiva)",
+   "values": [],
+   "euro": false
+  },
+  "anmerkungen": {
+   "type": "textarea",
+   "label": "Anmerkungen",
+   "values": [],
+   "euro": false
+  },
+  "erm_wahrnehmungsort": {
+   "type": "text",
+   "label": "Ort / Art der notariellen Wahrnehmungen",
+   "values": [],
+   "euro": false
+  },
+  "erm_zeitraum": {
+   "type": "text",
+   "label": "Zeitraum der Ermittlungen",
+   "values": [],
+   "euro": false
+  },
+  "erm_quellenlage": {
+   "type": "textarea",
+   "label": "Quellenlage / offene Nachweise",
+   "values": [],
+   "euro": false
+  },
+  "erm_anlagen": {
+   "type": "textarea",
+   "label": "Beleg-/Anlagenzuordnung",
+   "values": [],
+   "euro": false
+  },
+  "erm_erbfolge": {
+   "type": "textarea",
+   "label": "Erbfolgenachweise / Nachlassakte",
+   "values": [],
+   "euro": false
+  },
+  "erm_wertstichtag": {
+   "type": "text",
+   "label": "Wertstichtag / Bezugstag",
+   "values": [],
+   "euro": false
+  },
+  "erm_bewertungsstand": {
+   "type": "select",
+   "label": "Bewertungsstand",
+   "values": [
+    "todestag_belegt",
+    "teilweise_belegt",
+    "schaetzung",
+    "gutachten_offen",
+    "keine_werte"
+   ],
+   "euro": false
+  },
+  "erm_bewertung_details": {
+   "type": "textarea",
+   "label": "Bewertungsnachweise / Methodik",
+   "values": [],
+   "euro": false
+  },
+  "erm_stichtagsabweichungen": {
+   "type": "textarea",
+   "label": "Abweichende Wertstichtage / Schätzwerte",
+   "values": [],
+   "euro": false
+  },
+  "erm_quellenmatrix": {
+   "type": "textarea",
+   "label": "Quellenmatrix nach Vermögensgruppen",
+   "values": [],
+   "euro": false
+  },
+  "erm_aktiva_status": {
+   "type": "select",
+   "label": "Aktiva - Status",
+   "values": [
+    "belegt",
+    "teilweise_offen",
+    "widerspruch",
+    "nicht_geprueft"
+   ],
+   "euro": false
+  },
+  "erm_passiva_status": {
+   "type": "select",
+   "label": "Passiva - Status",
+   "values": [
+    "belegt",
+    "teilweise_offen",
+    "widerspruch",
+    "nicht_geprueft"
+   ],
+   "euro": false
+  },
+  "erm_schenkungen_status": {
+   "type": "select",
+   "label": "Schenkungen - Status",
+   "values": [
+    "belegt",
+    "negativ_geprueft",
+    "teilweise_offen",
+    "widerspruch",
+    "nicht_geprueft"
+   ],
+   "euro": false
+  },
+  "erm_aktiva_quellen": {
+   "type": "textarea",
+   "label": "Aktiva - Quellen / offene Punkte",
+   "values": [],
+   "euro": false
+  },
+  "erm_passiva_quellen": {
+   "type": "textarea",
+   "label": "Passiva - Quellen / offene Punkte",
+   "values": [],
+   "euro": false
+  },
+  "erm_schenkungen_quellen": {
+   "type": "textarea",
+   "label": "Schenkungen - Quellen / offene Punkte",
+   "values": [],
+   "euro": false
+  },
+  "erm_befragung": {
+   "type": "textarea",
+   "label": "Befragung / Mitwirkung der Auskunftspflichtigen",
+   "values": [],
+   "euro": false
+  },
+  "erm_plausibilitaet": {
+   "type": "textarea",
+   "label": "Plausibilitätsprüfung / Widersprüche",
+   "values": [],
+   "euro": false
+  },
+  "erm_auskunftspflichtiger_hinweis": {
+   "type": "select",
+   "label": "Hinweis an Auskunftspflichtige / Vollständigkeit",
+   "values": [
+    "vollstaendigkeit_stichtag",
+    "schenkungen_negativangaben",
+    "schriftlich_bestaetigt",
+    "offen"
+   ],
+   "euro": false
+  },
+  "erm_auskunftspflichtiger_erklaerung": {
+   "type": "textarea",
+   "label": "Vollständigkeits-/Negativerklärung",
+   "values": [],
+   "euro": false
+  },
+  "erm_grundbuch": {
+   "type": "textarea",
+   "label": "Grundbucheinsicht – Ergebnis",
+   "values": [],
+   "euro": false
+  },
+  "erm_handelsregister": {
+   "type": "textarea",
+   "label": "Handelsregistereinsicht – Ergebnis",
+   "values": [],
+   "euro": false
+  },
+  "erm_banken": {
+   "type": "textarea",
+   "label": "Bankanfragen",
+   "values": [],
+   "euro": false
+  },
+  "erm_ztr": {
+   "type": "text",
+   "label": "Zentrales Testamentsregister",
+   "values": [],
+   "euro": false
+  },
+  "erm_nachlassgericht": {
+   "type": "text",
+   "label": "Nachlassgericht",
+   "values": [],
+   "euro": false
+  },
+  "erm_nachlassgericht_erg": {
+   "type": "text",
+   "label": "Aktenzeichen / Ergebnis",
+   "values": [],
+   "euro": false
+  },
+  "erm_sonstige": {
+   "type": "textarea",
+   "label": "Sonstige Ermittlungen",
+   "values": [],
+   "euro": false
+  },
+  "erm_offene_punkte": {
+   "type": "textarea",
+   "label": "Offene Ermittlungsansätze / Vorbehalte",
+   "values": [],
+   "euro": false
+  },
+  "ausfueller_name": {
+   "type": "text",
+   "label": "Name des Ausfüllenden",
+   "values": [],
+   "euro": false
+  },
+  "ausfueller_email": {
+   "type": "email",
+   "label": "E-Mail",
+   "values": [],
+   "euro": false
+  },
+  "ausfueller_tel": {
+   "type": "tel",
+   "label": "Telefon",
+   "values": [],
+   "euro": false
+  },
+  "kontaktweg": {
+   "type": "radio",
+   "label": "Bevorzugter Kontaktweg",
+   "values": [
+    "email",
+    "telefon",
+    "post"
+   ],
+   "euro": false
+  },
+  "beauftragung": {
+   "type": "radio",
+   "label": "Bevorzugter Kontaktweg",
+   "values": [
+    "auftrag",
+    "vorabinfo"
+   ],
+   "euro": false
+  },
+  "terminwunsch": {
+   "type": "radio",
+   "label": "Bevorzugter Kontaktweg",
+   "values": [
+    "kein",
+    "vormittags",
+    "nachmittags"
+   ],
+   "euro": false
+  },
+  "termin_datum": {
+   "type": "date",
+   "label": "Wunschdatum",
+   "values": [],
+   "euro": false
+  },
+  "termin_uhrzeit": {
+   "type": "time",
+   "label": "Uhrzeit ab",
+   "values": [],
+   "euro": false
+  },
+  "termin_sonstige": {
+   "type": "textarea",
+   "label": "Sonstige Terminwünsche",
+   "values": [],
+   "euro": false
+  },
+  "datenschutz": {
+   "type": "checkbox",
+   "label": "Sonstige Terminwünsche",
+   "values": [],
+   "euro": false
+  }
+ },
+ "bloecke": {
+  "erbe": {
+   "fields": {
+    "vorname": {
+     "type": "text",
+     "label": "Vorname",
+     "values": [],
+     "euro": false
+    },
+    "nachname": {
+     "type": "text",
+     "label": "Nachname",
+     "values": [],
+     "euro": false
+    },
+    "geburtsname": {
+     "type": "text",
+     "label": "Geburtsname",
+     "values": [],
+     "euro": false
+    },
+    "geburtsdatum": {
+     "type": "date",
+     "label": "Geburtsdatum",
+     "values": [],
+     "euro": false
+    },
+    "geburtsort": {
+     "type": "text",
+     "label": "Geburtsort",
+     "values": [],
+     "euro": false
+    },
+    "strasse": {
+     "type": "text",
+     "label": "Straße und Hausnummer",
+     "values": [],
+     "euro": false
+    },
+    "plz_ort": {
+     "type": "text",
+     "label": "PLZ / Ort",
+     "values": [],
+     "euro": false
+    },
+    "erbquote": {
+     "type": "text",
+     "label": "Erbquote",
+     "values": [],
+     "euro": false
+    }
+   },
+   "anz_field": "anz_erben",
+   "steuerfeld": null,
+   "requires_value": null,
+   "max": 10
+  },
+  "grundbesitz": {
+   "fields": {
+    "amt": {
+     "type": "text",
+     "label": "Grundbuchamt",
+     "values": [],
+     "euro": false
+    },
+    "blatt": {
+     "type": "text",
+     "label": "Blatt / Band",
+     "values": [],
+     "euro": false
+    },
+    "gemarkung": {
+     "type": "text",
+     "label": "Gemarkung",
+     "values": [],
+     "euro": false
+    },
+    "flur": {
+     "type": "text",
+     "label": "Flur / Flurstück",
+     "values": [],
+     "euro": false
+    },
+    "art": {
+     "type": "text",
+     "label": "Art der Immobilie / Lage",
+     "values": [],
+     "euro": false
+    },
+    "wert": {
+     "type": "text",
+     "label": "Geschätzter Verkehrswert (EUR)",
+     "values": [],
+     "euro": false
+    }
+   },
+   "anz_field": "anz_grundbesitz",
+   "steuerfeld": "grundbesitz_vorhanden",
+   "requires_value": [
+    "ja"
+   ],
+   "max": 10
+  },
+  "bankkonto": {
+   "fields": {
+    "bank": {
+     "type": "text",
+     "label": "Bankbezeichnung",
+     "values": [],
+     "euro": false
+    },
+    "iban": {
+     "type": "text",
+     "label": "IBAN",
+     "values": [],
+     "euro": false
+    },
+    "art": {
+     "type": "select",
+     "label": "Art des Kontos",
+     "values": [
+      "girokonto",
+      "sparkonto",
+      "tagesgeld",
+      "festgeld",
+      "sonstiges"
+     ],
+     "euro": false
+    },
+    "eg": {
+     "type": "select",
+     "label": "Einzel- oder Gemeinschaftskonto",
+     "values": [
+      "einzelkonto",
+      "gemeinschaftskonto"
+     ],
+     "euro": false
+    },
+    "betrag": {
+     "type": "text",
+     "label": "Kontostand zum Todestag (EUR)",
+     "values": [],
+     "euro": false
+    }
+   },
+   "anz_field": "anz_bankkonten",
+   "steuerfeld": "bankkonten_vorhanden",
+   "requires_value": [
+    "ja"
+   ],
+   "max": 10
+  },
+  "depot": {
+   "fields": {
+    "institut": {
+     "type": "text",
+     "label": "Depotführendes Institut",
+     "values": [],
+     "euro": false
+    },
+    "nummer": {
+     "type": "text",
+     "label": "Depot-Nummer",
+     "values": [],
+     "euro": false
+    },
+    "wert": {
+     "type": "text",
+     "label": "Depotwert zum Todestag (EUR)",
+     "values": [],
+     "euro": false
+    }
+   },
+   "anz_field": "anz_depots",
+   "steuerfeld": "depots_vorhanden",
+   "requires_value": [
+    "ja"
+   ],
+   "max": 8
+  },
+  "kfz": {
+   "fields": {
+    "typ": {
+     "type": "text",
+     "label": "Typ / Modell",
+     "values": [],
+     "euro": false
+    },
+    "kennzeichen": {
+     "type": "text",
+     "label": "Kennzeichen",
+     "values": [],
+     "euro": false
+    },
+    "baujahr": {
+     "type": "text",
+     "label": "Baujahr",
+     "values": [],
+     "euro": false
+    },
+    "km": {
+     "type": "text",
+     "label": "Kilometerstand",
+     "values": [],
+     "euro": false
+    },
+    "wert": {
+     "type": "text",
+     "label": "Geschätzter Wert (EUR)",
+     "values": [],
+     "euro": false
+    }
+   },
+   "anz_field": "anz_kfz",
+   "steuerfeld": "kfz_vorhanden",
+   "requires_value": [
+    "ja"
+   ],
+   "max": 6
+  },
+  "forderung": {
+   "fields": {
+    "schuldner": {
+     "type": "text",
+     "label": "Schuldner (Name / Firma)",
+     "values": [],
+     "euro": false
+    },
+    "rechtsgrund": {
+     "type": "text",
+     "label": "Rechtsgrund der Forderung",
+     "values": [],
+     "euro": false
+    },
+    "betrag": {
+     "type": "text",
+     "label": "Forderungsbetrag (EUR)",
+     "values": [],
+     "euro": false
+    }
+   },
+   "anz_field": "anz_forderungen",
+   "steuerfeld": "forderungen_vorhanden",
+   "requires_value": [
+    "ja"
+   ],
+   "max": 8
+  },
+  "schenkung": {
+   "fields": {
+    "typ": {
+     "type": "select",
+     "label": "Art der Zuwendung",
+     "values": [
+      "schenkung",
+      "gemischte_schenkung",
+      "ueberlassung",
+      "erlass",
+      "lebensversicherung",
+      "ausgleichspflichtig",
+      "pflichtschenkung",
+      "sonstige"
+     ],
+     "euro": false
+    },
+    "empfaenger": {
+     "type": "text",
+     "label": "Empfänger / Begünstigter",
+     "values": [],
+     "euro": false
+    },
+    "gegenstand": {
+     "type": "text",
+     "label": "Zuwendungsgegenstand",
+     "values": [],
+     "euro": false
+    },
+    "wert": {
+     "type": "text",
+     "label": "Wert der Zuwendung (EUR)",
+     "values": [],
+     "euro": false
+    },
+    "datum": {
+     "type": "date",
+     "label": "Datum der Zuwendung",
+     "values": [],
+     "euro": false
+    },
+    "notar": {
+     "type": "text",
+     "label": "Notar / Urkundenrolle",
+     "values": [],
+     "euro": false
+    },
+    "urnr": {
+     "type": "text",
+     "label": "UR-Nr.",
+     "values": [],
+     "euro": false
+    },
+    "details": {
+     "type": "textarea",
+     "label": "Weitere Umstände",
+     "values": [],
+     "euro": false
+    }
+   },
+   "anz_field": "anz_schenkungen",
+   "steuerfeld": "schenkungen_vorhanden",
+   "requires_value": [
+    "ja"
+   ],
+   "max": 10
+  }
+ },
+ "sichtbarkeit": {
+  "auskunft_": {
+   "steuerfeld": "hat_auskunftsberechtigten",
+   "werte": [
+    "ja"
+   ]
+  },
+  "pflichtteil_grund": {
+   "steuerfeld": "hat_auskunftsberechtigten",
+   "werte": [
+    "ja"
+   ]
+  },
+  "zuziehung_": {
+   "steuerfeld": "hat_auskunftsberechtigten",
+   "werte": [
+    "ja"
+   ]
+  },
+  "wertermittlung_": {
+   "steuerfeld": "hat_auskunftsberechtigten",
+   "werte": [
+    "ja"
+   ]
+  },
+  "ehepartner_": {
+   "steuerfeld": "erblasser_familienstand",
+   "werte": [
+    "verheiratet",
+    "getrennt_lebend",
+    "geschieden",
+    "verwitwet",
+    "lebenspartnerschaft"
+   ]
+  },
+  "ehevertrag": {
+   "steuerfeld": "erblasser_familienstand",
+   "werte": [
+    "verheiratet",
+    "getrennt_lebend",
+    "geschieden",
+    "verwitwet",
+    "lebenspartnerschaft"
+   ]
+  },
+  "verfuegung_": {
+   "steuerfeld": "erbfolge_art",
+   "werte": [
+    "testament",
+    "erbvertrag",
+    "gemeinschaftliches_testament"
+   ]
+  },
+  "eroeffnung_": {
+   "steuerfeld": "verfuegung_eroeffnet",
+   "werte": [
+    "ja"
+   ]
+  },
+  "erbschein_gericht": {
+   "steuerfeld": "erbschein_vorhanden",
+   "werte": [
+    "ja",
+    "beantragt"
+   ]
+  },
+  "erbschein_aktenzeichen": {
+   "steuerfeld": "erbschein_vorhanden",
+   "werte": [
+    "ja",
+    "beantragt"
+   ]
+  },
+  "testamentsvollstrecker_name": {
+   "steuerfeld": "anordnung_testamentsvollstreckung",
+   "werte": [
+    true
+   ]
+  },
+  "auslandsvermoegen_details": {
+   "steuerfeld": "auslandsvermoegen",
+   "werte": [
+    "ja"
+   ]
+  },
+  "unternehmen_details": {
+   "steuerfeld": "unternehmen_vorhanden",
+   "werte": [
+    "ja"
+   ]
+  },
+  "unternehmen_summe": {
+   "steuerfeld": "unternehmen_vorhanden",
+   "werte": [
+    "ja"
+   ]
+  },
+  "versicherungen_details": {
+   "steuerfeld": "versicherungen_vorhanden",
+   "werte": [
+    "ja"
+   ]
+  },
+  "versicherungen_summe": {
+   "steuerfeld": "versicherungen_vorhanden",
+   "werte": [
+    "ja"
+   ]
+  },
+  "schliessfaecher_details": {
+   "steuerfeld": "schliessfaecher_vorhanden",
+   "werte": [
+    "ja"
+   ]
+  },
+  "schliessfaecher_summe": {
+   "steuerfeld": "schliessfaecher_vorhanden",
+   "werte": [
+    "ja"
+   ]
+  },
+  "wert_": {
+   "steuerfeld": "wertsachen_vorhanden",
+   "werte": [
+    "ja"
+   ]
+  },
+  "wertsachen_details": {
+   "steuerfeld": "wertsachen_vorhanden",
+   "werte": [
+    "ja"
+   ]
+  },
+  "hausrat_beschreibung": {
+   "steuerfeld": "hausrat_vorhanden",
+   "werte": [
+    "ja"
+   ]
+  },
+  "hausrat_wert": {
+   "steuerfeld": "hausrat_vorhanden",
+   "werte": [
+    "ja"
+   ]
+  },
+  "immat_": {
+   "steuerfeld": "immateriell_vorhanden",
+   "werte": [
+    "ja"
+   ]
+  },
+  "erbengemeinschaft_details": {
+   "steuerfeld": "erbengemeinschaft_vorhanden",
+   "werte": [
+    "ja"
+   ]
+  },
+  "erbengemeinschaft_summe": {
+   "steuerfeld": "erbengemeinschaft_vorhanden",
+   "werte": [
+    "ja"
+   ]
+  },
+  "steuerschulden_details": {
+   "steuerfeld": "steuerschulden_vorhanden",
+   "werte": [
+    "ja"
+   ]
+  },
+  "steuerschulden_summe": {
+   "steuerfeld": "steuerschulden_vorhanden",
+   "werte": [
+    "ja"
+   ]
+  },
+  "darlehen_details": {
+   "steuerfeld": "darlehen_vorhanden",
+   "werte": [
+    "ja"
+   ]
+  },
+  "darlehen_summe": {
+   "steuerfeld": "darlehen_vorhanden",
+   "werte": [
+    "ja"
+   ]
+  },
+  "arztkosten_details": {
+   "steuerfeld": "arztkosten_vorhanden",
+   "werte": [
+    "ja"
+   ]
+  },
+  "arztkosten_summe": {
+   "steuerfeld": "arztkosten_vorhanden",
+   "werte": [
+    "ja"
+   ]
+  },
+  "zugewinn_berechtigter": {
+   "steuerfeld": "zugewinn_vorhanden",
+   "werte": [
+    "ja"
+   ]
+  },
+  "zugewinn_betrag": {
+   "steuerfeld": "zugewinn_vorhanden",
+   "werte": [
+    "ja"
+   ]
+  },
+  "unterhalt_berechtigter": {
+   "steuerfeld": "unterhalt_vorhanden",
+   "werte": [
+    "ja"
+   ]
+  },
+  "unterhalt_betrag": {
+   "steuerfeld": "unterhalt_vorhanden",
+   "werte": [
+    "ja"
+   ]
+  },
+  "sonstige_verbindl_details": {
+   "steuerfeld": "sonstige_verbindl_vorhanden",
+   "werte": [
+    "ja"
+   ]
+  },
+  "sonstige_verbindl_summe": {
+   "steuerfeld": "sonstige_verbindl_vorhanden",
+   "werte": [
+    "ja"
+   ]
+  },
+  "termin_": {
+   "steuerfeld": "terminwunsch",
+   "werte": [
+    "vormittags",
+    "nachmittags"
+   ]
+  }
+ },
+ "berechnet": [
+  "summe_aktiva",
+  "summe_passiva",
+  "summe_netto"
+ ]
+}

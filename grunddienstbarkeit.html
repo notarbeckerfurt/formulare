@@ -414,12 +414,52 @@ input[type="radio"], input[type="checkbox"] {
 /* PDF über das Teilen-Menü senden – nur sichtbar, wenn der Browser Dateien teilen kann */
 .pdf-teilen-btn { display: none; }
 html.kann-teilen .pdf-teilen-btn { display: flex; }
+
+/* ==== Gemeinsame Korrekturen 12/2026 (G8, G9) ==== */
+/* G8: leerer oder ausgeblendeter Meldungskasten verdeckt nichts */
+.toast { visibility: hidden; transition: transform 0.4s ease, visibility 0s linear 0.4s; }
+.toast.show { visibility: visible; transition: transform 0.4s ease, visibility 0s; }
+.toast:empty { visibility: hidden; }
+.toolbar-buttons { display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center; }
+.toolbar .kurz-text { display: none; }
+/* Flurstückszeilen: auf dem Handy eigene Beschriftung je Feld statt der Spaltenköpfe */
+.fs-mobil { display: none; font-size: 0.75rem; color: var(--text-muted); font-weight: 600; margin-bottom: 0.15rem; }
+@media (max-width: 768px) {
+  .fs-kopf { display: none !important; }
+  .fs-mobil { display: block; }
+  /* G9: Werkzeugleiste unten einzeilig und niedrig, Knöpfe nebeneinander */
+  .toolbar { padding: 0.4rem 0.5rem calc(0.4rem + env(safe-area-inset-bottom, 0px)); }
+  .toolbar-inner { flex-wrap: nowrap; justify-content: space-between; gap: 0.4rem; }
+  .toolbar .save-status { flex: 1 1 auto; min-width: 0; font-size: 0.68rem; line-height: 1.25; max-height: 3.8em; overflow: hidden; }
+  .toolbar-buttons { flex: 0 0 auto; flex-wrap: nowrap; gap: 0.3rem; }
+  .toolbar .btn { width: auto; padding: 0.5rem 0.55rem; font-size: 0.8rem; white-space: nowrap; gap: 0.25rem; justify-content: center; }
+  .toolbar .btn-reset { padding: 0.5rem 0.45rem; font-size: 0.75rem; }
+  .toolbar .lang-text { display: none; }
+  .toolbar .kurz-text { display: inline; }
+  /* G9: Fortschrittsleiste einzeilig, waagerecht scrollbar statt Umbruch */
+  .progress-bar { padding: 0.25rem 0.5rem; }
+  .progress-inner { overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .progress-inner::-webkit-scrollbar { display: none; }
+  .progress-step { flex: 0 0 auto; white-space: nowrap; font-size: 0.72rem; padding: 0.25rem 0.55rem; }
+  .progress-step::after { margin-top: 0.2rem; }
+  /* G9: kein seitliches Scrollen durch lange Wörter */
+  body { overflow-wrap: anywhere; -webkit-hyphens: auto; hyphens: auto; }
+  /* G9: Fußzeile (Impressum, Datenschutz) bleibt oberhalb der Leiste antippbar */
+  .footer { padding-bottom: calc(6.5rem + env(safe-area-inset-bottom, 0px)); }
+  /* G9: 16 px verhindert das automatische Hineinzoomen unter iOS */
+  input[type="text"], input[type="email"], input[type="tel"], input[type="number"], input[type="date"], input[type="time"], select, textarea { font-size: 16px; }
+  /* Meldungen über die ganze Breite, Senden-Fenster mit weniger Rand */
+  .toast { left: 0.75rem; right: 0.75rem; top: 0.75rem; }
+  #submitOverlay { padding: 0.75rem !important; }
+  #submitOverlay > div { padding: 1.25rem 1rem !important; }
+}
 </style>
+<script src="vendor/formular-gemeinsam.js"></script>
 </head>
 <body>
 
 <!-- Toast notification -->
-<div id="toast" class="toast"></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <!-- Header -->
 <header class="header">
@@ -469,6 +509,7 @@ html.kann-teilen .pdf-teilen-btn { display: flex; }
 
   <div class="field-group">
     <label>Anzahl der Eigentümer</label>
+    <span class="label-hint">Bei mehr als 2 Eigentümern (z.&nbsp;B. Erbengemeinschaft) nutzen Sie bitte das Anmerkungsfeld am Ende des Formulars.</span>
     <div class="radio-group">
       <label><input type="radio" name="anz_belastet" value="1" onchange="togglePersonCount('belastet')" checked><span>1</span></label>
       <label><input type="radio" name="anz_belastet" value="2" onchange="togglePersonCount('belastet')"><span>2</span></label>
@@ -482,6 +523,7 @@ html.kann-teilen .pdf-teilen-btn { display: flex; }
 
   <div class="field-group">
     <label>Anzahl der Eigentümer</label>
+    <span class="label-hint">Bei mehr als 2 Eigentümern (z.&nbsp;B. Erbengemeinschaft) nutzen Sie bitte das Anmerkungsfeld am Ende des Formulars.</span>
     <div class="radio-group">
       <label><input type="radio" name="anz_berechtigt" value="1" onchange="togglePersonCount('berechtigt')" checked><span>1</span></label>
       <label><input type="radio" name="anz_berechtigt" value="2" onchange="togglePersonCount('berechtigt')"><span>2</span></label>
@@ -535,8 +577,33 @@ html.kann-teilen .pdf-teilen-btn { display: flex; }
   </div>
 
   <div class="field-group">
-    <label>Bestehende Belastungen</label>
-    <textarea name="betroffen_belastungen" rows="3" placeholder="z.B. Grundschulden, Hypotheken, bestehende Dienstbarkeiten"></textarea>
+    <label>Anschrift/Lage <span class="required">*</span></label>
+    <span class="label-hint">Straße Nr., PLZ Ort – falls ohne Adresse: Gemarkung/Lagebezeichnung</span>
+    <input type="text" name="betroffen_anschrift" required>
+  </div>
+
+  <div class="field-group">
+    <label>Bestehen Belastungen des dienenden Grundstücks (z.&nbsp;B. Grundschulden)?</label>
+    <div class="radio-group">
+      <label><input type="radio" name="betroffen_belastungen_vorhanden" value="ja" onchange="toggleConditional()"><span>Ja</span></label>
+      <label><input type="radio" name="betroffen_belastungen_vorhanden" value="nein" onchange="toggleConditional()"><span>Nein</span></label>
+    </div>
+  </div>
+
+  <div class="conditional" id="cond_belastungen">
+    <div class="field-group">
+      <label>Bestehende Belastungen</label>
+      <textarea name="betroffen_belastungen" rows="3" placeholder="z.B. Grundschulden, Hypotheken, bestehende Dienstbarkeiten"></textarea>
+    </div>
+    <div class="field-group">
+      <label>Sollen vorrangige Gläubiger (z.&nbsp;B. die Bank) im Rang hinter die Dienstbarkeit zurücktreten (Rangrücktritt)?</label>
+      <span class="label-hint">Der Rangrücktritt erfordert die Mitwirkung des Gläubigers – wir kümmern uns um die Anfrage.</span>
+      <div class="radio-group">
+        <label><input type="radio" name="rangruecktritt" value="ja"><span>Ja</span></label>
+        <label><input type="radio" name="rangruecktritt" value="nein"><span>Nein</span></label>
+        <label><input type="radio" name="rangruecktritt" value="unklar"><span>Noch unklar</span></label>
+      </div>
+    </div>
   </div>
 
   <!-- 2.2 Berechtigtes Grundstück -->
@@ -571,6 +638,12 @@ html.kann-teilen .pdf-teilen-btn { display: flex; }
       <label>Flurstück/e</label>
       <input type="text" name="berechtigt_gs_flurstueck">
     </div>
+  </div>
+
+  <div class="field-group">
+    <label>Anschrift/Lage</label>
+    <span class="label-hint">Straße Nr., PLZ Ort – falls ohne Adresse: Gemarkung/Lagebezeichnung</span>
+    <input type="text" name="berechtigt_gs_anschrift">
   </div>
 </section>
 
@@ -618,6 +691,21 @@ html.kann-teilen .pdf-teilen-btn { display: flex; }
     <div class="radio-group">
       <label><input type="radio" name="mitbenutzung" value="ja"><span>Ja</span></label>
       <label><input type="radio" name="mitbenutzung" value="nein"><span>Nein</span></label>
+    </div>
+  </div>
+
+  <div class="field-group" style="margin-top:1.5rem">
+    <label>Wird für die Dienstbarkeit ein Entgelt gezahlt?</label>
+    <div class="radio-group" style="flex-direction:column">
+      <label><input type="radio" name="entgelt" value="unentgeltlich" onchange="toggleConditional()"><span>Nein, unentgeltlich</span></label>
+      <label><input type="radio" name="entgelt" value="einmalzahlung" onchange="toggleConditional()"><span>Ja, Einmalzahlung</span></label>
+      <label><input type="radio" name="entgelt" value="wiederkehrend" onchange="toggleConditional()"><span>Ja, wiederkehrende Zahlung (z.&nbsp;B. jährlich)</span></label>
+    </div>
+  </div>
+  <div class="conditional" id="cond_entgelt_betrag">
+    <div class="field-group">
+      <label>Höhe des Entgelts (€)</label>
+      <input type="text" name="entgelt_betrag" placeholder="z. B. 1.000,00">
     </div>
   </div>
 
@@ -674,7 +762,7 @@ html.kann-teilen .pdf-teilen-btn { display: flex; }
   </div>
 
   <div class="info-box" style="margin-bottom:1.25rem">
-    Uns ist bekannt, dass der Rang einer Dienstbarkeit entscheidende Bedeutung für dessen Wert und Sicherheit hat; er bestimmt die Berücksichtigung des Rechts bei Zwangsversteigerung und Zwangsverwaltung des belasteten Eigentums. Bei einer Zwangsversteigerung die ein vorrangiger Gläubiger betreibt, kann eine Dienstbarkeit untergehen.
+    Uns ist bekannt, dass der Rang einer Dienstbarkeit entscheidende Bedeutung für deren Wert und Sicherheit hat; er bestimmt die Berücksichtigung des Rechts bei Zwangsversteigerung und Zwangsverwaltung des belasteten Eigentums. Bei einer Zwangsversteigerung, die ein vorrangiger Gläubiger betreibt, kann eine Dienstbarkeit untergehen.
   </div>
 
   <div class="field-group">
@@ -697,6 +785,10 @@ html.kann-teilen .pdf-teilen-btn { display: flex; }
   <div class="field-group">
     <label>Sonstige Bemerkungen / Besonderheiten</label>
     <textarea name="sonstiges" rows="4" placeholder="Weitere Hinweise oder Besonderheiten..."></textarea>
+  </div>
+
+  <div class="info-box">
+    <strong>Dokumente einreichen:</strong> Bitte senden Sie einen Lageplan bzw. eine Skizze, in der der Ausübungsbereich der Dienstbarkeit farbig eingezeichnet ist, zumindest als Scan vorab per E-Mail an <em>info@notar-beck-erfurt.de</em> – das ist für die Entwurfserstellung sehr hilfreich.
   </div>
 
   <div class="subsection-title">Angaben zur ausfüllenden Person</div>
@@ -735,14 +827,14 @@ html.kann-teilen .pdf-teilen-btn { display: flex; }
   </div>
 
   <div class="info-box" style="margin-top:1rem">
-    <strong>So funktioniert die Übermittlung:</strong> Nach dem Absenden wird ein PDF erstellt.
-    Sie können es dann <strong>direkt an die Kanzlei senden</strong>, per E-Mail mit Anhang verschicken oder manuell herunterladen.
+    <strong>So funktioniert die Übermittlung:</strong> Nach dem Absenden wird ein PDF mit Ihren Angaben erstellt.
+    Sie können es dann <strong>direkt an die Kanzlei senden</strong>, per E-Mail mit Anhang verschicken oder herunterladen.
   </div>
 
   <div class="field-group" style="margin-top:1rem">
     <label>
       <input type="checkbox" name="datenschutz" required style="width:auto; margin-right:0.5rem">
-      Ich habe die <a href="https://www.notar-beck-erfurt.de/datenschutz/" target="_blank" style="color:var(--primary)">Datenschutzhinweise</a> gelesen. <span class="required">*</span>
+      Ich habe die <a href="https://www.notar-beck-erfurt.de/datenschutz/" target="_blank" style="color:var(--primary)">Datenschutzhinweise</a> gelesen. Der Direktversand erfolgt technisch über den Dienst formsubmit.co. <span class="required">*</span>
     </label>
   </div>
 </section>
@@ -758,11 +850,11 @@ html.kann-teilen .pdf-teilen-btn { display: flex; }
 <!-- Sticky Toolbar -->
 <div class="toolbar">
   <div class="toolbar-inner">
-    <div class="save-status" id="saveStatus">Nicht gespeichert</div>
-    <div style="display:flex; gap:0.75rem; flex-wrap:wrap">
-      <button type="button" class="btn btn-secondary btn-sm" onclick="saveForm()">Zwischenspeichern</button>
-      <button type="button" class="btn btn-secondary btn-sm" onclick="if(confirm('Alle Eingaben löschen?')){try{localStorage.removeItem('notar_beck_grunddienstbarkeit')}catch(e){};document.getElementById('mainForm').reset();location.replace(location.pathname)}">&#128465; Zurücksetzen</button>
-      <button type="button" class="btn btn-primary btn-sm" onclick="submitForm()">PDF erstellen &amp; senden</button>
+    <div class="save-status" id="saveStatus" aria-live="polite">Nicht gespeichert</div>
+    <div class="toolbar-buttons">
+      <button type="button" class="btn btn-secondary btn-sm" onclick="saveForm()" title="Eingaben in diesem Browser zwischenspeichern">&#128190; <span class="lang-text">Zwischenspeichern</span><span class="kurz-text">Speichern</span></button>
+      <button type="button" class="btn btn-secondary btn-sm btn-reset" onclick="if(confirm('Alle Eingaben löschen?')){try{localStorage.removeItem('notar_beck_grunddienstbarkeit')}catch(e){};document.getElementById('mainForm').reset();location.replace(location.pathname)}" title="Alle Eingaben löschen" aria-label="Zurücksetzen">&#128465;<span class="lang-text"> Zurücksetzen</span></button>
+      <button type="button" class="btn btn-primary btn-sm" onclick="submitForm()">&#128196; <span class="lang-text">PDF erstellen &amp; senden</span><span class="kurz-text">PDF &amp; senden</span></button>
     </div>
   </div>
 </div>
@@ -805,6 +897,7 @@ function generatePersonBlock(prefix, index, groupLabel) {
       </div>
     </div>
 
+    ${prefix === 'belastet' ? `
     <div class="field-row">
       <div class="field-group">
         <label>Geburtsname</label>
@@ -814,13 +907,14 @@ function generatePersonBlock(prefix, index, groupLabel) {
         <label>Geburtsort</label>
         <input type="text" name="${p}_geburtsort">
       </div>
-    </div>
+    </div>` : ''}
 
     <div class="field-group">
       <label>Geburtsdatum</label>
       <input type="date" name="${p}_geburtsdatum">
     </div>
 
+    ${prefix === 'belastet' ? `
     <div class="field-group">
       <label>Familienstand</label>
       <select name="${p}_familienstand">
@@ -835,7 +929,7 @@ function generatePersonBlock(prefix, index, groupLabel) {
     <div class="field-group">
       <label>Staatsangehörigkeit</label>
       <input type="text" name="${p}_staatsangehoerigkeit" placeholder="falls nicht deutsch">
-    </div>
+    </div>` : ''}
 
     <div class="field-row">
       <div class="field-group">
@@ -872,12 +966,27 @@ function generatePersonBlock(prefix, index, groupLabel) {
   </div>`;
 }
 
+// G7: Vor dem Entfernen von Personenblöcken mit Eingaben nachfragen; true = entfernen
+function entfernenBestaetigt(bloecke) {
+  if (!FormularGemeinsam.bloeckeHabenDaten(bloecke)) return true;
+  const namen = Array.prototype.map.call(bloecke, b => (b.querySelector('.person-block-title')?.textContent || '').trim()).filter(Boolean);
+  const wer = namen.length > 1 ? namen.slice(0, -1).join(', ') + ' und ' + namen[namen.length - 1] : (namen[0] || 'den weiteren Personen');
+  return confirm('Die Angaben zu ' + wer + ' werden entfernt. Fortfahren?');
+}
+
 // ============================================================
 // TOGGLE PERSON COUNT
 // ============================================================
 function togglePersonCount(type) {
   const count = parseInt(document.querySelector(`input[name="anz_${type}"]:checked`)?.value || '1');
   const container = document.getElementById(`${type}_container`);
+  // G7: Verringern entfernt Blöcke – bei Eingaben vorher nachfragen, sonst alte Zahl zurück
+  const bisher = container.querySelectorAll('.person-block');
+  if (count < bisher.length && !entfernenBestaetigt(Array.prototype.slice.call(bisher, count))) {
+    const vorher = document.querySelector(`input[name="anz_${type}"][value="${bisher.length}"]`);
+    if (vorher) vorher.checked = true;
+    return;
+  }
 
   // Save existing field data before re-rendering
   const savedData = {};
@@ -928,6 +1037,14 @@ function toggleConditional() {
   // Sonstige
   const rs = document.querySelector('input[name="recht_sonstige"]')?.checked;
   toggle('cond_recht_sonstige', rs === true);
+
+  // Belastungen des dienenden Grundstücks
+  const bel = document.querySelector('input[name="betroffen_belastungen_vorhanden"]:checked')?.value;
+  toggle('cond_belastungen', bel === 'ja');
+
+  // Entgelt
+  const eg = document.querySelector('input[name="entgelt"]:checked')?.value;
+  toggle('cond_entgelt_betrag', eg === 'einmalzahlung' || eg === 'wiederkehrend');
 }
 
 function toggle(id, show) {
@@ -967,7 +1084,8 @@ document.querySelectorAll('.form-section').forEach(s => observer.observe(s));
 // ============================================================
 const STORAGE_KEY = 'notar_beck_grunddienstbarkeit';
 
-function saveForm() {
+// G8: automatisch = true beim selbsttätigen Speichern – keine Meldung, nur die Leiste
+function saveForm(automatisch) {
   const form = document.getElementById('mainForm');
   const data = {};
 
@@ -986,14 +1104,15 @@ function saveForm() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
   } catch(e) {
-    showToast('Speichern fehlgeschlagen: Browserspeicher ist voll. Bitte geben Sie Speicher frei.', 'error');
+    if (automatisch) document.getElementById('saveStatus').textContent = '⚠ Speichern nicht möglich';
+    else showToast('Speichern fehlgeschlagen: Browserspeicher ist voll. Bitte geben Sie Speicher frei.', 'error');
     return;
   }
 
   const status = document.getElementById('saveStatus');
-  status.textContent = 'Gespeichert um ' + new Date().toLocaleTimeString('de-DE');
+  status.textContent = '✓ Zuletzt gespeichert ' + new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) + ' Uhr';
   status.classList.add('saved');
-  showToast('Formular erfolgreich zwischengespeichert!', 'success');
+  if (!automatisch) showToast('Ihre Eingaben wurden zwischengespeichert.', 'success');
 }
 
 function restoreForm() {
@@ -1048,7 +1167,7 @@ function restoreForm() {
     if (data._savedAt) {
       const d = new Date(data._savedAt);
       const status = document.getElementById('saveStatus');
-      status.textContent = 'Wiederhergestellt vom ' + d.toLocaleDateString('de-DE') + ' ' + d.toLocaleTimeString('de-DE');
+      status.textContent = '✓ Wiederhergestellt (' + d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' }) + ', ' + d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) + ' Uhr)';
       status.classList.add('saved');
     }
   } catch(e) {
@@ -1069,6 +1188,9 @@ function pruefeGrundbuchVon(el) {
 }
 
 async function generatePDF() {
+  // Altes PDF verwerfen, damit bei einem Fehlschlag kein veraltetes PDF versendet wird
+  window.__lastPdfBlob = null;
+  window.__lastPdfBase64 = null;
   // Dynamically load jsPDF from CDN if not present
   if (!window.jspdf) {
     const cdnUrls = [
@@ -1107,9 +1229,11 @@ async function generatePDF() {
   } catch(e) {
     showToast('PDF konnte nicht erstellt werden. Druckansicht wird geöffnet.', 'error');
     window.print();
-    return;
+    return false;
   }
   const doc = new jsPDFClass({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+  // G5: Ł, č, ş … im PDF lesbar vereinfachen statt die Zeile zu zerstören
+  FormularGemeinsam.pdfSchriftSicher(doc);
 
   const pageW = doc.internal.pageSize.getWidth();
   const pageH = doc.internal.pageSize.getHeight();
@@ -1169,37 +1293,54 @@ async function generatePDF() {
     rowToggle = false;
   }
 
+  // G6: Lange Werte werden zeilenweise auf Folgeseiten umbrochen – nichts läuft in die Fußzeile
   function addField(label, value) {
-    if (!value || value.trim() === '' || value === 'Bitte auswählen') return;
-    const lines = doc.splitTextToSize(value, valueW);
-    const rowH = Math.max(5.5, lines.length * 4.2) + 1;
-    checkSpace(rowH + 1);
-
-    if (rowToggle) {
-      doc.setFillColor(...cRowAlt);
-      doc.rect(marginL, y - 3.8, contentW, rowH, 'F');
+    if (value === null || value === undefined) return;
+    value = String(value);
+    if (value.trim() === '' || value === 'Bitte auswählen') return;
+    const zeilen = doc.splitTextToSize(value, valueW);
+    const zeileH = 4.2;
+    const unten = pageH - 20;
+    // Kurze Werte bleiben zusammen und beginnen notfalls auf der nächsten Seite
+    if (zeilen.length <= Math.floor((unten - 22 - 2) / zeileH)) {
+      checkSpace(Math.max(5.5, zeilen.length * zeileH) + 2);
     }
-    rowToggle = !rowToggle;
-
-    doc.setFontSize(8.5);
-    doc.setFont('helvetica', 'bold');
-    doc.setTextColor(...cLabel);
-    doc.text(label, marginL + 2, y);
-
-    doc.setFont('helvetica', 'normal');
-    doc.setTextColor(...cText);
-    doc.setFontSize(9);
-    doc.text(lines, valueX, y);
-    y += rowH;
+    const schattiert = rowToggle;
+    let erste = true;
+    while (zeilen.length) {
+      let frei = Math.floor((unten - y - 2) / zeileH);
+      if (frei < 1) { addPage(); frei = Math.floor((unten - y - 2) / zeileH); }
+      const teil = zeilen.splice(0, frei);
+      const rowH = Math.max(5.5, teil.length * zeileH) + 1;
+      if (schattiert) {
+        doc.setFillColor(...cRowAlt);
+        doc.rect(marginL, y - 3.8, contentW, rowH, 'F');
+      }
+      doc.setFontSize(8.5);
+      doc.setFont('helvetica', 'bold');
+      doc.setTextColor(...cLabel);
+      doc.text(erste ? label : label + ' (Forts.)', marginL + 2, y);
+      doc.setFont('helvetica', 'normal');
+      doc.setTextColor(...cText);
+      doc.setFontSize(9);
+      doc.text(teil, valueX, y);
+      y += rowH;
+      erste = false;
+      if (zeilen.length) addPage();
+    }
+    rowToggle = !schattiert;
   }
 
+  // G4: Werte ausgeblendeter Felder (Weiche auf „Nein“, andere Personenart) nicht ins PDF
   function getVal(name) {
     const el = document.querySelector(`[name="${name}"]`);
     if (!el) return '';
     if (el.type === 'radio') {
       const checked = document.querySelector(`[name="${name}"]:checked`);
-      return checked ? checked.parentElement.querySelector('span')?.textContent || checked.value : '';
+      if (!checked || !FormularGemeinsam.feldIstSichtbar(checked)) return '';
+      return checked.parentElement.querySelector('span')?.textContent || checked.value;
     }
+    if (!FormularGemeinsam.feldIstSichtbar(el)) return '';
     if (el.type === 'select-one') {
       return el.value ? (el.selectedOptions[0]?.text || '') : '';
     }
@@ -1208,7 +1349,8 @@ async function generatePDF() {
 
   function getCheckedCheckboxes(prefix) {
     const checked = document.querySelectorAll(`input[name^="${prefix}"]:checked`);
-    return Array.from(checked).map(cb => cb.parentElement.querySelector('span')?.textContent || cb.value).join(', ');
+    return Array.from(checked).filter(cb => FormularGemeinsam.feldIstSichtbar(cb))
+      .map(cb => cb.parentElement.querySelector('span')?.textContent || cb.value).join(', ');
   }
 
   // -- HEADER --
@@ -1264,11 +1406,7 @@ async function generatePDF() {
     addSubtitle(`Eigentümer berechtigtes Grundstück – Person ${i}`);
     addField('Anrede', getVal(`${p}_anrede`));
     addField('Name', [getVal(`${p}_vorname`), getVal(`${p}_nachname`)].filter(Boolean).join(' '));
-    addField('Geburtsname', getVal(`${p}_geburtsname`));
-    addField('Geburtsort', getVal(`${p}_geburtsort`));
     addField('Geburtsdatum', getVal(`${p}_geburtsdatum`));
-    addField('Familienstand', getVal(`${p}_familienstand`));
-    addField('Staatsangehörigkeit', getVal(`${p}_staatsangehoerigkeit`));
     addField('Anschrift', [getVal(`${p}_strasse`), getVal(`${p}_plz`), getVal(`${p}_ort`)].filter(Boolean).join(', '));
     addField('Land', getVal(`${p}_land`));
     addField('Rufnummer', getVal(`${p}_rufnummer`));
@@ -1284,7 +1422,12 @@ async function generatePDF() {
   addField('Gemarkung', getVal('betroffen_gemarkung'));
   addField('Flur', getVal('betroffen_flur'));
   addField('Flurstück/e', getVal('betroffen_flurstueck'));
-  addField('Best. Belastungen', getVal('betroffen_belastungen'));
+  addField('Anschrift/Lage', getVal('betroffen_anschrift'));
+  addField('Belastungen vorhanden', getVal('betroffen_belastungen_vorhanden'));
+  if (document.querySelector('input[name="betroffen_belastungen_vorhanden"]:checked')?.value === 'ja') {
+    addField('Best. Belastungen', getVal('betroffen_belastungen'));
+    addField('Rangrücktritt Gläubiger', getVal('rangruecktritt'));
+  }
 
   addSubtitle('Berechtigtes Grundstück (herrschendes Grundstück)');
   addField('Amtsgericht', getVal('berechtigt_gs_amtsgericht'));
@@ -1293,6 +1436,7 @@ async function generatePDF() {
   addField('Gemarkung', getVal('berechtigt_gs_gemarkung'));
   addField('Flur', getVal('berechtigt_gs_flur'));
   addField('Flurstück/e', getVal('berechtigt_gs_flurstueck'));
+  addField('Anschrift/Lage', getVal('berechtigt_gs_anschrift'));
 
   // Section III - Bezeichnung des Rechts
   addTitle('III. Bezeichnung des Rechts');
@@ -1316,6 +1460,12 @@ async function generatePDF() {
   }
 
   addField('Mitbenutzung', getVal('mitbenutzung'));
+
+  addField('Entgelt', getVal('entgelt'));
+  const entgeltVal = document.querySelector('input[name="entgelt"]:checked')?.value;
+  if (entgeltVal === 'einmalzahlung' || entgeltVal === 'wiederkehrend') {
+    addField('Höhe des Entgelts (€)', getVal('entgelt_betrag'));
+  }
 
   // Section IV - Instandhaltung
   addTitle('IV. Instandhaltung und Unterhaltung');
@@ -1353,7 +1503,7 @@ async function generatePDF() {
     doc.text(`Seite ${p} von ${totalPages}`, pageW - marginR, pageH - 10, { align: 'right' });
   }
 
-  const pdfFileName = 'Grunddienstbarkeit_Beck_' + new Date().toISOString().slice(0,10) + '.pdf';
+  const pdfFileName = 'Grunddienstbarkeit_Beck_' + new Date().toLocaleDateString('sv-SE') + '.pdf';
 
   try {
     const pdfBlob = doc.output('blob');
@@ -1374,9 +1524,10 @@ async function generatePDF() {
     }
   } catch(err) {
     showToast('PDF konnte nicht erstellt werden.', 'error');
-    throw err;
+    return false;
   }
   showToast('PDF wurde erfolgreich erstellt.', 'success');
+  return true;
 }
 
 // ============================================================
@@ -1385,34 +1536,14 @@ async function generatePDF() {
 let isSubmitting = false;
 
 async function submitForm() {
-  const rechnungsEmail = document.getElementById('rechnung_email_abw');
-  if (!rechnungsEmail.checkValidity()) {
-    rechnungsEmail.reportValidity();
-    return;
-  }
   if (isSubmitting) return;
 
   const form = document.getElementById('mainForm');
 
-  const requiredFields = form.querySelectorAll('[required]');
-  let valid = true;
-  let firstInvalid = null;
-
-  requiredFields.forEach(f => {
-    if (!f.value || (f.type === 'checkbox' && !f.checked)) {
-      f.style.borderColor = 'var(--error)';
-      if (!firstInvalid) firstInvalid = f;
-      valid = false;
-    } else {
-      f.style.borderColor = '';
-    }
-  });
-
-  if (!valid) {
-    showToast('Bitte füllen Sie alle Pflichtfelder aus.', 'error');
-    if (firstInvalid) firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    return;
-  }
+  // G1/G2: nur sichtbare Pflichtfelder prüfen (Ausgeblendetes blockiert nicht),
+  // E-Mail-Format prüfen; die Meldung nennt das erste fehlende Feld
+  const pruefung = FormularGemeinsam.pflichtfelderPruefen(form);
+  if (!pruefung.ok) { showToast(pruefung.meldung, 'error'); return; }
 
   isSubmitting = true;
   const submitBtns = document.querySelectorAll('[onclick="submitForm()"]');
@@ -1471,7 +1602,7 @@ function showSubmitConfirmation() {
     <div style="background:white;border-radius:10px;padding:2rem 2.5rem;max-width:580px;width:100%;box-shadow:0 16px 48px rgba(0,0,0,0.3);text-align:center;">
 
       <div style="background:#e8f5e9;border-radius:50%;width:56px;height:56px;display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;">
-        <span style="font-size:1.8rem;">PDF</span>
+        <span style="font-size:1.8rem;">&#128196;</span>
       </div>
 
       <h2 style="font-family:Georgia,serif;color:#142542;margin-bottom:0.5rem;font-size:1.35rem;">
@@ -1479,7 +1610,7 @@ function showSubmitConfirmation() {
       </h2>
 
       <p style="color:#5a5a5a;font-size:0.9rem;margin:0.5rem 0 1.25rem;line-height:1.5;">
-        Jetzt das PDF direkt an die Kanzlei übermitteln:
+        Senden Sie Ihre Angaben jetzt direkt an die Kanzlei – das ausgefüllte PDF wird als Anhang mitgesendet. Eine Kopie für Ihre Unterlagen können Sie unten speichern.
       </p>
 
       <div style="margin:0 0 1.25rem;">
@@ -1488,7 +1619,7 @@ function showSubmitConfirmation() {
         <button onclick="sendDirectUpload(this)" id="btnDirectSend"
            style="display:flex;align-items:center;gap:0.75rem;width:100%;background:#2e7d32;color:white;border:none;padding:1rem 1.25rem;border-radius:8px;margin-bottom:0.6rem;font-size:1rem;font-weight:600;cursor:pointer;font-family:inherit;transition:background 0.2s;"
            onmouseover="this.style.background='#388e3c'" onmouseout="this.style.background='#2e7d32'">
-          <span style="font-size:1.4rem;flex-shrink:0;" class="sendIcon">></span>
+          <span style="font-size:1.4rem;flex-shrink:0;" class="sendIcon">&#128640;</span>
           <span style="text-align:left;flex:1;">
             <span style="display:block;" class="sendLabel">Jetzt direkt an Notar Beck senden</span>
             <span style="display:block;font-size:0.75rem;font-weight:400;opacity:0.85;margin-top:2px;" class="sendSub">Formulardaten werden sofort an die Kanzlei übermittelt</span>
@@ -1516,7 +1647,7 @@ function showSubmitConfirmation() {
         <button id="btnSendEmail" onclick="sendEmailWithAttachment(this)"
            style="display:flex;align-items:center;gap:0.6rem;width:100%;background:#f0ebe3;color:#142542;border:1.5px solid #d4caba;padding:0.7rem 1rem;border-radius:8px;margin-bottom:0.5rem;font-size:0.88rem;cursor:pointer;font-family:inherit;transition:all 0.2s;"
            onmouseover="this.style.borderColor='#b8934e'" onmouseout="this.style.borderColor='#d4caba'">
-          <span style="font-size:1.1rem;flex-shrink:0;" class="emailIcon">@</span>
+          <span style="font-size:1.1rem;flex-shrink:0;" class="emailIcon">&#128231;</span>
           <span style="text-align:left;flex:1;">
             <span style="display:block;font-weight:600;" class="emailLabel">Per E-Mail mit PDF-Anhang senden</span>
             <span style="display:block;font-size:0.75rem;color:#8a8a8a;margin-top:1px;" class="emailSub">Öffnet Outlook / Mail mit vorausgefüllter E-Mail + PDF</span>
@@ -1524,13 +1655,13 @@ function showSubmitConfirmation() {
         </button>
 
         <div id="emlOpenHint" style="display:none;background:#fff8e1;border:1px solid #ffe08a;border-radius:6px;padding:0.6rem 0.85rem;margin-bottom:0.5rem;font-size:0.78rem;color:#664d03;text-align:left;line-height:1.5;">
-          <strong>Tipp:</strong> Die .eml-Datei wurde heruntergeladen. Bitte öffnen Sie die Datei – Ihr E-Mail-Programm (z.B. Outlook) startet automatisch mit einer vorausgefüllten E-Mail inkl. PDF-Anhang. Klicken Sie dort nur noch auf &bdquo;Senden&ldquo;.
+          &#128161; <strong>Tipp:</strong> Die .eml-Datei wurde heruntergeladen. Bitte öffnen Sie die Datei – Ihr E-Mail-Programm (z.B. Outlook) startet automatisch mit einer vorausgefüllten E-Mail inkl. PDF-Anhang. Klicken Sie dort nur noch auf &bdquo;Senden&ldquo;.
         </div>
 
         <button id="btnDownloadPdf" onclick="downloadPdfManual(this)"
            style="display:flex;align-items:center;gap:0.6rem;width:100%;background:#f0ebe3;color:#142542;border:1.5px solid #d4caba;padding:0.7rem 1rem;border-radius:8px;margin-bottom:0.5rem;font-size:0.88rem;cursor:pointer;font-family:inherit;transition:all 0.2s;"
            onmouseover="this.style.borderColor='#b8934e'" onmouseout="this.style.borderColor='#d4caba'">
-          <span style="font-size:1.1rem;flex-shrink:0;">DL</span>
+          <span style="font-size:1.1rem;flex-shrink:0;">&#128190;</span>
           <span style="text-align:left;flex:1;">
             <span style="display:block;font-weight:600;">PDF auf Gerät speichern</span>
             <span style="display:block;font-size:0.75rem;color:#8a8a8a;margin-top:1px;">PDF herunterladen und selbst per E-Mail / Post senden</span>
@@ -1540,7 +1671,7 @@ function showSubmitConfirmation() {
         <button onclick="copyEmailToClipboard()" id="btnCopyEmail"
            style="display:flex;align-items:center;gap:0.6rem;width:100%;background:#f0ebe3;color:#142542;border:1.5px solid #d4caba;padding:0.7rem 1rem;border-radius:8px;font-size:0.88rem;cursor:pointer;font-family:inherit;transition:all 0.2s;"
            onmouseover="this.style.borderColor='#b8934e'" onmouseout="this.style.borderColor='#d4caba'">
-          <span style="font-size:1.1rem;flex-shrink:0;">[ ]</span>
+          <span style="font-size:1.1rem;flex-shrink:0;">&#128203;</span>
           <span style="text-align:left;flex:1;">
             <span style="display:block;font-weight:600;">E-Mail-Adresse kopieren</span>
             <span style="display:block;font-size:0.75rem;color:#8a8a8a;margin-top:1px;">info@notar-beck-erfurt.de in die Zwischenablage</span>
@@ -1555,6 +1686,8 @@ function showSubmitConfirmation() {
     </div>
   `;
   document.body.appendChild(overlay);
+  // G10: Dialog für Tastatur und Screenreader (Rolle, Fokus hinein, Tab bleibt im Dialog, Escape)
+  FormularGemeinsam.dialogZugaenglich(overlay, closeOverlay);
 
   function closeOverlay() {
     overlay.remove();
@@ -1588,7 +1721,7 @@ function downloadPdfManual(btn) {
       const origLabel = btn.querySelector('span > span:first-child');
       if (origLabel) {
         const origText = origLabel.textContent;
-        origLabel.textContent = 'Heruntergeladen!';
+        origLabel.textContent = '✓ Heruntergeladen!';
         btn.style.background = '#d4edda';
         btn.style.borderColor = '#a3d9b1';
         setTimeout(() => {
@@ -1692,89 +1825,84 @@ async function teilePdf(btn) {
   }
 }
 
+// Betreff und Feld „Absender“ nennen die ausfüllende Person, sonst die erste Partei
+function absenderFuerMail() {
+  const wert = n => {
+    const el = document.querySelector(`[name="${n}"]`);
+    return (el && FormularGemeinsam.feldIstSichtbar(el)) ? (el.value || '').trim() : '';
+  };
+  return wert('ausfueller_name')
+    || [wert('belastet1_vorname'), wert('belastet1_nachname')].filter(Boolean).join(' ')
+    || 'Mandant';
+}
+
+// G3: lesbare Bezeichnung eines Feldes für die Mail-Tabelle
+function mailBezeichnung(el) {
+  const fest = {
+    rechnung_email_abw: 'Abweichende E-Mail-Adresse für E-Rechnungen',
+    grund_gesellschaften_steuernummern: 'Steuernummern beteiligter Gesellschaften'
+  };
+  if (fest[el.name]) return fest[el.name];
+  return el.name
+    .replace(/_/g, ' ')
+    .replace(/\b\w/g, c => c.toUpperCase())
+    .replace(/^Belastet(\d+) /, 'Eigentümer belastetes Grundstück $1: ')
+    .replace(/^Berechtigt(\d+) /, 'Eigentümer berechtigtes Grundstück $1: ')
+    .replace(/^Betroffen /, 'Betroffenes Grundstück: ')
+    .replace(/^Berechtigt Gs /, 'Berechtigtes Grundstück: ')
+    .replace(/^Recht /, 'Recht: ')
+    .replace(/^Leitung /, 'Leitung: ')
+    .replace(/^Rangruecktritt$/, 'Rangrücktritt vorrangiger Gläubiger')
+    .replace(/^Entgelt Betrag$/, 'Entgelt: Höhe (€)')
+    .replace(/^Ausfueller /, 'Absender: ');
+}
+
 function sendDirectUpload(btn) {
   const statusDiv = document.getElementById('uploadStatus');
 
+  // Knopf in Lade-Zustand
   btn.disabled = true;
   btn.style.background = '#5a7d5e';
   btn.style.cursor = 'wait';
-  btn.querySelector('.sendIcon').textContent = '...';
-  btn.querySelector('.sendLabel').textContent = 'Wird gesendet ...';
-  btn.querySelector('.sendSub').textContent = 'Bitte warten, Daten werden übermittelt';
+  btn.querySelector('.sendIcon').textContent = '⏳';
+  btn.querySelector('.sendLabel').textContent = 'Wird gesendet …';
+  btn.querySelector('.sendSub').textContent = 'Bitte warten, Ihre Angaben werden übermittelt';
 
+  // G3: nur sichtbare, ausgefüllte Felder; Kästchen erscheinen mit ihrer Beschriftung
   const form = document.getElementById('mainForm');
-  const fields = {};
-  const inputs = form.querySelectorAll('input, select, textarea');
-  inputs.forEach(el => {
-    if (!el.name || el.name.startsWith('_')) return;
-    if (el.type === 'radio' && !el.checked) return;
-    if (el.type === 'checkbox' && !el.checked) return;
-    if (!el.value || el.value.trim() === '') return;
-    const readable = ({
-      rechnung_email_abw: 'Abweichende E-Mail-Adresse für E-Rechnungen',
-      grund_gesellschaften_steuernummern: 'Steuernummern beteiligter Gesellschaften'
-    })[el.name] || el.name
-      .replace(/_/g, ' ')
-      .replace(/\b\w/g, c => c.toUpperCase())
-      .replace(/^Belastet(\d+) /, 'Eigentümer belastetes Grundstück $1: ')
-      .replace(/^Berechtigt(\d+) /, 'Eigentümer berechtigtes Grundstück $1: ')
-      .replace(/^Betroffen /, 'Betroffenes Grundstück: ')
-      .replace(/^Berechtigt Gs /, 'Berechtigtes Grundstück: ')
-      .replace(/^Recht /, 'Recht: ')
-      .replace(/^Leitung /, 'Leitung: ')
-      .replace(/^Ausfueller /, 'Absender: ');
-    let val = (el.type === 'date' && /^\d{4}-\d{2}-\d{2}$/.test(el.value)) ? el.value.split('-').reverse().join('.') : el.value;
-    if (el.type === 'select-one' && el.selectedIndex > 0) val = el.options[el.selectedIndex].text;
-    if (el.type === 'radio') { const span = el.parentElement?.querySelector('span'); if (span) val = span.textContent; }
-    fields[readable] = val;
-  });
+  const fields = FormularGemeinsam.sichtbareFelder(form, mailBezeichnung);
+  // Kästchen, deren einziges <span> das Pflicht-Sternchen ist (Datenschutz), erscheinen als „Ja“
+  Object.keys(fields).forEach(k => { if (fields[k] === '*') fields[k] = 'Ja'; });
 
-  const absenderName = (getValLocal('ausfueller_name')) || 'Mandant';
+  const absenderName = absenderFuerMail();
+  const replyTo = (form.querySelector('[name="ausfueller_email"]')?.value || '').trim();
 
-  const payload = {
-    _subject: 'Grunddienstbarkeit – Formulardaten von ' + absenderName,
-    _template: 'table',
-    _captcha: 'false',
-    _replyto: (document.querySelector('[name="ausfueller_email"]') || document.querySelector('[name$="_email"]') || {}).value || '',
-    'Absender': absenderName,
-    'Formular': 'Grunddienstbarkeit',
-    'Eingangsdatum': new Date().toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }),
-    'Hinweis': 'PDF wurde dem Mandanten zum lokalen Download bereitgestellt.',
-    ...fields
-  };
-
-  function getValLocal(name) {
-    const el = document.querySelector(`[name="${name}"]`);
-    return el ? el.value : '';
+  // Alle Felder und das PDF (Feld „attachment“) als multipart/form-data
+  const formData = new FormData();
+  formData.append('_subject', 'Grunddienstbarkeit – Formulardaten von ' + absenderName);
+  formData.append('_template', 'table');
+  formData.append('_captcha', 'false');
+  if (FormularGemeinsam.emailGueltig(replyTo)) formData.append('_replyto', replyTo);
+  formData.append('Absender', absenderName);
+  formData.append('Formular', 'Grunddienstbarkeit');
+  formData.append('Eingangsdatum', new Date().toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }));
+  Object.entries(fields).forEach(([key, val]) => formData.append(key, val));
+  if (window.__lastPdfBlob) {
+    const pdfFile = new File([window.__lastPdfBlob], window.__lastPdfFileName || 'Grunddienstbarkeit_Beck.pdf', { type: 'application/pdf' });
+    formData.append('attachment', pdfFile);
   }
 
-  fetchMitZeitlimit('https://formsubmit.co/ajax/info@notar-beck-erfurt.de', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'Accept': 'application/json'
-    },
-    body: JSON.stringify(payload)
-  }, () => versandLangsamHinweis(btn))
-  .then(response => {
-    // Robust gegen Nicht-JSON-Antworten (z. B. HTML-Fehlerseite bei Rate-Limit/Wartung)
-    return response.text().then(text => {
-      let data;
-      try {
-        data = JSON.parse(text);
-      } catch (e) {
-        data = { success: 'false', message: response.ok ? 'Unerwartete Antwort vom Server' : ('Server-Fehler ' + response.status) };
-      }
-      return { status: response.status, ok: response.ok, data };
-    });
-  })
-  .then(({ status, ok, data }) => {
+  // Gemeinsamer Versandweg mit Zeitlimit (vendor/formular-gemeinsam.js)
+  FormularGemeinsam.versendeFormular(formData, () => versandLangsamHinweis(btn))
+  .then(({ status, ok, data, bestaetigt }) => {
     if (data.success === 'true' || data.success === true) {
       btn.style.background = '#1b5e20';
       btn.style.cursor = 'default';
-      btn.querySelector('.sendIcon').textContent = 'OK';
-      btn.querySelector('.sendLabel').textContent = 'Erfolgreich gesendet!';
-      btn.querySelector('.sendSub').textContent = 'Ihre Formulardaten wurden an die Kanzlei übermittelt';
+      btn.querySelector('.sendIcon').textContent = '✅';
+      btn.querySelector('.sendLabel').textContent = bestaetigt ? 'Erfolgreich gesendet!' : 'Abgeschickt';
+      btn.querySelector('.sendSub').textContent = bestaetigt
+        ? 'Ihre Angaben sind bei der Kanzlei eingegangen'
+        : 'Ihre Angaben wurden an die Kanzlei abgeschickt';
       btn.onmouseover = null;
       btn.onmouseout = null;
 
@@ -1782,19 +1910,19 @@ function sendDirectUpload(btn) {
       statusDiv.style.background = '#e8f5e9';
       statusDiv.style.border = '1px solid #a5d6a7';
       statusDiv.style.color = '#1b5e20';
-      statusDiv.innerHTML = '<strong>Ihre Daten wurden erfolgreich übermittelt.</strong><br>Sie können das PDF zusätzlich über &bdquo;PDF auf Gerät speichern&ldquo; herunterladen. Wir melden uns zeitnah bei Ihnen. Vielen Dank!';
+      statusDiv.innerHTML = FormularGemeinsam.versandErfolgHtml({ bestaetigt }, !!window.__lastPdfBlob);
 
-      showToast('Formulardaten wurden erfolgreich an die Kanzlei gesendet!', 'success');
+      showToast(bestaetigt ? 'Ihre Angaben sind bei der Kanzlei eingegangen.' : 'Ihre Angaben wurden abgeschickt.', 'success');
     } else {
+      // Der Dienst hat geantwortet, aber nicht mit Erfolg
       throw new Error(data.message || JSON.stringify(data));
     }
   })
   .catch(error => {
     btn.disabled = false;
     btn.style.background = '#2e7d32';
-    btn.style.color = 'white';
     btn.style.cursor = 'pointer';
-    btn.querySelector('.sendIcon').textContent = '>';
+    btn.querySelector('.sendIcon').textContent = '🚀';
     btn.querySelector('.sendLabel').textContent = 'Erneut versuchen';
     btn.querySelector('.sendSub').textContent = 'Klicken Sie hier für einen neuen Versuch';
     btn.onmouseover = function() { this.style.background = '#388e3c'; };
@@ -1810,13 +1938,12 @@ function sendDirectUpload(btn) {
     // Ausweich-Bereich automatisch aufklappen, damit die E-Mail-Alternative sofort sichtbar ist
     const altDetails = document.querySelector('#submitOverlay details');
     if (altDetails) altDetails.open = true;
-    const isNetworkBlock = istVersandUnklar(error);
-    if (errMsg.toLowerCase().includes('confirm') || errMsg.toLowerCase().includes('activate') || errMsg.toLowerCase().includes('verify')) {
-      statusDiv.innerHTML = '<strong>Bitte E-Mail-Adresse bestätigen:</strong> Eine Bestätigungsmail wurde an die Kanzlei gesendet. Nach Bestätigung funktioniert die Übermittlung. Bitte versuchen Sie es danach erneut.';
-    } else if (isNetworkBlock) {
+    if (errLc.includes('confirm') || errLc.includes('activate') || errLc.includes('verify')) {
+      statusDiv.innerHTML = '📧 <strong>Bitte E-Mail-Adresse bestätigen:</strong> Eine Bestätigungsmail wurde an die Kanzlei gesendet. Nach Bestätigung funktioniert die Übermittlung. Bitte versuchen Sie es danach erneut.';
+    } else if (istVersandUnklar(error)) {
       statusDiv.innerHTML = versandUnklarHinweisHtml();
     } else {
-      statusDiv.innerHTML = '<strong>Übermittlung fehlgeschlagen</strong> (' + (errMsg || 'Unbekannter Fehler') + ').<br>Bitte versuchen Sie es erneut oder nutzen Sie eine der alternativen Methoden unten.';
+      statusDiv.innerHTML = '⚠️ <strong>Übermittlung fehlgeschlagen</strong> (' + (errMsg || 'Unbekannter Fehler') + ').<br>Bitte versuchen Sie es erneut oder nutzen Sie eine der alternativen Methoden unten.';
     }
   });
 }
@@ -1876,9 +2003,9 @@ function sendEmailWithAttachment(btn) {
     btn.style.color = 'white';
     btn.onmouseover = null;
     btn.onmouseout = null;
-    btn.querySelector('.emailIcon').textContent = 'OK';
+    btn.querySelector('.emailIcon').textContent = '✓';
     btn.querySelector('.emailLabel').textContent = 'E-Mail-Datei heruntergeladen';
-    btn.querySelector('.emailSub').textContent = 'Bitte Datei öffnen - Outlook startet automatisch';
+    btn.querySelector('.emailSub').textContent = 'Bitte Datei öffnen → Outlook startet automatisch';
   }
 
   const hint = document.getElementById('emlOpenHint');
@@ -1920,7 +2047,7 @@ function showCopySuccess(btn) {
   const origLabel = btn.querySelector('span > span:first-child');
   if (origLabel) {
     const origText = origLabel.textContent;
-    origLabel.textContent = 'Kopiert!';
+    origLabel.textContent = '✓ Kopiert!';
     btn.style.background = '#d4edda';
     btn.style.borderColor = '#a3d9b1';
     setTimeout(() => {
@@ -1956,9 +2083,27 @@ let autoSaveTimer;
 document.getElementById('mainForm').addEventListener('input', () => {
   clearTimeout(autoSaveTimer);
   autoSaveTimer = setTimeout(() => {
-    saveForm();
+    saveForm(true);
   }, 5000);
 });
+
+// ============================================================
+// GEMEINSAME KORREKTUREN 12/2026 (vendor/formular-gemeinsam.js)
+// ============================================================
+// G11: Beschriftungen mit ihren Feldern verbinden – auch für später erzeugte Personenblöcke
+FormularGemeinsam.beschriftungenBeobachten(document.getElementById('mainForm'));
+
+// G9: Die Fortschrittsleiste scrollt auf dem Handy waagerecht; der aktive Abschnitt bleibt sichtbar
+(function () {
+  const leiste = document.querySelector('.progress-inner');
+  if (!leiste || !window.MutationObserver) return;
+  new MutationObserver(() => {
+    const aktiv = leiste.querySelector('.progress-step.active');
+    if (!aktiv || leiste.scrollWidth <= leiste.clientWidth) return;
+    const versatz = aktiv.getBoundingClientRect().left - leiste.getBoundingClientRect().left;
+    leiste.scrollLeft += versatz - (leiste.clientWidth - aktiv.offsetWidth) / 2;
+  }).observe(leiste, { subtree: true, attributes: true, attributeFilter: ['class'] });
+})();
 </script>
 
 </body>

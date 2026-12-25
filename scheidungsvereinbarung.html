@@ -414,12 +414,49 @@ input[type="radio"], input[type="checkbox"] {
 /* PDF über das Teilen-Menü senden – nur sichtbar, wenn der Browser Dateien teilen kann */
 .pdf-teilen-btn { display: none; }
 html.kann-teilen .pdf-teilen-btn { display: flex; }
+
+/* ============================================================
+   Gemeinsame Korrekturen 25.12.2026 (G8 Hinweiskasten, G9 Handy)
+   ============================================================ */
+/* G8: Der ausgeblendete oder leere Hinweiskasten verdeckt nichts */
+.toast { visibility: hidden; max-width: calc(100vw - 3rem); transition: transform 0.4s ease, visibility 0s linear 0.4s; }
+.toast.show { visibility: visible; transition: transform 0.4s ease, visibility 0s; }
+.toast:empty { visibility: hidden; }
+/* Werkzeugleiste: lange Beschriftung am Rechner, kurze auf dem Handy */
+.toolbar-actions { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+.tb-kurz { display: none; }
+@media (max-width: 768px) {
+  /* Kein seitliches Scrollen durch lange Wörter */
+  body { overflow-wrap: anywhere; -webkit-hyphens: auto; hyphens: auto; }
+  /* 16 px: iOS zoomt sonst beim Antippen in das Feld */
+  input[type="text"], input[type="email"], input[type="tel"], input[type="number"], input[type="date"],
+  input[type="time"], select, textarea { font-size: 16px; }
+  /* Fortschrittsleiste: eine Zeile, waagerecht scrollbar statt Umbruch */
+  .progress-bar { padding: 0.3rem 0.5rem; }
+  .progress-inner { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  .progress-inner::-webkit-scrollbar { display: none; }
+  .progress-step { flex: 0 0 auto; white-space: nowrap; font-size: 0.72rem; padding: 0.25rem 0.55rem; overflow-wrap: normal; }
+  .progress-step::after { margin-top: 0.2rem; }
+  /* Werkzeugleiste unten: einzeilig, Knöpfe nebeneinander, „Zurücksetzen“ nur als Symbol */
+  .toolbar { padding: 0.4rem 0.6rem calc(0.4rem + env(safe-area-inset-bottom, 0px)); }
+  .toolbar-inner { flex-wrap: nowrap; justify-content: space-between; gap: 0.5rem; }
+  .toolbar .save-status { flex: 1 1 auto; min-width: 0; font-size: 0.68rem; line-height: 1.2;
+    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .toolbar-actions { flex: 0 0 auto; flex-wrap: nowrap; gap: 0.35rem; }
+  .toolbar .btn { width: auto; padding: 0.55rem 0.6rem; font-size: 0.8rem; gap: 0.3rem; white-space: nowrap; overflow-wrap: normal; }
+  .toolbar .btn-reset { padding: 0.55rem 0.5rem; }
+  .tb-lang { display: none; }
+  .tb-kurz { display: inline; }
+  /* Fußzeile (Impressum, Datenschutz) bleibt oberhalb der Werkzeugleiste antippbar */
+  .footer { padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px)); }
+}
 </style>
+<script src="vendor/formular-gemeinsam.js"></script>
 </head>
 <body>
 
 <!-- Toast notification -->
-<div id="toast" class="toast"></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <!-- Header -->
 <header class="header">
@@ -452,6 +489,7 @@ html.kann-teilen .pdf-teilen-btn { display: flex; }
   Bitte füllen Sie die Felder so vollständig wie möglich aus und klicken Sie am Ende auf <strong>&bdquo;PDF erstellen &amp; senden&ldquo;</strong>.
   Es wird ein PDF mit Ihren Angaben erstellt, das Sie anschließend direkt an unser Notariat senden, per E-Mail übermitteln oder herunterladen können.
   Sie haben die Möglichkeit, Ihre Eingaben jederzeit <strong>zwischenzuspeichern</strong> und das Formular zu einem späteren Zeitpunkt zu vervollständigen.
+  Ihre Eingaben werden dabei automatisch lokal in <strong>diesem</strong> Browser zwischengespeichert. Wenn Sie ein gemeinsam genutztes Gerät verwenden, können andere Personen mit Zugriff auf diesen Browser Ihre Eingaben einsehen &ndash; über &bdquo;Zurücksetzen&ldquo; löschen Sie alle gespeicherten Angaben.
   Für Fragen stehen wir Ihnen selbstverständlich gerne zur Verfügung.
 </div>
 
@@ -464,6 +502,16 @@ html.kann-teilen .pdf-teilen-btn { display: flex; }
   <div class="section-header">
     <div class="section-number">I</div>
     <div class="section-title">Angaben zu den Ehegatten</div>
+  </div>
+
+  <div class="field-group">
+    <label>Wer füllt dieses Formular aus?</label>
+    <div class="radio-group">
+      <label><input type="radio" name="ausfueller_rolle" value="eg1"><span>Ehegatte 1</span></label>
+      <label><input type="radio" name="ausfueller_rolle" value="eg2"><span>Ehegatte 2</span></label>
+      <label><input type="radio" name="ausfueller_rolle" value="beide"><span>Beide gemeinsam</span></label>
+    </div>
+    <span class="label-hint" style="margin-top:0.35rem">Angaben, die Sie nicht kennen (z.&nbsp;B. Einkommen des anderen), können offenbleiben.</span>
   </div>
 
   <div class="subsection-title">Ehegatte 1</div>
@@ -502,6 +550,7 @@ html.kann-teilen .pdf-teilen-btn { display: flex; }
       <input type="text" name="eg1_geburtenregisternr" placeholder="z.B. 123/1975">
     </div>
   </div>
+  <span class="label-hint" style="margin:-0.75rem 0 1.25rem">Erforderlich für die Meldung an das Zentrale Testamentsregister, wenn die Vereinbarung erbrechtlich relevante Regelungen enthält (z.&nbsp;B. Erb- oder Pflichtteilsverzicht). Die Angaben stehen auf Ihrer Geburtsurkunde und können nachgereicht werden.</span>
   <div class="field-group">
     <label>Staatsangehörigkeit</label>
     <input type="text" name="eg1_staatsangehoerigkeit" placeholder="z.B. deutsch">
@@ -536,6 +585,7 @@ html.kann-teilen .pdf-teilen-btn { display: flex; }
   </div>
   <div class="field-group">
     <label>Monatliches Nettoeinkommen (ca.)</label>
+    <span class="label-hint">Angabe freiwillig &ndash; nur für Unterhaltsregelungen relevant.</span>
     <input type="text" name="eg1_einkommen" placeholder="z.B. 3.500 EUR">
   </div>
 
@@ -575,6 +625,7 @@ html.kann-teilen .pdf-teilen-btn { display: flex; }
       <input type="text" name="eg2_geburtenregisternr" placeholder="z.B. 123/1975">
     </div>
   </div>
+  <span class="label-hint" style="margin:-0.75rem 0 1.25rem">Erforderlich für die Meldung an das Zentrale Testamentsregister, wenn die Vereinbarung erbrechtlich relevante Regelungen enthält (z.&nbsp;B. Erb- oder Pflichtteilsverzicht). Die Angaben stehen auf Ihrer Geburtsurkunde und können nachgereicht werden.</span>
   <div class="field-group">
     <label>Staatsangehörigkeit</label>
     <input type="text" name="eg2_staatsangehoerigkeit" placeholder="z.B. deutsch">
@@ -609,16 +660,34 @@ html.kann-teilen .pdf-teilen-btn { display: flex; }
   </div>
   <div class="field-group">
     <label>Monatliches Nettoeinkommen (ca.)</label>
+    <span class="label-hint">Angabe freiwillig &ndash; nur für Unterhaltsregelungen relevant.</span>
     <input type="text" name="eg2_einkommen" placeholder="z.B. 3.500 EUR">
   </div>
 
   <div class="field-group" style="margin-top:1.5rem">
     <label>Wer hat die Scheidung eingereicht?</label>
     <div class="radio-group" style="flex-direction:column">
-      <label><input type="radio" name="scheidung_eingereicht" value="eg1"><span>Ehegatte 1</span></label>
-      <label><input type="radio" name="scheidung_eingereicht" value="eg2"><span>Ehegatte 2</span></label>
-      <label><input type="radio" name="scheidung_eingereicht" value="noch_nicht"><span>Noch nicht eingereicht</span></label>
-      <label><input type="radio" name="scheidung_eingereicht" value="einvernehmlich"><span>Einvernehmlich geplant</span></label>
+      <label><input type="radio" name="scheidung_eingereicht" value="eg1" onchange="toggleConditional()"><span>Ehegatte 1</span></label>
+      <label><input type="radio" name="scheidung_eingereicht" value="eg2" onchange="toggleConditional()"><span>Ehegatte 2</span></label>
+      <label><input type="radio" name="scheidung_eingereicht" value="noch_nicht" onchange="toggleConditional()"><span>Noch nicht eingereicht</span></label>
+      <label><input type="radio" name="scheidung_eingereicht" value="einvernehmlich" onchange="toggleConditional()"><span>Einvernehmlich geplant</span></label>
+    </div>
+  </div>
+
+  <div class="conditional" id="cond_scheidungsverfahren">
+    <div class="field-row">
+      <div class="field-group">
+        <label>Familiengericht</label>
+        <input type="text" name="verfahren_gericht" placeholder="z.B. Amtsgericht Erfurt – Familiengericht">
+      </div>
+      <div class="field-group">
+        <label>Aktenzeichen</label>
+        <input type="text" name="verfahren_aktenzeichen" placeholder="z.B. 30 F 123/26">
+      </div>
+    </div>
+    <div class="field-group">
+      <label>Sind Rechtsanwälte beteiligt? (Namen/Kanzleien)</label>
+      <textarea name="verfahren_anwaelte" rows="2" placeholder="z.B. RA Mustermann, Kanzlei Muster &amp; Partner, Erfurt (für Ehegatte 1)"></textarea>
     </div>
   </div>
 </section>
@@ -722,7 +791,7 @@ html.kann-teilen .pdf-teilen-btn { display: flex; }
     <div class="field-group">
       <label>Anzahl der gemeinsamen minderjährigen Kinder</label>
       <div class="radio-group">
-        <label><input type="radio" name="anz_kinder" value="1" onchange="togglePersonCount('kinder')"><span>1</span></label>
+        <label><input type="radio" name="anz_kinder" value="1" onchange="togglePersonCount('kinder')" checked><span>1</span></label>
         <label><input type="radio" name="anz_kinder" value="2" onchange="togglePersonCount('kinder')"><span>2</span></label>
         <label><input type="radio" name="anz_kinder" value="3" onchange="togglePersonCount('kinder')"><span>3</span></label>
         <label><input type="radio" name="anz_kinder" value="4" onchange="togglePersonCount('kinder')"><span>4</span></label>
@@ -818,10 +887,20 @@ html.kann-teilen .pdf-teilen-btn { display: flex; }
     <div class="field-group">
       <label>Was soll mit der Immobilie geschehen?</label>
       <div class="radio-group" style="flex-direction:column">
-        <label><input type="radio" name="immobilie_verwendung" value="verkauf"><span>Verkauf</span></label>
-        <label><input type="radio" name="immobilie_verwendung" value="uebertragung_eg1"><span>Übertragung an Ehegatte 1</span></label>
-        <label><input type="radio" name="immobilie_verwendung" value="uebertragung_eg2"><span>Übertragung an Ehegatte 2</span></label>
-        <label><input type="radio" name="immobilie_verwendung" value="noch_klaeren"><span>Noch zu klären</span></label>
+        <label><input type="radio" name="immobilie_verwendung" value="verkauf" onchange="toggleConditional()"><span>Verkauf</span></label>
+        <label><input type="radio" name="immobilie_verwendung" value="uebertragung_eg1" onchange="toggleConditional()"><span>Übertragung an Ehegatte 1</span></label>
+        <label><input type="radio" name="immobilie_verwendung" value="uebertragung_eg2" onchange="toggleConditional()"><span>Übertragung an Ehegatte 2</span></label>
+        <label><input type="radio" name="immobilie_verwendung" value="noch_klaeren" onchange="toggleConditional()"><span>Noch zu klären</span></label>
+      </div>
+    </div>
+    <div class="conditional" id="cond_immobilie_uebertragung">
+      <div class="field-group">
+        <label>Ist eine Ausgleichszahlung vorgesehen? (Betrag)</label>
+        <input type="text" name="immobilie_ausgleichszahlung" placeholder="z.B. 50.000 EUR / nein / noch offen">
+      </div>
+      <div class="field-group">
+        <label>Bestehen Grundschulden/Darlehen &ndash; wer übernimmt sie (Schuldübernahme/Freistellung)?</label>
+        <textarea name="immobilie_schuldenregelung" rows="2" placeholder="z.B. Grundschuld Sparkasse Erfurt, Darlehen übernimmt Ehegatte 1 und stellt Ehegatte 2 frei"></textarea>
       </div>
     </div>
     <div class="field-group">
@@ -898,6 +977,17 @@ html.kann-teilen .pdf-teilen-btn { display: flex; }
       <label>Angaben zu gemeinsamen Schulden</label>
       <span class="label-hint">Art, Höhe, Gläubiger</span>
       <textarea name="schulden_details" rows="3" placeholder="z.B. Ratenkredit bei Sparkasse Erfurt, Restschuld ca. 10.000 EUR"></textarea>
+    </div>
+  </div>
+
+  <div class="subsection-title">Erb- und Pflichtteilsverzicht</div>
+  <div class="field-group">
+    <label>Soll ein gegenseitiger Erb- und Pflichtteilsverzicht aufgenommen werden?</label>
+    <span class="label-hint">Damit ist der andere Ehegatte bereits ab der Beurkundung &ndash; also schon vor Rechtskraft der Scheidung &ndash; nicht mehr an Ihrem Nachlass beteiligt.</span>
+    <div class="radio-group" style="margin-top:0.35rem">
+      <label><input type="radio" name="erbverzicht" value="ja"><span>Ja</span></label>
+      <label><input type="radio" name="erbverzicht" value="nein"><span>Nein</span></label>
+      <label><input type="radio" name="erbverzicht" value="beratung"><span>Noch zu klären / Beratung gewünscht</span></label>
     </div>
   </div>
 </section>
@@ -1013,6 +1103,12 @@ html.kann-teilen .pdf-teilen-btn { display: flex; }
       <textarea name="versorgungsausgleich_details" rows="3"></textarea>
     </div>
   </div>
+
+  <div class="conditional" id="cond_va_ausschluss">
+    <div class="info-box">
+      <strong>Beachten Sie:</strong> Der Ausschluss des Versorgungsausgleichs unterliegt einer gerichtlichen Wirksamkeitskontrolle und kann bei einseitiger Benachteiligung eines Ehegatten unwirksam sein. Wir beraten Sie zu den Voraussetzungen.
+    </div>
+  </div>
 </section>
 
 <!-- ============================================================ -->
@@ -1093,11 +1189,7 @@ html.kann-teilen .pdf-teilen-btn { display: flex; }
       <span class="label-hint">Nur angeben, wenn die E-Rechnung an eine andere Adresse als die oben angegebene Kontaktadresse gehen soll.</span>
       <input type="email" id="rechnung_email_abw" name="rechnung_email_abw" data-grund-zusatzdatum>
     </div>
-    <div class="field-group">
-      <label for="grund_gesellschaften_steuernummern">Steuernummern beteiligter Gesellschaften</label>
-      <span class="label-hint">Nur bei beteiligten Gesellschaften: je Zeile Firma/Name und die vom Finanzamt vergebene Steuernummer angeben, soweit bekannt. Nicht die persönliche Steuer-ID oder die USt-IdNr.</span>
-      <textarea id="grund_gesellschaften_steuernummern" name="grund_gesellschaften_steuernummern" rows="2" data-grund-zusatzdatum></textarea>
-    </div>
+    <!-- Steuernummern beteiligter Gesellschaften entfallen hier: An einer Scheidungsvereinbarung ist keine Gesellschaft beteiligt -->
   </div>
 
   <div class="field-group">
@@ -1116,6 +1208,7 @@ html.kann-teilen .pdf-teilen-btn { display: flex; }
 
   <div class="subsection-title">Beauftragung</div>
   <div class="field-group">
+    <label>Beauftragung <span class="required">*</span></label>
     <div class="radio-group" style="flex-direction:column">
       <label><input type="radio" name="beauftragung" value="auftrag" required><span>Ich beauftrage den Notar, den Entwurf einer Scheidungsvereinbarung vorzubereiten. Mir ist bewusst, dass durch die Bearbeitung Kosten entstehen, auch wenn es nicht zur Beurkundung kommt.</span></label>
       <label><input type="radio" name="beauftragung" value="vorabinfo"><span>Ein Entwurf soll derzeit noch nicht vorbereitet werden. Die vorstehenden Angaben dienen nur der Vorabinformation und Vorbereitung einer Besprechung.</span></label>
@@ -1125,7 +1218,7 @@ html.kann-teilen .pdf-teilen-btn { display: flex; }
   <!-- Terminwunsch -->
   <div class="subsection-title">Terminwunsch</div>
   <div class="field-group">
-    <div class="radio-group" style="flex-direction:column">
+    <div class="radio-group" style="flex-direction:column" role="radiogroup" aria-label="Terminwunsch">
       <label><input type="radio" name="terminwunsch" value="kein" onchange="toggleConditional()"><span>Keinen besonderen Terminwunsch</span></label>
       <label><input type="radio" name="terminwunsch" value="vormittags" onchange="toggleConditional()"><span>Terminwunsch vormittags</span></label>
       <label><input type="radio" name="terminwunsch" value="nachmittags" onchange="toggleConditional()"><span>Terminwunsch nachmittags</span></label>
@@ -1151,7 +1244,7 @@ html.kann-teilen .pdf-teilen-btn { display: flex; }
   <div class="field-group">
     <label>
       <input type="checkbox" name="datenschutz" required style="width:auto; margin-right:0.5rem">
-      Ich habe die <a href="https://www.notar-beck-erfurt.de/datenschutz/" target="_blank" style="color:var(--primary)">Datenschutzhinweise</a> gelesen. <span class="required">*</span>
+      Ich habe die <a href="https://www.notar-beck-erfurt.de/datenschutz/" target="_blank" style="color:var(--primary)">Datenschutzhinweise</a> gelesen. Der Direktversand erfolgt technisch über den Dienst formsubmit.co. <span class="required">*</span>
     </label>
   </div>
 </section>
@@ -1168,10 +1261,10 @@ html.kann-teilen .pdf-teilen-btn { display: flex; }
 <div class="toolbar">
   <div class="toolbar-inner">
     <div class="save-status" id="saveStatus">Nicht gespeichert</div>
-    <div style="display:flex; gap:0.75rem; flex-wrap:wrap">
-      <button type="button" class="btn btn-secondary btn-sm" onclick="saveForm()">💾 Zwischenspeichern</button>
-      <button type="button" class="btn btn-secondary btn-sm" onclick="if(confirm('Alle Eingaben löschen?')){try{localStorage.removeItem('scheidungsvereinbarung_form')}catch(e){};document.getElementById('mainForm').reset();location.replace(location.pathname)}">&#128465; Zurücksetzen</button>
-      <button type="button" class="btn btn-primary btn-sm" onclick="submitForm()">📄 PDF erstellen &amp; senden</button>
+    <div class="toolbar-actions">
+      <button type="button" class="btn btn-secondary btn-sm" onclick="saveForm()" title="Zwischenspeichern">&#128190;<span class="tb-lang">Zwischenspeichern</span><span class="tb-kurz">Speichern</span></button>
+      <button type="button" class="btn btn-secondary btn-sm btn-reset" title="Alle Eingaben l&ouml;schen" aria-label="Zur&uuml;cksetzen" onclick="if(confirm('Alle Eingaben löschen?')){try{localStorage.removeItem('scheidungsvereinbarung_form')}catch(e){};document.getElementById('mainForm').reset();location.replace(location.pathname)}">&#128465;<span class="tb-lang">Zur&uuml;cksetzen</span></button>
+      <button type="button" class="btn btn-primary btn-sm" onclick="submitForm()">&#128196;<span class="tb-lang">PDF erstellen &amp; senden</span><span class="tb-kurz">PDF &amp; senden</span></button>
     </div>
   </div>
 </div>
@@ -1221,10 +1314,24 @@ function generateChildBlock(index) {
 // ============================================================
 // TOGGLE LOGIC
 // ============================================================
+// G7: Vor dem Entfernen befüllter Blöcke nachfragen; bei „Abbrechen“ bleibt die bisherige Anzahl
+function entfernenBestaetigt(container, count, radioName) {
+  const bisher = container ? Array.from(container.querySelectorAll(':scope > .person-block')) : [];
+  if (count >= bisher.length) return true;
+  const entfallend = bisher.slice(count);
+  if (!FormularGemeinsam.bloeckeHabenDaten(entfallend)) return true;
+  const namen = entfallend.map(b => ((b.querySelector('.person-block-title') || {}).textContent || '').trim()).filter(Boolean).join(', ');
+  if (confirm('Die Angaben zu ' + (namen || 'den entfallenden Personen') + ' werden entfernt. Fortfahren?')) return true;
+  const alt = document.querySelector(`input[name="${radioName}"][value="${bisher.length}"]`);
+  if (alt) alt.checked = true;
+  return false;
+}
+
 function togglePersonCount(type) {
   if (type === 'kinder') {
     const count = parseInt(document.querySelector('input[name="anz_kinder"]:checked')?.value || '1');
     const container = document.getElementById('kinder_container');
+    if (!entfernenBestaetigt(container, count, 'anz_kinder')) return;
     // Save current field data before clearing
     const saved = {};
     container.querySelectorAll('input, select, textarea').forEach(el => {
@@ -1255,7 +1362,13 @@ function grundstuecksdatenRelevant() {
 }
 
 function toggleConditional() {
+  // E-Rechnungsadresse (Dezember-Stand) nur bei Immobilien
   toggle('cond_grund_zusatzdaten', grundstuecksdatenRelevant());
+
+  // Scheidungsverfahren (Antrag bereits eingereicht)
+  const se = document.querySelector('input[name="scheidung_eingereicht"]:checked')?.value;
+  toggle('cond_scheidungsverfahren', se === 'eg1' || se === 'eg2');
+
   // Güterstand
   const gs = document.querySelector('input[name="gueterstand"]:checked')?.value;
   toggle('cond_gueterstand_vertrag', gs === 'guetertrennung' || gs === 'guetergemeinschaft');
@@ -1288,6 +1401,10 @@ function toggleConditional() {
   // Immobilien
   const im = document.querySelector('input[name="immobilien"]:checked')?.value;
   toggle('cond_immobilien', im === 'ja');
+
+  // Immobilie Übertragung (Folgefragen)
+  const iv = document.querySelector('input[name="immobilie_verwendung"]:checked')?.value;
+  toggle('cond_immobilie_uebertragung', iv === 'uebertragung_eg1' || iv === 'uebertragung_eg2');
 
   // Immobilie Belastung
   const ib = document.querySelector('input[name="immobilie_belastung"]:checked')?.value;
@@ -1324,6 +1441,7 @@ function toggleConditional() {
   // Versorgungsausgleich
   const va = document.querySelector('input[name="versorgungsausgleich"]:checked')?.value;
   toggle('cond_versorgungsausgleich', va === 'individuell');
+  toggle('cond_va_ausschluss', va === 'ausschluss');
 
   // Wohnung Miete
   const wa = document.querySelector('input[name="wohnung_art"]:checked')?.value;
@@ -1349,6 +1467,15 @@ function scrollToSection(num) {
   document.getElementById(`section-${num}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
+// G9: Auf dem Handy scrollt die Fortschrittsleiste waagerecht – den aktiven Abschnitt sichtbar halten
+function fortschrittZeigen(step) {
+  const leiste = step && step.parentElement;
+  if (!leiste || leiste.scrollWidth <= leiste.clientWidth + 1) return;
+  const r = step.getBoundingClientRect();
+  const l = leiste.getBoundingClientRect();
+  leiste.scrollLeft += (r.left - l.left) - (l.width - r.width) / 2;
+}
+
 const observer = new IntersectionObserver((entries) => {
   entries.forEach(entry => {
     if (entry.isIntersecting) {
@@ -1358,7 +1485,7 @@ const observer = new IntersectionObserver((entries) => {
         s.classList.remove('active');
         if (sNum < parseInt(id)) s.classList.add('completed');
         else s.classList.remove('completed');
-        if (sNum === parseInt(id)) s.classList.add('active');
+        if (sNum === parseInt(id)) { s.classList.add('active'); fortschrittZeigen(s); }
       });
     }
   });
@@ -1371,7 +1498,7 @@ document.querySelectorAll('.form-section').forEach(s => observer.observe(s));
 // ============================================================
 const STORAGE_KEY = 'scheidungsvereinbarung_form';
 
-function saveForm() {
+function saveForm(still) {
   const form = document.getElementById('mainForm');
   const data = {};
 
@@ -1395,9 +1522,9 @@ function saveForm() {
   }
 
   const status = document.getElementById('saveStatus');
-  status.textContent = '✓ Gespeichert um ' + new Date().toLocaleTimeString('de-DE');
+  status.textContent = '\u2713 Zuletzt gespeichert um ' + new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
   status.classList.add('saved');
-  showToast('Formular erfolgreich zwischengespeichert!', 'success');
+  if (!still) showToast('Formular erfolgreich zwischengespeichert!', 'success'); // G8: automatisches Speichern ohne Meldung
 }
 
 function restoreForm() {
@@ -1454,7 +1581,7 @@ function restoreForm() {
     if (data._savedAt) {
       const d = new Date(data._savedAt);
       const status = document.getElementById('saveStatus');
-      status.textContent = '✓ Wiederhergestellt vom ' + d.toLocaleDateString('de-DE') + ' ' + d.toLocaleTimeString('de-DE');
+      status.textContent = '\u2713 Wiederhergestellt: Stand ' + d.toLocaleDateString('de-DE') + ', ' + d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
       status.classList.add('saved');
     }
   } catch(e) {
@@ -1470,8 +1597,11 @@ function getVal(name) {
   if (!el) return '';
   if (el.type === 'radio') {
     const checked = document.querySelector(`[name="${name}"]:checked`);
-    return checked ? checked.parentElement.querySelector('span')?.textContent || checked.value : '';
+    // G4: Werte ausgeblendeter Abschnitte erscheinen nicht im PDF
+    if (!checked || !FormularGemeinsam.feldIstSichtbar(checked)) return '';
+    return checked.parentElement.querySelector('span')?.textContent || checked.value;
   }
+  if (!FormularGemeinsam.feldIstSichtbar(el)) return '';
   if (el.type === 'select-one') {
     return el.value ? (el.selectedOptions[0]?.text || '') : '';
   }
@@ -1525,6 +1655,7 @@ async function generatePDF() {
     return;
   }
   const doc = new jsPDFClass({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+  FormularGemeinsam.pdfSchriftSicher(doc); // G5: Ł, č, ş … lesbar statt zerstörter Zeile
 
   const pageW = doc.internal.pageSize.getWidth();
   const pageH = doc.internal.pageSize.getHeight();
@@ -1585,27 +1716,49 @@ async function generatePDF() {
   }
 
   function addField(label, value) {
-    if (!value || value.trim() === '' || value === 'Bitte auswählen') return;
-    const lines = doc.splitTextToSize(value, valueW);
-    const rowH = Math.max(5.5, lines.length * 4.2) + 1;
-    checkSpace(rowH + 1);
-
-    if (rowToggle) {
-      doc.setFillColor(...cRowAlt);
-      doc.rect(marginL, y - 3.8, contentW, rowH, 'F');
-    }
-    rowToggle = !rowToggle;
-
-    doc.setFontSize(8.5);
-    doc.setFont('helvetica', 'bold');
-    doc.setTextColor(...cLabel);
-    doc.text(label, marginL + 2, y);
-
+    // G6: Werte zeilenweise ausgeben – was nicht mehr auf die Seite passt, geht auf der nächsten weiter
+    if (value === null || value === undefined) return;
+    value = String(value);
+    if (value.trim() === '' || value === 'Bitte ausw\u00e4hlen') return;
     doc.setFont('helvetica', 'normal');
-    doc.setTextColor(...cText);
     doc.setFontSize(9);
-    doc.text(lines, valueX, y);
-    y += rowH;
+    const lines = doc.splitTextToSize(value, valueW);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(8.5);
+    const kopf = doc.splitTextToSize(String(label), labelW - 2);
+    const kopfFort = doc.splitTextToSize(String(label) + ' (Forts.)', labelW - 2);
+    const zeileH = 4.2;
+    let start = 0;
+    let fortsetzung = false;
+    while (start < lines.length) {
+      const kz = (fortsetzung ? kopfFort : kopf).length;
+      const hoehe = n => Math.max(5.5, Math.max(n, kz) * zeileH) + 1;
+      let n = lines.length - start;
+      while (n > 0 && y + hoehe(n) + 1 > pageH - 20) n--;
+      if (n === 0) {
+        if (y > 30) { addPage(); continue; }
+        n = 1; // leere Seite: mindestens eine Zeile setzen
+      }
+      const rowH = hoehe(n);
+      if (rowToggle) {
+        doc.setFillColor(...cRowAlt);
+        doc.rect(marginL, y - 3.8, contentW, rowH, 'F');
+      }
+      rowToggle = !rowToggle;
+
+      doc.setFontSize(8.5);
+      doc.setFont('helvetica', 'bold');
+      doc.setTextColor(...cLabel);
+      doc.text(fortsetzung ? kopfFort : kopf, marginL + 2, y);
+
+      doc.setFont('helvetica', 'normal');
+      doc.setTextColor(...cText);
+      doc.setFontSize(9);
+      doc.text(lines.slice(start, start + n), valueX, y);
+      y += rowH;
+      start += n;
+      if (start < lines.length) { addPage(); fortsetzung = true; }
+    }
   }
 
   // ── HEADER ──
@@ -1637,6 +1790,7 @@ async function generatePDF() {
 
   // Section I - Ehegatten
   addTitle('I. Angaben zu den Ehegatten');
+  addField('Formular ausgefüllt von', getVal('ausfueller_rolle'));
   addSubtitle('Ehegatte 1');
   addField('Name', [getVal('eg1_vorname'), getVal('eg1_nachname')].filter(Boolean).join(' '));
   addField('Geburtsname', getVal('eg1_geburtsname'));
@@ -1666,6 +1820,11 @@ async function generatePDF() {
   addField('Nettoeinkommen', getVal('eg2_einkommen'));
 
   addField('Scheidung eingereicht', getVal('scheidung_eingereicht'));
+  if (getRadio('scheidung_eingereicht') === 'eg1' || getRadio('scheidung_eingereicht') === 'eg2') {
+    addField('Familiengericht', getVal('verfahren_gericht'));
+    addField('Aktenzeichen', getVal('verfahren_aktenzeichen'));
+    addField('Rechtsanwälte', getVal('verfahren_anwaelte'));
+  }
 
   // Section II - Ehe
   addTitle('II. Angaben zur Ehe');
@@ -1685,7 +1844,8 @@ async function generatePDF() {
   addTitle('III. Gemeinsame Kinder');
   addField('Minderjährige Kinder', getVal('kinder_minderjaehrig'));
   if (getRadio('kinder_minderjaehrig') === 'ja') {
-    const anzKinder = parseInt(document.querySelector('input[name="anz_kinder"]:checked')?.value || '0');
+    // Ohne gewählte Anzahl gilt 1 (wie die Blöcke im Formular)
+    const anzKinder = parseInt(document.querySelector('input[name="anz_kinder"]:checked')?.value || '1');
     addField('Anzahl', String(anzKinder));
     for (let i = 1; i <= anzKinder; i++) {
       addSubtitle('Kind ' + i);
@@ -1717,6 +1877,10 @@ async function generatePDF() {
   if (getRadio('immobilien') === 'ja') {
     addField('Immobilienangaben', getVal('immobilien_details'));
     addField('Verwendung Immobilie', getVal('immobilie_verwendung'));
+    if (getRadio('immobilie_verwendung') === 'uebertragung_eg1' || getRadio('immobilie_verwendung') === 'uebertragung_eg2') {
+      addField('Ausgleichszahlung', getVal('immobilie_ausgleichszahlung'));
+      addField('Grundschulden/Darlehen', getVal('immobilie_schuldenregelung'));
+    }
     addField('Belastungen', getVal('immobilie_belastung'));
     if (getRadio('immobilie_belastung') === 'ja') {
       addField('Belastung Details', getVal('immobilie_belastung_details'));
@@ -1746,6 +1910,9 @@ async function generatePDF() {
   if (getRadio('schulden') === 'ja') {
     addField('Schulden Details', getVal('schulden_details'));
   }
+
+  addSubtitle('Erb- und Pflichtteilsverzicht');
+  addField('Erb-/Pflichtteilsverzicht', getVal('erbverzicht'));
 
   // Section V - Unterhalt
   addTitle('V. Unterhalt');
@@ -1792,7 +1959,6 @@ async function generatePDF() {
   addField('E-Mail', getVal('ausfueller_email'));
   if (grundstuecksdatenRelevant()) {
     addField('Abw. E-Rechnungs-E-Mail', getVal('rechnung_email_abw'));
-    addField('Steuernummern Gesellschaften', getVal('grund_gesellschaften_steuernummern'));
   }
   addField('Telefon', getVal('ausfueller_tel'));
   addField('Kontaktweg', getVal('kontaktweg'));
@@ -1819,7 +1985,7 @@ async function generatePDF() {
     doc.text(`Seite ${p} von ${totalPages}`, pageW - marginR, pageH - 10, { align: 'right' });
   }
 
-  const pdfFileName = 'Scheidungsvereinbarung_Beck_' + new Date().toISOString().slice(0,10) + '.pdf';
+  const pdfFileName = 'Scheidungsvereinbarung_Beck_' + new Date().toLocaleDateString('sv-SE') + '.pdf';
 
   try {
     const pdfBlob = doc.output('blob');
@@ -1846,44 +2012,43 @@ async function generatePDF() {
 // ============================================================
 // SUBMIT FORM
 // ============================================================
+function fieldLabelText(f) {
+  const clean = t => (t || '').replace(/\*/g, '').replace(/\s+/g, ' ').trim();
+  let txt = '';
+  const group = f.closest('.field-group');
+  if (group) {
+    const direct = group.querySelector(':scope > label');
+    if (direct) txt = clean(direct.textContent);
+    if (!txt) {
+      let prev = group.previousElementSibling;
+      while (prev && !txt) {
+        if (prev.classList && prev.classList.contains('subsection-title')) txt = clean(prev.textContent);
+        prev = prev.previousElementSibling;
+      }
+    }
+  }
+  if (!txt) {
+    const wrap = f.closest('label');
+    if (wrap) txt = clean(wrap.textContent);
+  }
+  if (!txt) txt = f.name || 'Pflichtfeld';
+  if (txt.length > 60) txt = txt.slice(0, 57) + '…';
+  return txt;
+}
+
 let isSubmitting = false;
 async function submitForm() {
-  const rechnungsEmail = document.getElementById('rechnung_email_abw');
-  if (grundstuecksdatenRelevant() && !rechnungsEmail.checkValidity()) {
-    rechnungsEmail.reportValidity();
-    return;
-  }
   if (isSubmitting) return;
   const form = document.getElementById('mainForm');
 
-  const requiredFields = form.querySelectorAll('[required]');
-  let valid = true;
-  let firstInvalid = null;
-  const validatedRadioGroups = new Set();
-  requiredFields.forEach(f => {
-    if (f.type === 'radio') {
-      if (validatedRadioGroups.has(f.name)) return;
-      validatedRadioGroups.add(f.name);
-      const checked = form.querySelector(`input[name="${f.name}"]:checked`);
-      if (!checked) {
-        f.style.outline = '2px solid var(--error)';
-        valid = false;
-        if (!firstInvalid) firstInvalid = f;
-      } else {
-        form.querySelectorAll(`input[name="${f.name}"]`).forEach(r => r.style.outline = '');
-      }
-    } else if (!f.value || (f.type === 'checkbox' && !f.checked)) {
-      f.style.borderColor = 'var(--error)';
-      valid = false;
-      if (!firstInvalid) firstInvalid = f;
-    } else {
-      f.style.borderColor = '';
-    }
-  });
+  // G1/G2: nur sichtbare Pflichtfelder prüfen, dazu das E-Mail-Format; die Meldung nennt das Feld
+  const p = FormularGemeinsam.pflichtfelderPruefen(form);
+  if (!p.ok) { showToast(p.meldung, 'error'); return; }
 
-  if (!valid) {
-    showToast('Bitte füllen Sie alle Pflichtfelder aus.', 'error');
-    if (firstInvalid) firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  // Dezember-Stand: E-Rechnungsadresse zusätzlich mit der Browserprüfung
+  const rechnungsEmail = document.getElementById('rechnung_email_abw');
+  if (grundstuecksdatenRelevant() && rechnungsEmail && !rechnungsEmail.checkValidity()) {
+    rechnungsEmail.reportValidity();
     return;
   }
 
@@ -2038,6 +2203,7 @@ function showSubmitConfirmation() {
 
   document.body.appendChild(overlay);
   overlay.addEventListener('click', (e) => { if (e.target === overlay) closeOverlay(); });
+  FormularGemeinsam.dialogZugaenglich(overlay, closeOverlay); // G10: Fokus im Dialog, Escape schließt
   overlay.querySelectorAll('button').forEach(btn => {
     if (btn.textContent.trim() === 'Schließen') {
       btn.removeAttribute('onclick');
@@ -2172,70 +2338,53 @@ function sendDirectUpload(btn) {
   btn.disabled = true;
   btn.style.background = '#5a7d5e';
   btn.style.cursor = 'wait';
-  btn.querySelector('.sendIcon').textContent = '⏳';
-  btn.querySelector('.sendLabel').textContent = 'Wird gesendet …';
-  btn.querySelector('.sendSub').textContent = 'Bitte warten, Daten werden übermittelt';
+  btn.querySelector('.sendIcon').textContent = '\u23f3';
+  btn.querySelector('.sendLabel').textContent = 'Wird gesendet \u2026';
+  btn.querySelector('.sendSub').textContent = 'Bitte warten, Daten werden \u00fcbermittelt';
 
   const form = document.getElementById('mainForm');
-  const fields = {};
-  const inputs = form.querySelectorAll('input, select, textarea');
-  inputs.forEach(el => {
-    if (!el.name || el.name.startsWith('_')) return;
-    if (el.hasAttribute('data-grund-zusatzdatum') && (!grundstuecksdatenRelevant())) return;
-    if (el.type === 'radio' && !el.checked) return;
-    if (el.type === 'checkbox' && !el.checked) return;
-    if (!el.value || el.value.trim() === '') return;
-    const readable = ({
-      rechnung_email_abw: 'Abweichende E-Mail-Adresse für E-Rechnungen',
-      grund_gesellschaften_steuernummern: 'Steuernummern beteiligter Gesellschaften'
-    })[el.name] || el.name.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
-    let val = (el.type === 'date' && /^\d{4}-\d{2}-\d{2}$/.test(el.value)) ? el.value.split('-').reverse().join('.') : el.value;
-    if (el.type === 'select-one' && el.selectedIndex > 0) val = el.options[el.selectedIndex].text;
-    if (el.type === 'radio') { const span = el.parentElement?.querySelector('span'); if (span) val = span.textContent; }
-    fields[readable] = val;
-  });
+  // G3: nur sichtbare, ausgefüllte Felder; Kästchen mit ihrer Beschriftung statt „on“
+  const fields = FormularGemeinsam.sichtbareFelder(form, el => ({
+        rechnung_email_abw: 'Abweichende E-Mail-Adresse für E-Rechnungen'
+      })[el.name] || el.name.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase()));
 
-  const absenderName = getVal('ausfueller_name') || 'Mandant';
+  // Absender und Betreff: die ausfüllende Person, sonst die erste Partei
+  const wert = name => ((document.querySelector(`[name="${name}"]`) || {}).value || '').trim();
+  const absenderName = wert('ausfueller_name') || [wert('eg1_vorname'), wert('eg1_nachname')].filter(Boolean).join(' ') || 'Mandant';
 
-  const payload = {
-    _subject: 'Scheidungsvereinbarung – Formulardaten von ' + absenderName,
-    _template: 'table',
-    _captcha: 'false',
-    _replyto: (document.querySelector('[name="ausfueller_email"]') || document.querySelector('[name="auftraggeber_email"]') || document.querySelector('[name$="_email"]') || {}).value || '',
-    'Absender': absenderName,
-    'Formular': 'Scheidungsvereinbarung',
-    'Eingangsdatum': new Date().toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }),
-    'Hinweis': 'PDF wurde dem Mandanten zum lokalen Download bereitgestellt.',
-    ...fields
-  };
+  // Formsubmit.co – Daten als multipart/form-data mit PDF-Anhang
+  const formData = new FormData();
+  formData.append('_subject', 'Scheidungsvereinbarung \u2013 Formulardaten von ' + absenderName);
+  formData.append('_template', 'table');
+  formData.append('_captcha', 'false');
+  // Antwortadresse nur, wenn sie gültig ist (sonst antwortet das Büro ins Leere)
+  const antwortAn = [wert('ausfueller_email')]
+    .concat(Array.from(form.querySelectorAll('input[type="email"], input[name$="_email"]'))
+      .filter(el => FormularGemeinsam.feldIstSichtbar(el)).map(el => el.value.trim()))
+    .find(v => FormularGemeinsam.emailGueltig(v));
+  if (antwortAn) formData.append('_replyto', antwortAn);
+  formData.append('Absender', absenderName);
+  formData.append('Formular', 'Scheidungsvereinbarung');
+  formData.append('Eingangsdatum', new Date().toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }));
+  Object.entries(fields).forEach(([key, val]) => formData.append(key, val));
 
-  fetchMitZeitlimit('https://formsubmit.co/ajax/info@notar-beck-erfurt.de', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'Accept': 'application/json'
-    },
-    body: JSON.stringify(payload)
-  }, () => versandLangsamHinweis(btn))
-  .then(response => {
-    // Robust gegen Nicht-JSON-Antworten (z. B. HTML-Fehlerseite bei Rate-Limit/Wartung)
-    return response.text().then(text => {
-      let data;
-      try {
-        data = JSON.parse(text);
-      } catch (e) {
-        data = { success: 'false', message: response.ok ? 'Unerwartete Antwort vom Server' : ('Server-Fehler ' + response.status) };
-      }
-      return { status: response.status, ok: response.ok, data };
-    });
-  })
-  .then(({ status, ok, data }) => {
+  // PDF als echten Dateianhang mitsenden
+  if (window.__lastPdfBlob) {
+    const pdfFile = new File([window.__lastPdfBlob], window.__lastPdfFileName || 'Scheidungsvereinbarung_Beck.pdf', { type: 'application/pdf' });
+    formData.append('attachment', pdfFile);
+  }
+
+  // Gemeinsamer Versand (vendor/formular-gemeinsam.js): Zeitlimit und Hinweis bei langsamer Antwort
+  FormularGemeinsam.versendeFormular(formData, () => versandLangsamHinweis(btn))
+  .then(({ status, ok, data, bestaetigt }) => {
     if (data.success === 'true' || data.success === true) {
       btn.style.background = '#1b5e20';
       btn.style.cursor = 'default';
-      btn.querySelector('.sendIcon').textContent = '✅';
-      btn.querySelector('.sendLabel').textContent = 'Erfolgreich gesendet!';
-      btn.querySelector('.sendSub').textContent = 'Ihre Formulardaten wurden an die Kanzlei übermittelt';
+      btn.querySelector('.sendIcon').textContent = '\u2705';
+      btn.querySelector('.sendLabel').textContent = bestaetigt ? 'Erfolgreich gesendet!' : 'Abgeschickt';
+      btn.querySelector('.sendSub').textContent = bestaetigt
+        ? 'Ihre Angaben sind bei der Kanzlei eingegangen'
+        : 'Eine Eingangsbest\u00e4tigung ist auf diesem Weg nicht m\u00f6glich';
       btn.onmouseover = null;
       btn.onmouseout = null;
 
@@ -2243,9 +2392,9 @@ function sendDirectUpload(btn) {
       statusDiv.style.background = '#e8f5e9';
       statusDiv.style.border = '1px solid #a5d6a7';
       statusDiv.style.color = '#1b5e20';
-      statusDiv.innerHTML = '<strong>✓ Ihre Daten wurden erfolgreich übermittelt.</strong><br>Sie können das PDF zusätzlich über „PDF auf Gerät speichern" herunterladen. Wir melden uns zeitnah bei Ihnen. Vielen Dank!';
+      statusDiv.innerHTML = FormularGemeinsam.versandErfolgHtml({ bestaetigt }, !!window.__lastPdfBlob);
 
-      showToast('Formulardaten wurden erfolgreich an die Kanzlei gesendet!', 'success');
+      showToast(bestaetigt ? 'Ihre Angaben sind bei der Kanzlei eingegangen.' : 'Ihre Angaben wurden abgeschickt.', 'success');
     } else {
       throw new Error(data.message || JSON.stringify(data));
     }
@@ -2253,10 +2402,11 @@ function sendDirectUpload(btn) {
   .catch(error => {
     btn.disabled = false;
     btn.style.background = '#2e7d32';
+    btn.style.color = 'white';
     btn.style.cursor = 'pointer';
-    btn.querySelector('.sendIcon').textContent = '🚀';
+    btn.querySelector('.sendIcon').textContent = '\ud83d\ude80';
     btn.querySelector('.sendLabel').textContent = 'Erneut versuchen';
-    btn.querySelector('.sendSub').textContent = 'Klicken Sie hier für einen neuen Versuch';
+    btn.querySelector('.sendSub').textContent = 'Klicken Sie hier f\u00fcr einen neuen Versuch';
     btn.onmouseover = function() { this.style.background = '#388e3c'; };
     btn.onmouseout = function() { this.style.background = '#2e7d32'; };
 
@@ -2266,17 +2416,16 @@ function sendDirectUpload(btn) {
     statusDiv.style.color = '#664d03';
 
     const errMsg = error.message || '';
-    const errLc = errMsg.toLowerCase();
     // Ausweich-Bereich automatisch aufklappen, damit die E-Mail-Alternative sofort sichtbar ist
     const altDetails = document.querySelector('#submitOverlay details');
     if (altDetails) altDetails.open = true;
     const isNetworkBlock = istVersandUnklar(error);
     if (errMsg.toLowerCase().includes('confirm') || errMsg.toLowerCase().includes('activate') || errMsg.toLowerCase().includes('verify')) {
-      statusDiv.innerHTML = '📧 <strong>Bitte E-Mail-Adresse bestätigen:</strong> Eine Bestätigungsmail wurde an die Kanzlei gesendet. Nach Bestätigung funktioniert die Übermittlung. Bitte versuchen Sie es danach erneut.';
+      statusDiv.innerHTML = '\ud83d\udce7 <strong>Bitte E-Mail-Adresse best\u00e4tigen:</strong> Eine Best\u00e4tigungsmail wurde an die Kanzlei gesendet. Nach Best\u00e4tigung funktioniert die \u00dcbermittlung. Bitte versuchen Sie es danach erneut.';
     } else if (isNetworkBlock) {
       statusDiv.innerHTML = versandUnklarHinweisHtml();
     } else {
-      statusDiv.innerHTML = '⚠️ <strong>Übermittlung fehlgeschlagen</strong> (' + (errMsg || 'Unbekannter Fehler') + ').<br>Bitte versuchen Sie es erneut oder nutzen Sie eine der alternativen Methoden unten.';
+      statusDiv.innerHTML = '\u26a0\ufe0f <strong>\u00dcbermittlung fehlgeschlagen</strong> (' + (errMsg || 'Unbekannter Fehler') + ').<br>Bitte versuchen Sie es erneut oder nutzen Sie eine der alternativen Methoden unten.';
     }
   });
 }
@@ -2406,6 +2555,8 @@ function showToast(msg, type = '') {
 // INITIALIZATION
 // ============================================================
 document.addEventListener('DOMContentLoaded', function() {
+  // G11: Beschriftungen mit ihren Feldern verbinden, auch in später erzeugten Blöcken
+  FormularGemeinsam.beschriftungenBeobachten(document.getElementById('mainForm'));
   togglePersonCount('kinder');
   restoreForm();
   toggleConditional();
@@ -2418,7 +2569,7 @@ let autoSaveTimer;
 document.getElementById('mainForm').addEventListener('input', () => {
   clearTimeout(autoSaveTimer);
   autoSaveTimer = setTimeout(() => {
-    saveForm();
+    saveForm(true);
   }, 5000);
 });
 </script>

@@ -375,11 +375,50 @@ input[type="radio"], input[type="checkbox"] {
 /* PDF über das Teilen-Menü senden – nur sichtbar, wenn der Browser Dateien teilen kann */
 .pdf-teilen-btn { display: none; }
 html.kann-teilen .pdf-teilen-btn { display: flex; }
+
+/* ==========================================================
+   Gemeinsame Korrekturen 25.12.2026 (G8, G9)
+   ========================================================== */
+/* Leerer Hinweiskasten verdeckt nichts (G8) */
+.toast:empty { visibility: hidden; }
+.toolbar-knoepfe { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+/* Kurzbeschriftungen der Werkzeugleiste nur auf dem Handy */
+.toolbar .kurz { display: none; }
+@media (max-width: 768px) {
+  /* Kein seitliches Scrollen: lange Wörter umbrechen */
+  body { overflow-wrap: anywhere; -webkit-hyphens: auto; hyphens: auto; }
+  .field-row > *, .field-row-3 > * { min-width: 0; }
+  /* iOS zoomt bei Eingabeschrift unter 16 px hinein */
+  input[type="text"], input[type="email"], input[type="tel"], input[type="number"],
+  input[type="date"], input[type="time"], select, textarea { font-size: 16px; }
+  /* Fortschrittsleiste: eine Zeile, waagerecht scrollbar statt Umbruch */
+  .progress-bar { padding: 0.3rem 0.5rem; }
+  .progress-inner { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  .progress-inner::-webkit-scrollbar { display: none; }
+  .progress-step { flex: 0 0 auto; white-space: nowrap; overflow-wrap: normal; -webkit-hyphens: manual; hyphens: manual; font-size: 0.72rem; line-height: 1.3; padding: 0.3rem 0.55rem; }
+  .progress-step::after { margin-top: 0.25rem; }
+  /* Werkzeugleiste: einzeilig, Knöpfe nebeneinander */
+  .toolbar { padding: 0.45rem 0.6rem calc(0.45rem + env(safe-area-inset-bottom, 0px)); }
+  .toolbar-inner { flex-wrap: nowrap; justify-content: space-between; gap: 0.5rem; }
+  .toolbar-knoepfe { flex-wrap: nowrap; gap: 0.4rem; flex-shrink: 0; }
+  .toolbar .btn { width: auto; white-space: nowrap; overflow-wrap: normal; -webkit-hyphens: manual; hyphens: manual; }
+  .save-status { min-width: 0; font-size: 0.72rem; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  /* Fußzeile (Impressum, Datenschutz) bleibt über der Leiste antippbar */
+  .footer { padding-bottom: calc(6rem + env(safe-area-inset-bottom, 0px)); }
+  .toast { left: 0.75rem; right: 0.75rem; top: 0.75rem; }
+}
+@media (max-width: 560px) {
+  .toolbar .lang { display: none; }
+  .toolbar .kurz { display: inline; }
+  .toolbar .btn { padding: 0.5rem 0.6rem; font-size: 0.82rem; min-height: 40px; }
+  .toolbar .btn-reset { padding: 0.5rem 0.55rem; font-size: 0.78rem; }
+}
 </style>
+<script src="vendor/formular-gemeinsam.js"></script>
 </head>
 <body>
 
-<div id="toast" class="toast"></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 
 <header class="header">
@@ -431,9 +470,15 @@ html.kann-teilen .pdf-teilen-btn { display: flex; }
   </div>
 
   <div class="field-group">
+    <label>Alternativer Firmenname (falls der Wunschname nicht eintragungsfähig ist)</label>
+    <span class="label-hint">Optional. Falls die Wunschfirma bereits vergeben oder nicht eintragungsfähig ist, können wir direkt auf Ihre Alternative zurückgreifen.</span>
+    <input type="text" name="firma_alternative" placeholder="z.B. Muster Beratung GmbH">
+  </div>
+
+  <div class="field-group">
     <label>Rechtsform<span class="required">*</span></label>
     <div class="radio-group">
-      <label><input type="radio" name="rechtsform" value="gmbh" checked onchange="toggleConditional()"><span>GmbH</span></label>
+      <label><input type="radio" name="rechtsform" value="gmbh" checked required onchange="toggleConditional()"><span>GmbH</span></label>
       <label><input type="radio" name="rechtsform" value="ug" onchange="toggleConditional()"><span>UG (haftungsbeschränkt)</span></label>
     </div>
   </div>
@@ -496,6 +541,7 @@ html.kann-teilen .pdf-teilen-btn { display: flex; }
 
   <div class="field-group">
     <label>Stückelung der Geschäftsanteile</label>
+    <span class="label-hint">1-Euro-Anteile sind flexibel für spätere Übertragungen — Standardempfehlung.</span>
     <div class="radio-group" style="flex-direction:column">
       <label><input type="radio" name="stueckelung" value="1euro"><span>Anteilsnennbetrag jeweils 1&nbsp;EUR</span></label>
       <label><input type="radio" name="stueckelung" value="beteiligung" checked><span>Anteilsnennbetrag jeweils entsprechend der (gesamten) Beteiligung des jeweiligen Gesellschafters</span></label>
@@ -515,6 +561,26 @@ html.kann-teilen .pdf-teilen-btn { display: flex; }
     </div>
   </div>
 
+  <div class="field-group">
+    <label>Sollen Sacheinlagen eingebracht werden (statt Bareinzahlung)?</label>
+    <div class="radio-group">
+      <label><input type="radio" name="sacheinlagen" value="ja" onchange="toggleConditional()"><span>Ja</span></label>
+      <label><input type="radio" name="sacheinlagen" value="nein" onchange="toggleConditional()"><span>Nein</span></label>
+    </div>
+  </div>
+  <div class="conditional" id="cond_sacheinlagen">
+    <div class="field-group">
+      <label>Welche Sacheinlagen sollen eingebracht werden?</label>
+      <span class="label-hint">z.&nbsp;B. Fahrzeuge, Maschinen oder ein bestehendes Einzelunternehmen. Sachgründungen erfordern zusätzliche Unterlagen (u.&nbsp;a. Sachgründungsbericht) — wir beraten Sie dazu.</span>
+      <textarea name="sacheinlagen_details" rows="2" placeholder="z.B. Pkw, amtliches Kennzeichen ..., geschätzter Wert ..."></textarea>
+    </div>
+  </div>
+  <div class="conditional" id="cond_sacheinlagen_ug">
+    <div class="warning-box">
+      <strong>Hinweis:</strong> Bei der UG (haftungsbeschränkt) sind Sacheinlagen gesetzlich ausgeschlossen (§ 5a Abs. 2 GmbHG) — das Stammkapital muss in bar erbracht werden.
+    </div>
+  </div>
+
   <div class="subsection-title">Gesellschaftsvertrag</div>
   <div class="field-group">
     <label>Gesellschaftsvertrag (Satzung)</label>
@@ -530,13 +596,14 @@ html.kann-teilen .pdf-teilen-btn { display: flex; }
   </div>
   <div class="conditional" id="cond_satzung_muster">
     <div class="info-box">
-      Durch das Musterprotokoll können die Gründungskosten gesenkt werden. Das Kostenprivileg greift jedoch nur, wenn die Gesellschaft <strong>maximal drei Gesellschafter</strong> und <strong>exakt einen Geschäftsführer</strong> hat. Nachteil: Es fehlen sinnvolle Regelungen (z.&nbsp;B. für den Tod eines Gesellschafters), und Geschäftsanteile können frei veräußert werden. Empfehlenswert daher meist nur für Eingründungen ohne absehbare weitere Gesellschafter.
+      Das Musterprotokoll ist nur zulässig bei <strong>höchstens drei Gesellschaftern</strong> und <strong>einem Geschäftsführer</strong>, Bargründung und ohne Abweichung vom gesetzlichen Muster (§&nbsp;2 Abs.&nbsp;1a GmbHG). Es ist dafür kostengünstiger. Nachteil: Es fehlen sinnvolle Regelungen (z.&nbsp;B. für den Tod eines Gesellschafters), und Geschäftsanteile können frei veräußert werden. Empfehlenswert daher meist nur für Eingründungen ohne absehbare weitere Gesellschafter.
     </div>
   </div>
   <div class="conditional" id="cond_muster_warnung">
     <div class="warning-box">
-      <strong>Wichtiger Hinweis:</strong> Sie haben das gesetzliche Musterprotokoll gewählt. Bitte beachten Sie, dass eine Gründung mit Musterprotokoll nur bei maximal drei Gesellschaftern und exakt einem Geschäftsführer möglich ist. Prüfen Sie, ob Ihre Angaben im Abschnitt „Gründer" und „Geschäftsführer" damit vereinbar sind.
+      <strong>Wichtiger Hinweis:</strong> Mit dem Musterprotokoll sind nur möglich: höchstens drei Gesellschafter, genau ein Geschäftsführer (von §&nbsp;181 BGB befreit), das Kalenderjahr als Geschäftsjahr, je Gesellschafter ein Geschäftsanteil und eine Bargründung ohne Sacheinlagen. Passt das nicht, wählen Sie bitte „Individuelle Satzung“.
     </div>
+    <div class="warning-box" id="muster_konflikte" aria-live="polite" style="display:none"></div>
   </div>
 
   <div class="field-group">
@@ -592,6 +659,9 @@ html.kann-teilen .pdf-teilen-btn { display: flex; }
       <label><input type="radio" name="anz_fremdgf" value="1" onchange="togglePersonCount('fremdgf')"><span>1</span></label>
       <label><input type="radio" name="anz_fremdgf" value="2" onchange="togglePersonCount('fremdgf')"><span>2</span></label>
     </div>
+  </div>
+  <div class="info-box">
+    Jeder Geschäftsführer gibt im Termin die gesetzliche Versicherung über das Fehlen von Bestellungshindernissen ab (§&nbsp;6 GmbHG) — wir belehren dazu.
   </div>
   <div id="fremdgf_container"></div>
 </div>
@@ -678,7 +748,7 @@ html.kann-teilen .pdf-teilen-btn { display: flex; }
   <div class="subsection-title">Beauftragung</div>
   <div class="field-group">
     <div class="checkbox-group">
-      <label><input type="checkbox" name="beauftragung" required><span>Ich beauftrage den Notar, die Beurkundung der Gründung vorzubereiten. Mir ist bewusst, dass durch die Entwurfserstellung Kosten entstehen, auch wenn es nicht zur Beurkundung kommt.<span class="required">*</span></span></label>
+      <label><input type="checkbox" name="beauftragung" required><span>Ich beauftrage den Notar, die Beurkundung der Gründung vorzubereiten. Mir ist bewusst, dass durch die Entwurfserstellung Kosten entstehen, auch wenn es nicht zur Beurkundung kommt.<span class="required" id="beauftragung_star">*</span></span></label>
     </div>
   </div>
 
@@ -714,13 +784,13 @@ html.kann-teilen .pdf-teilen-btn { display: flex; }
   <div class="field-group">
     <label>
       <input type="checkbox" name="datenschutz" required style="width:auto; margin-right:0.5rem">
-      Ich habe die <a href="https://www.notar-beck-erfurt.de/datenschutz/" target="_blank" style="color:var(--primary)">Datenschutzhinweise</a> gelesen. <span class="required">*</span>
+      Ich habe die <a href="https://www.notar-beck-erfurt.de/datenschutz/" target="_blank" style="color:var(--primary)">Datenschutzhinweise</a> gelesen. Der Direktversand erfolgt technisch über den Dienst formsubmit.co. <span class="required">*</span>
     </label>
   </div>
 
   <div class="btn-row">
     <button type="button" class="btn btn-primary" onclick="submitForm()">📄 PDF erstellen &amp; senden</button>
-    <button type="button" class="btn btn-secondary" onclick="saveForm(); showToast('Gespeichert!', 'success')">&#128190; Zwischenspeichern</button>
+    <button type="button" class="btn btn-secondary" onclick="saveForm(true)">&#128190; Zwischenspeichern</button>
   </div>
 </div>
 
@@ -737,10 +807,10 @@ html.kann-teilen .pdf-teilen-btn { display: flex; }
 <div class="toolbar">
   <div class="toolbar-inner">
     <span class="save-status" id="saveStatus">Nicht gespeichert</span>
-    <div style="display:flex;gap:0.75rem;flex-wrap:wrap">
-      <button type="button" class="btn btn-sm btn-secondary" onclick="saveForm(); showToast('Gespeichert!', 'success')">&#128190; Speichern</button>
-      <button type="button" class="btn btn-sm btn-secondary" onclick="if(confirm('Alle Eingaben löschen?')){try{localStorage.removeItem('gruendung_form')}catch(e){};location.replace(location.pathname)}">&#128465; Zurücksetzen</button>
-      <button type="button" class="btn btn-sm btn-primary" onclick="submitForm()">📄 PDF erstellen &amp; senden</button>
+    <div class="toolbar-knoepfe">
+      <button type="button" class="btn btn-sm btn-secondary" onclick="saveForm(true)">&#128190; <span class="lang">Zwischenspeichern</span><span class="kurz">Speichern</span></button>
+      <button type="button" class="btn btn-sm btn-secondary btn-reset" aria-label="Zurücksetzen" title="Alle Eingaben löschen" onclick="if(confirm('Alle Eingaben löschen?')){try{localStorage.removeItem('gruendung_form')}catch(e){};location.replace(location.pathname)}">&#128465;<span class="lang"> Zurücksetzen</span></button>
+      <button type="button" class="btn btn-sm btn-primary" onclick="submitForm()">&#128196; <span class="lang">PDF erstellen &amp; senden</span><span class="kurz">PDF senden</span></button>
     </div>
   </div>
 </div>
@@ -789,7 +859,13 @@ function generateGruenderBlock(index) {
       <label>Höhe der Beteiligung in Prozent</label>
       <input type="text" name="${prefix}_beteiligung" placeholder="z.B. 50">
     </div>
-    
+
+    <div class="field-group">
+      <label>Übernommener Geschäftsanteil in EUR (Nennbetrag)</label>
+      <span class="label-hint">Die Summe aller Nennbeträge muss dem Stammkapital entsprechen — wenn unklar, leer lassen; wir schlagen eine Aufteilung vor.</span>
+      <input type="text" name="${prefix}_nennbetrag" placeholder="z.B. 12.500">
+    </div>
+
     <!-- Person-Daten -->
     <div id="${prefix}_person_data">
       <div class="field-row">
@@ -798,15 +874,15 @@ function generateGruenderBlock(index) {
           <input type="text" name="${prefix}_anrede" placeholder="z.B. Herr, Frau, Dr.">
         </div>
         <div class="field-group">
-          <label>Vorname(n)</label>
+          <label>Vorname(n)<span class="required">*</span></label>
           <span class="label-hint">Bitte alle Vornamen lt. Ausweisdokument angeben.</span>
-          <input type="text" name="${prefix}_vorname">
+          <input type="text" name="${prefix}_vorname" required>
         </div>
       </div>
       <div class="field-row-3">
         <div class="field-group">
-          <label>Nachname</label>
-          <input type="text" name="${prefix}_nachname">
+          <label>Nachname<span class="required">*</span></label>
+          <input type="text" name="${prefix}_nachname" required>
         </div>
         <div class="field-group">
           <label>Geburtsname (falls abweichend)</label>
@@ -823,7 +899,7 @@ function generateGruenderBlock(index) {
       </div>
       <div class="field-group">
         <label>Familienstand</label>
-        <select name="${prefix}_famstand" onchange="toggleFamstand('${prefix}')">
+        <select name="${prefix}_famstand">
           <option value="">Bitte auswählen</option>
           <option value="ledig">ledig</option>
           <option value="verheiratet">verheiratet</option>
@@ -831,23 +907,6 @@ function generateGruenderBlock(index) {
           <option value="geschieden">geschieden</option>
           <option value="lebenspartnerschaft">in eingetragener Lebenspartnerschaft lebend</option>
         </select>
-      </div>
-      <div class="conditional" id="${prefix}_ehe">
-        <div class="field-group">
-          <label>Es besteht ein Ehevertrag?</label>
-          <div class="radio-group">
-            <label><input type="radio" name="${prefix}_ehevertrag" value="ja"><span>Ja</span></label>
-            <label><input type="radio" name="${prefix}_ehevertrag" value="nein"><span>Nein</span></label>
-          </div>
-        </div>
-        <div class="field-group">
-          <label>Auslandsbezug der Ehe?</label>
-          <span class="label-hint">Insbesondere, wenn ein Ehegatte eine ausländische Staatsangehörigkeit hat oder zum Zeitpunkt der Eheschließung oder danach den gewöhnlichen Aufenthalt im Ausland hatte.</span>
-          <div class="radio-group">
-            <label><input type="radio" name="${prefix}_auslandsbezug" value="ja"><span>Ja</span></label>
-            <label><input type="radio" name="${prefix}_auslandsbezug" value="nein"><span>Nein</span></label>
-          </div>
-        </div>
       </div>
       <div class="field-group">
         <label>Anschrift</label>
@@ -872,8 +931,8 @@ function generateGruenderBlock(index) {
     <!-- Gesellschaft-Daten -->
     <div id="${prefix}_gesellschaft_data" style="display:none">
       <div class="field-group">
-        <label>Name der Gesellschaft</label>
-        <input type="text" name="${prefix}_ges_name">
+        <label>Name der Gesellschaft<span class="required">*</span></label>
+        <input type="text" name="${prefix}_ges_name" required>
       </div>
       <div class="field-group">
         <label>Rechtsform</label>
@@ -907,6 +966,16 @@ function generateGruenderBlock(index) {
           <label>Registernummer</label>
           <input type="text" name="${prefix}_ges_registernummer" placeholder="z.B. HRB 12345">
         </div>
+      </div>
+      <div class="field-group">
+        <label>Wirtschaftlich Berechtigte der Gesellschafter-Gesellschaft (Name, Geburtsdatum — natürliche Personen mit mehr als 25&nbsp;% Beteiligung)</label>
+        <span class="label-hint">Pflichtangabe nach dem Geldwäschegesetz.</span>
+        <textarea name="${prefix}_ges_wirtschaftlich_berechtigte" rows="2" placeholder="z.B. Max Mustermann, geb. 01.01.1980, 60 %"></textarea>
+      </div>
+      <div class="field-group">
+        <label>Wer handelt bei der Beurkundung für die Gesellschaft (Name, Funktion)?</label>
+        <span class="label-hint">Bitte Vertretungsnachweis (Handelsregisterauszug/Vollmacht) bereithalten.</span>
+        <input type="text" name="${prefix}_ges_handelnd" placeholder="z.B. Erika Musterfrau, Geschäftsführerin">
       </div>
     </div>
     
@@ -950,7 +1019,8 @@ function generateGruenderBlock(index) {
     </div>
     
     <!-- GwG-Angaben -->
-    <div class="subsection-title" style="font-size:1rem;margin-top:1.5rem">Weitere Angaben (GwG)</div>
+    <div class="subsection-title" style="font-size:1rem;margin-top:1.5rem">Weitere Angaben (Geldwäschegesetz und Beurkundung)</div>
+    <div class="label-hint" style="margin:-0.5rem 0 0.9rem">Diese Angaben sind gesetzlich vorgeschrieben (Geldwäschegesetz) bzw. helfen uns bei der Vorbereitung des Termins.</div>
     <div class="field-group">
       <label>Dolmetscher erforderlich?</label>
       <span class="label-hint">Erforderlich, wenn der Beteiligte der deutschen Sprache nicht hinreichend mächtig ist.</span>
@@ -1012,15 +1082,15 @@ function generateFremdgfBlock(index) {
         <input type="text" name="${prefix}_anrede" placeholder="z.B. Herr, Frau, Dr.">
       </div>
       <div class="field-group">
-        <label>Vorname(n)</label>
+        <label>Vorname(n)<span class="required">*</span></label>
         <span class="label-hint">Alle Vornamen lt. Ausweisdokument.</span>
-        <input type="text" name="${prefix}_vorname">
+        <input type="text" name="${prefix}_vorname" required>
       </div>
     </div>
     <div class="field-row-3">
       <div class="field-group">
-        <label>Nachname</label>
-        <input type="text" name="${prefix}_nachname">
+        <label>Nachname<span class="required">*</span></label>
+        <input type="text" name="${prefix}_nachname" required>
       </div>
       <div class="field-group">
         <label>Geburtsname (falls abweichend)</label>
@@ -1075,9 +1145,10 @@ function generateFremdgfBlock(index) {
 // ============================================================
 // RENDER PERSON BLOCKS
 // ============================================================
-function togglePersonCount(type) {
+function togglePersonCount(type, ohneRueckfrage) {
   const count = parseInt(document.querySelector(`input[name="anz_${type}"]:checked`)?.value || (type === 'fremdgf' ? '0' : '1'));
   const container = document.getElementById(`${type}_container`);
+  if (!ohneRueckfrage && !entfernenBestaetigt(container, count, `anz_${type}`)) return;
   // Save current field data before clearing
   const saved = {};
   container.querySelectorAll('input, select, textarea').forEach(el => {
@@ -1108,7 +1179,6 @@ function togglePersonCount(type) {
     const prefix = type === 'gruender' ? `gr_${i}` : `fgf_${i}`;
     if (type === 'gruender') {
       toggleGruenderArt(prefix);
-      toggleFamstand(prefix);
       toggleDolmetscher(prefix);
       toggleEinschraenkung(prefix);
       toggleGfDetails(prefix);
@@ -1127,12 +1197,6 @@ function toggleGruenderArt(prefix) {
 function toggleGfDetails(prefix) {
   const val = document.querySelector(`input[name="${prefix}_gf"]:checked`)?.value;
   toggle(`${prefix}_gf_details`, val === 'ja');
-}
-
-function toggleFamstand(prefix) {
-  const val = document.querySelector(`[name="${prefix}_famstand"]`)?.value;
-  const show = val === 'verheiratet' || val === 'lebenspartnerschaft';
-  toggle(`${prefix}_ehe`, show);
 }
 
 function toggleDolmetscher(prefix) {
@@ -1157,7 +1221,7 @@ function toggleConditional() {
   const hint = document.getElementById('stammkapital_hint');
   if (hint) {
     hint.textContent = rechtsform === 'ug' 
-      ? 'Bei der UG ist auch ein niedrigeres Stammkapital als 25.000 Euro möglich. Es sollte mindestens 500 Euro, besser 2.000 Euro betragen.'
+      ? 'Bei der UG beträgt das Stammkapital 1 bis 24.999 Euro. Es sollte mindestens 500 Euro, besser 2.000 Euro betragen.'
       : 'Bei der GmbH mindestens 25.000 Euro. Ein höheres Stammkapital signalisiert besondere Seriosität.';
   }
   
@@ -1172,6 +1236,11 @@ function toggleConditional() {
     if (einlageHalb) { einlageHalb.disabled = false; einlageHalb.closest('label').style.opacity = '1'; }
     toggle('cond_einlage_ug_hinweis', false);
   }
+
+  // Sacheinlagen
+  const sacheinlagen = document.querySelector('input[name="sacheinlagen"]:checked')?.value;
+  toggle('cond_sacheinlagen', sacheinlagen === 'ja');
+  toggle('cond_sacheinlagen_ug', sacheinlagen === 'ja' && rechtsform === 'ug');
 
   // Satzung
   const satzung = document.querySelector('input[name="satzung"]:checked')?.value;
@@ -1194,6 +1263,15 @@ function toggleConditional() {
   // Terminwunsch
   const termin = document.querySelector('input[name="terminwunsch"]:checked')?.value;
   toggle('cond_terminwunsch', termin === 'termin');
+
+  // Nur Vorabinformation: die kostenpflichtige Beauftragung ist dann keine Pflicht
+  const beauftragung = document.querySelector('input[name="beauftragung"]');
+  if (beauftragung) {
+    beauftragung.required = termin !== 'kein';
+    const stern = document.getElementById('beauftragung_star');
+    if (stern) stern.style.display = beauftragung.required ? '' : 'none';
+  }
+  musterKonflikteAnzeigen();
 }
 
 // ============================================================
@@ -1224,7 +1302,7 @@ document.querySelectorAll('.form-section').forEach(s => observer.observe(s));
 // ============================================================
 // SAVE / LOAD (localStorage)
 // ============================================================
-function saveForm() {
+function saveForm(meldung) {
   const form = document.getElementById('mainForm');
   const data = {};
   // Save person counts
@@ -1240,6 +1318,7 @@ function saveForm() {
       data[el.name] = el.value;
     }
   });
+  data._savedAt = new Date().toISOString();
   try {
     localStorage.setItem('gruendung_form', JSON.stringify(data));
   } catch(e) {
@@ -1247,8 +1326,9 @@ function saveForm() {
     return;
   }
   const status = document.getElementById('saveStatus');
-  status.textContent = 'Gespeichert um ' + new Date().toLocaleTimeString('de-DE');
+  status.textContent = 'Zuletzt gespeichert um ' + new Date().toLocaleTimeString('de-DE');
   status.classList.add('saved');
+  if (meldung) showToast('Ihre Eingaben wurden zwischengespeichert.', 'success');
 }
 
 function loadForm(options = {}) {
@@ -1277,12 +1357,16 @@ function loadForm(options = {}) {
     // Restore famstand, dolmetscher, etc.
     const anzGr = parseInt(data._anz_gruender || '1');
     for (let i = 1; i <= anzGr; i++) {
-      toggleFamstand(`gr_${i}`);
       toggleDolmetscher(`gr_${i}`);
       toggleEinschraenkung(`gr_${i}`);
       toggleGfDetails(`gr_${i}`);
       toggleGruenderArt(`gr_${i}`);
     }
+    // Leiste zeigt den wiederhergestellten Stand statt „Nicht gespeichert“
+    const status = document.getElementById('saveStatus');
+    const d = data._savedAt ? new Date(data._savedAt) : null;
+    status.textContent = d ? '✓ Wiederhergestellt vom ' + d.toLocaleDateString('de-DE') + ' ' + d.toLocaleTimeString('de-DE') : '✓ Wiederhergestellt';
+    status.classList.add('saved');
   } catch(e) {
     // load error ignored
   }
@@ -1336,14 +1420,17 @@ async function generatePDF() {
   return buildPDF();
 }
 
+// Werte für das PDF: nur sichtbare Felder (G4), Auswahllisten als Text statt Rohwert
 function getVal(name) {
   const el = document.querySelector(`[name="${name}"]`);
-  return (el && el.type === 'date' && /^\d{4}-\d{2}-\d{2}$/.test(el.value)) ? el.value.split('-').reverse().join('.') : (el ? el.value.trim() : '');
+  if (!el || !FormularGemeinsam.feldIstSichtbar(el)) return '';
+  if (el.tagName === 'SELECT') return el.selectedIndex > 0 && el.value ? el.options[el.selectedIndex].text.trim() : '';
+  return (el.type === 'date' && /^\d{4}-\d{2}-\d{2}$/.test(el.value)) ? el.value.split('-').reverse().join('.') : el.value.trim();
 }
 
 function getRadio(name) {
   const el = document.querySelector(`input[name="${name}"]:checked`);
-  if (!el) return '';
+  if (!el || !FormularGemeinsam.feldIstSichtbar(el)) return '';
   // Lesbaren Text aus Label/Span bevorzugen, Fallback auf value
   const label = el.closest('label');
   if (label) {
@@ -1358,12 +1445,14 @@ function getRadio(name) {
 
 function getChecked(name) {
   const el = document.querySelector(`input[name="${name}"]`);
-  return el ? el.checked : false;
+  return el ? el.checked && FormularGemeinsam.feldIstSichtbar(el) : false;
 }
 
 async function buildPDF() {
   const { jsPDF } = window.jspdf || window;
   const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+  // Ł, č, ş … sonst zerstörte Zeilen im PDF (G5)
+  FormularGemeinsam.pdfSchriftSicher(doc);
   const pageW = doc.internal.pageSize.getWidth();
   const pageH = doc.internal.pageSize.getHeight();
   const marginL = 18, marginR = 18;
@@ -1407,18 +1496,42 @@ async function buildPDF() {
     y += 10;
   }
   
+  // Wert zeilenweise ausgeben (G6): Passt eine Zeile nicht mehr auf die Seite,
+  // geht es auf der nächsten weiter – nichts gerät in die Fußzeile.
   function addField(label, value) {
     if (!value && value !== 0) return;
-    checkPage(8);
-    doc.setFont('helvetica', 'normal');
+    const zeile = 4.5;
+    doc.setFont('helvetica', 'bold');
     doc.setFontSize(8);
+    const lines = doc.splitTextToSize(String(value), contentW - 50);
+    // Kurze Angaben bleiben zusammen, lange werden zeilenweise umbrochen
+    checkPage(lines.length <= 4 ? Math.max(6, lines.length * zeile) + 2 : 8);
+    const startY = y;
+    let umbruch = false;
+    doc.setFont('helvetica', 'normal');
     doc.setTextColor(...cMuted);
     doc.text(label, marginL, y + 3.5);
-    doc.setTextColor(...cText);
-    doc.setFont('helvetica', 'bold');
-    const lines = doc.splitTextToSize(String(value), contentW - 50);
-    doc.text(lines, marginL + 50, y + 3.5);
-    y += Math.max(6, lines.length * 4.5);
+    let ly = y + 3.5;
+    lines.forEach((line, i) => {
+      if (i > 0) {
+        ly += zeile;
+        if (ly > pageH - 20) {
+          doc.addPage();
+          y = 15;
+          ly = y + 3.5;
+          umbruch = true;
+          doc.setFont('helvetica', 'normal');
+          doc.setFontSize(8);
+          doc.setTextColor(...cMuted);
+          doc.text(label + ' (Forts.)', marginL, ly);
+        }
+      }
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(8);
+      doc.setTextColor(...cText);
+      doc.text(line, marginL + 50, ly);
+    });
+    y = umbruch ? ly + 1 : Math.max(startY + 6, ly + 1);
   }
   
   // Header
@@ -1446,6 +1559,7 @@ async function buildPDF() {
   // Section I
   addTitle('I. Angaben zur Gesellschaft');
   addField('Firma', getVal('firma'));
+  addField('Alternativer Firmenname', getVal('firma_alternative'));
   addField('Rechtsform', getRadio('rechtsform'));
   addField('Sitz', getVal('sitz'));
   addField('Geschäftsanschrift', [getVal('geschaeftsanschrift'), getVal('geschaeftsanschrift_plz'), getVal('geschaeftsanschrift_ort')].filter(Boolean).join(', '));
@@ -1454,6 +1568,10 @@ async function buildPDF() {
   addField('Stammkapital', getVal('stammkapital') ? getVal('stammkapital') + ' EUR' : '');
   addField('Stückelung', getRadio('stueckelung'));
   addField('Einlage', getRadio('einlage_hoehe'));
+  addField('Sacheinlagen', getRadio('sacheinlagen'));
+  if (document.querySelector('input[name="sacheinlagen"]:checked')?.value === 'ja') {
+    addField('Sacheinlagen-Details', getVal('sacheinlagen_details'));
+  }
   addField('Satzung', getRadio('satzung'));
   addField('Geschäftsjahr', getRadio('geschaeftsjahr'));
   if (document.querySelector('input[name="geschaeftsjahr"]:checked')?.value === 'abweichend') {
@@ -1470,24 +1588,22 @@ async function buildPDF() {
     const art = document.querySelector(`input[name="${p}_art"]:checked`)?.value;
     addField('Art', art === 'gesellschaft' ? 'Gesellschaft' : 'Natürliche Person');
     addField('Beteiligung', getVal(`${p}_beteiligung`) ? getVal(`${p}_beteiligung`) + ' %' : '');
-    
+    addField('Geschäftsanteil (Nennbetrag)', getVal(`${p}_nennbetrag`) ? getVal(`${p}_nennbetrag`) + ' EUR' : '');
+
     if (art === 'gesellschaft') {
       addField('Gesellschaft', getVal(`${p}_ges_name`));
       addField('Rechtsform', getVal(`${p}_ges_rechtsform`));
       addField('Sitz', getVal(`${p}_ges_sitz`));
       addField('Registergericht', getVal(`${p}_ges_registergericht`));
       addField('Registernummer', getVal(`${p}_ges_registernummer`));
+      addField('Wirtschaftl. Berechtigte', getVal(`${p}_ges_wirtschaftlich_berechtigte`));
+      addField('Handelnd bei Beurkundung', getVal(`${p}_ges_handelnd`));
     } else {
       addField('Name', [getVal(`${p}_anrede`), getVal(`${p}_vorname`), getVal(`${p}_nachname`)].filter(Boolean).join(' '));
       addField('Geburtsname', getVal(`${p}_geburtsname`));
       addField('Geburtsdatum', getVal(`${p}_geburtsdatum`));
       addField('Staatsangehörigkeit', getVal(`${p}_staat`));
       addField('Familienstand', getVal(`${p}_famstand`));
-      const famstandVal = document.querySelector(`[name="${p}_famstand"]`)?.value;
-      if (famstandVal === 'verheiratet' || famstandVal === 'lebenspartnerschaft') {
-        addField('Ehevertrag', getRadio(`${p}_ehevertrag`));
-        addField('Auslandsbezug der Ehe', getRadio(`${p}_auslandsbezug`));
-      }
       addField('Anschrift', [getVal(`${p}_anschrift`), getVal(`${p}_plz`), getVal(`${p}_ort`), getVal(`${p}_land`)].filter(Boolean).join(', '));
     }
     addField('E-Mail', getVal(`${p}_email`));
@@ -1570,7 +1686,7 @@ async function buildPDF() {
     doc.text(`Seite ${p} von ${totalPages}`, pageW - marginR, pageH - 10, { align: 'right' });
   }
   
-  const pdfFileName = 'Gruendung_GmbH_UG_Beck_' + new Date().toISOString().slice(0,10) + '.pdf';
+  const pdfFileName = 'Gruendung_GmbH_UG_Beck_' + new Date().toLocaleDateString('sv-SE') + '.pdf';
 
   try {
     const pdfBlob = doc.output('blob');
@@ -1596,8 +1712,94 @@ async function buildPDF() {
 }
 
 // ============================================================
+// PRÜFREGELN Stammkapital (§ 5, § 5a GmbHG) und Musterprotokoll (§ 2 Abs. 1a GmbHG)
+// ============================================================
+// „25.000“, „25000“, „25.000,00 €“ → Zahl; Unlesbares → NaN
+function euroBetrag(text) {
+  const s = String(text || '').replace(/€|euro|eur/gi, '').replace(/\s/g, '');
+  if (/^\d{1,3}(\.\d{3})*(,\d+)?$/.test(s) || /^\d+(,\d+)?$/.test(s)) return parseFloat(s.replace(/\./g, '').replace(',', '.'));
+  if (/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(s)) return parseFloat(s.replace(/,/g, ''));
+  return NaN;
+}
+
+function stammkapitalFehler() {
+  const rechtsform = document.querySelector('input[name="rechtsform"]:checked')?.value;
+  const roh = document.querySelector('[name="stammkapital"]')?.value || '';
+  if (!roh.trim()) return '';   // leer: meldet die Pflichtfeldprüfung
+  const betrag = euroBetrag(roh);
+  if (isNaN(betrag)) return 'Bitte geben Sie das Stammkapital als Betrag in Euro an (z. B. 25.000).';
+  if (rechtsform === 'ug') {
+    if (betrag < 1) return 'Bei der UG (haftungsbeschränkt) beträgt das Stammkapital mindestens 1 Euro.';
+    if (betrag >= 25000) return 'Ab 25.000 Euro Stammkapital ist eine GmbH zu gründen. Bitte wählen Sie die Rechtsform „GmbH“ oder ein Stammkapital bis 24.999 Euro.';
+  } else if (betrag < 25000) {
+    return 'Bei der GmbH beträgt das Stammkapital mindestens 25.000 Euro. Für ein geringeres Stammkapital wählen Sie bitte „UG (haftungsbeschränkt)“.';
+  }
+  return '';
+}
+
+// Gründe, aus denen das Musterprotokoll nach den Angaben nicht in Betracht kommt
+function musterprotokollKonflikte() {
+  const wert = n => document.querySelector(`input[name="${n}"]:checked`)?.value;
+  const gruender = parseInt(wert('anz_gruender') || '1', 10);
+  const fremd = parseInt(wert('anz_fremdgf') || '0', 10);
+  const k = [];
+  if (gruender > 3) k.push('mehr als drei Gesellschafter');
+  let gf = fremd;
+  let ohne181 = false;
+  for (let i = 1; i <= gruender; i++) {
+    if (wert(`gr_${i}_gf`) === 'ja') {
+      gf++;
+      if (wert(`gr_${i}_181`) === 'nein') ohne181 = true;
+    }
+  }
+  for (let i = 1; i <= fremd; i++) {
+    if (wert(`fgf_${i}_181`) === 'nein') ohne181 = true;
+  }
+  if (gf > 1) k.push('mehr als ein Geschäftsführer');
+  if (ohne181) k.push('Geschäftsführer ohne Befreiung von § 181 BGB');
+  if (wert('geschaeftsjahr') === 'abweichend') k.push('abweichendes Geschäftsjahr');
+  if (wert('stueckelung') === '1euro') k.push('mehr als ein Geschäftsanteil je Gesellschafter (Stückelung zu 1 Euro)');
+  if (wert('sacheinlagen') === 'ja') k.push('Sacheinlage (zulässig ist nur die Bargründung)');
+  return k;
+}
+
+// Hinweis im Formular: was nach den bisherigen Angaben nicht passt
+function musterKonflikteAnzeigen() {
+  const box = document.getElementById('muster_konflikte');
+  if (!box) return;
+  const muster = document.querySelector('input[name="satzung"]:checked')?.value === 'musterprotokoll';
+  const k = muster ? musterprotokollKonflikte() : [];
+  box.textContent = '';
+  box.style.display = k.length ? '' : 'none';
+  if (!k.length) return;
+  const kopf = document.createElement('strong');
+  kopf.textContent = 'Nach Ihren bisherigen Angaben passt das Musterprotokoll nicht:';
+  const liste = document.createElement('ul');
+  liste.style.margin = '0.4rem 0 0.4rem 1.2rem';
+  k.forEach(t => { const li = document.createElement('li'); li.textContent = t; liste.appendChild(li); });
+  const rat = document.createElement('div');
+  rat.textContent = 'Bitte wählen Sie „Individuelle Satzung“ oder passen Sie die Angaben an.';
+  box.append(kopf, liste, rat);
+}
+
+// ============================================================
 // SUBMIT FORM (Email)
 // ============================================================
+function getFieldLabelText(f) {
+  let label = null;
+  if (f.type === 'checkbox' || f.type === 'radio') label = f.closest('label');
+  if (!label) {
+    const fg = f.closest('.field-group');
+    if (fg) label = fg.querySelector('label');
+  }
+  if (!label) return '';
+  const clone = label.cloneNode(true);
+  clone.querySelectorAll('.label-hint, .required, input, select, textarea').forEach(el => el.remove());
+  let text = clone.textContent.replace(/\s+/g, ' ').trim();
+  if (text.length > 80) text = text.slice(0, 77) + '…';
+  return text;
+}
+
 async function submitForm() {
   // Doppelklick-Schutz
   const submitBtns = document.querySelectorAll('[onclick="submitForm()"]');
@@ -1605,24 +1807,39 @@ async function submitForm() {
   submitBtns.forEach(b => b.disabled = true);
 
   const form = document.getElementById('mainForm');
-  const requiredFields = form.querySelectorAll('[required]');
-  let valid = true;
-  let firstInvalid = null;
-  requiredFields.forEach(f => {
-    if (!f.value || (f.type === 'checkbox' && !f.checked)) {
-      f.style.borderColor = 'var(--error)';
-      if (!firstInvalid) firstInvalid = f;
-      valid = false;
-    } else {
-      f.style.borderColor = '';
-    }
-  });
-  if (!valid) {
-    showToast('Bitte füllen Sie alle Pflichtfelder aus.', 'error');
-    if (firstInvalid) firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  // Pflichtfelder: nur Sichtbares, E-Mail-Format, Meldung nennt das Feld (G1, G2)
+  const p = FormularGemeinsam.pflichtfelderPruefen(form);
+  if (!p.ok) { showToast(pflichtMeldung(p), 'error'); submitBtns.forEach(b => b.disabled = false); return; }
+
+  // Stammkapital: GmbH mindestens 25.000 €, UG 1 bis 24.999 €
+  const kapitalFehler = stammkapitalFehler();
+  if (kapitalFehler) {
+    const feld = document.querySelector('[name="stammkapital"]');
+    feld.style.borderColor = 'var(--error)';
+    feld.setAttribute('aria-invalid', 'true');
+    feld.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    showToast(kapitalFehler, 'error');
     submitBtns.forEach(b => b.disabled = false);
     return;
   }
+
+  // Musterprotokoll nur in den Grenzen des § 2 Abs. 1a GmbHG – sonst blockieren
+  if (document.querySelector('input[name="satzung"]:checked')?.value === 'musterprotokoll') {
+    const konflikte = musterprotokollKonflikte();
+    if (konflikte.length) {
+      musterKonflikteAnzeigen();
+      document.getElementById('cond_muster_warnung')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      showToast('Musterprotokoll nicht möglich: ' + konflikte.join('; ') + '. Bitte wählen Sie „Individuelle Satzung“ oder passen Sie die Angaben an.', 'error');
+      submitBtns.forEach(b => b.disabled = false);
+      return;
+    }
+  }
+
+  // Hinweis (nicht blockierend): Entwurfsversand per E-Mail ohne E-Mail-Einverständnis
+  if (document.querySelector('input[name="versand"]:checked')?.value === 'email' && !document.querySelector('input[name="email_einverstaendnis"]')?.checked) {
+    showToast('Hinweis: Sie wünschen den Entwurfsversand per E-Mail, haben aber das E-Mail-Einverständnis nicht angehakt. Wir sprechen Sie ggf. darauf an.');
+  }
+
   saveForm();
   let pdfOk = false;
   try {
@@ -1797,6 +2014,8 @@ function showSubmitConfirmation() {
       if (arrow) arrow.style.transform = details.open ? 'rotate(90deg)' : '';
     });
   }
+  // Rolle, Fokus im Dialog, Escape schließt (G10)
+  FormularGemeinsam.dialogZugaenglich(overlay, closeOverlay);
 }
 
 function downloadPdfManual(btn) {
@@ -1917,6 +2136,102 @@ async function teilePdf(btn) {
   }
 }
 
+// ============================================================
+// BEZEICHNUNGEN für Mail und Pflichtfeldmeldung (G1, G3)
+// Blocktitel + Beschriftung ohne Hinweistext. vendor/formular-gemeinsam.js
+// nimmt den ganzen Beschriftungstext samt Hinweis und ohne Blocktitel.
+// ============================================================
+const MAIL_NAMEN = {
+  datenschutz: 'Datenschutzhinweise gelesen',
+  beauftragung: 'Beauftragung',
+  email_einverstaendnis: 'E-Mail-Kommunikation'
+};
+
+function textOhneHinweis(node) {
+  const c = node.cloneNode(true);
+  c.querySelectorAll('.label-hint, .required, input, select, textarea').forEach(n => n.remove());
+  return c.textContent.replace(/\s+/g, ' ').trim();
+}
+
+function blockTitel(el) {
+  const block = el.closest('.person-block, .anteil-row');
+  if (!block) return '';
+  const t = block.querySelector('.person-block-title') || block.firstElementChild;
+  return t ? t.textContent.replace(/\s+/g, ' ').trim() : '';
+}
+
+function feldTitel(el) {
+  let text = MAIL_NAMEN[el.name] || '';
+  const grp = el.closest('.field-group');
+  if (!text && grp) {
+    const lab = Array.from(grp.children).find(n => n.tagName === 'LABEL' && !n.querySelector('input, select, textarea'));
+    if (lab) text = textOhneHinweis(lab);
+    // Gruppe ohne eigene Beschriftung: Zwischenüberschrift davor
+    let vor = grp.previousElementSibling;
+    while (!text && vor && !vor.classList.contains('field-group')) {
+      if (vor.classList.contains('subsection-title')) text = textOhneHinweis(vor);
+      vor = vor.previousElementSibling;
+    }
+  }
+  if (!text) text = FormularGemeinsam.feldBezeichnung(el) || el.name;
+  if (text.length > 80) text = text.slice(0, 77).trimEnd() + '…';
+  const titel = blockTitel(el);
+  return titel ? titel + ': ' + text : text;
+}
+
+// Eindeutige Schlüssel für die Mail; Kästchen einer Gruppe teilen sich einen
+function mailBezeichner() {
+  const vergeben = new Map();
+  return el => {
+    let key = feldTitel(el);
+    const gruppe = el.type === 'checkbox' ? el.closest('.checkbox-group') : null;
+    const bisher = vergeben.get(key);
+    if (bisher && bisher.name !== el.name && !(gruppe && bisher.gruppe === gruppe)) {
+      let n = 2;
+      while (vergeben.has(key + ' (' + n + ')')) n++;
+      key = key + ' (' + n + ')';
+    }
+    vergeben.set(key, { name: el.name, gruppe });
+    return key;
+  };
+}
+
+// Pflichtfeldmeldung mit Blocktitel („Gründer 2: Vorname(n)“)
+function pflichtMeldung(p) {
+  if (!p.erstes) return p.meldung;
+  const name = feldTitel(p.erstes);
+  return name ? p.meldung.replace(/„[^“]*“/, '„' + name + '“') : p.meldung;
+}
+
+// Wer hat ausgefüllt? Sonst die erste Partei (Betreff und Feld „Absender“)
+function versandAbsender() {
+  const v = n => {
+    const el = document.querySelector(`[name="${n}"]`);
+    return el && FormularGemeinsam.feldIstSichtbar(el) ? el.value.trim() : '';
+  };
+  return v('auftraggeber_name') || [v('gr_1_vorname'), v('gr_1_nachname')].filter(Boolean).join(' ') || v('gr_1_ges_name');
+}
+
+// Vor dem Entfernen befüllter Personenblöcke nachfragen (G7).
+// Liefert false, wenn abgebrochen wird; dann ist die alte Zahl wieder gewählt.
+function entfernenBestaetigt(container, neueZahl, zahlName) {
+  const bloecke = Array.from(container.querySelectorAll(':scope > .person-block'));
+  if (neueZahl >= bloecke.length) return true;
+  const entfallend = bloecke.slice(neueZahl);
+  if (!FormularGemeinsam.bloeckeHabenDaten(entfallend)) return true;
+  const namen = entfallend.map(b => (b.querySelector('.person-block-title')?.textContent || '').trim()).filter(Boolean);
+  const liste = namen.length > 1 ? namen.slice(0, -1).join(', ') + ' und ' + namen[namen.length - 1] : (namen[0] || 'den entfallenden Personen');
+  if (confirm('Die Angaben zu ' + liste + ' werden entfernt. Fortfahren?')) return true;
+  const alt = document.querySelector(`input[name="${zahlName}"][value="${bloecke.length}"]`);
+  if (alt) alt.checked = true;
+  return false;
+}
+
+// ============================================================
+// VERSAND über vendor/formular-gemeinsam.js: FormData mit allen sichtbaren
+// Feldern und dem PDF im Feld 'attachment'. Ob der Eingang bestätigt ist,
+// hängt vom Versandweg ab (bestaetigt); die Meldungen sagen es ehrlich.
+// ============================================================
 function sendDirectUpload(btn) {
   const statusDiv = document.getElementById('uploadStatus');
 
@@ -1928,39 +2243,24 @@ function sendDirectUpload(btn) {
   btn.querySelector('.sendSub').textContent = 'Bitte warten, Daten werden übermittelt';
 
   const form = document.getElementById('mainForm');
-  const fields = {};
-  const inputs = form.querySelectorAll('input, select, textarea');
-  inputs.forEach(el => {
-    if (!el.name || el.name.startsWith('_')) return;
-    if (el.type === 'radio' && !el.checked) return;
-    if (el.type === 'checkbox' && !el.checked) return;
-    if (!el.value || el.value.trim() === '') return;
-    // Felder in versteckten Abschnitten nicht mitsenden (z.B. GF-Defaults, Gründertyp-Wechsel)
-    const conditionalParent = el.closest('.conditional');
-    if (conditionalParent && !conditionalParent.classList.contains('visible')) return;
-    const hiddenParent = el.closest('[style*="display: none"], [style*="display:none"]');
-    if (hiddenParent) return;
-    const readable = el.name.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
-    let val = (el.type === 'date' && /^\d{4}-\d{2}-\d{2}$/.test(el.value)) ? el.value.split('-').reverse().join('.') : el.value;
-    if (el.type === 'select-one' && el.selectedIndex > 0) val = el.options[el.selectedIndex].text;
-    if (el.type === 'radio') { const span = el.parentElement?.querySelector('span'); if (span) val = span.textContent; }
-    fields[readable] = val;
-  });
+  // Nur sichtbare, ausgefüllte Felder mit lesbaren Bezeichnungen (G3)
+  const fields = FormularGemeinsam.sichtbareFelder(form, mailBezeichner());
 
-  const absenderName = getVal('auftraggeber_name') || 'Mandant';
+  const absenderName = versandAbsender() || 'Mandant';
 
-  // Formsubmit.co – Daten als multipart/form-data senden (nur so werden Dateianhänge unterstützt)
   const formData = new FormData();
   formData.append('_subject', 'Unternehmensgründung GmbH/UG – Formulardaten von ' + absenderName);
   formData.append('_template', 'table');
   formData.append('_captcha', 'false');
-  formData.append('_replyto', (document.querySelector('[name="auftraggeber_email"]') || document.querySelector('[name$="_email"]') || {}).value || '');
+  // Antwortadresse nur, wenn sie gültig ist
+  const antwortAn = String(document.querySelector('[name="auftraggeber_email"]')?.value || '').trim();
+  if (FormularGemeinsam.emailGueltig(antwortAn)) formData.append('_replyto', antwortAn);
   formData.append('Absender', absenderName);
   formData.append('Formular', 'Unternehmensgründung GmbH/UG');
   formData.append('Eingangsdatum', new Date().toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }));
   Object.entries(fields).forEach(([key, val]) => formData.append(key, val));
 
-  // PDF als echten Dateianhang mitsenden, falls vorhanden
+  // PDF als echten Dateianhang mitsenden
   if (window.__lastPdfBlob) {
     const pdfFile = new File([window.__lastPdfBlob], window.__lastPdfFileName || 'Gruendung_GmbH_UG.pdf', { type: 'application/pdf' });
     formData.append('attachment', pdfFile);
@@ -1968,32 +2268,16 @@ function sendDirectUpload(btn) {
     formData.append('Hinweis', 'PDF konnte nicht erzeugt werden – nur Formulardaten übermittelt.');
   }
 
-  fetchMitZeitlimit('https://formsubmit.co/ajax/info@notar-beck-erfurt.de', {
-    method: 'POST',
-    headers: {
-      'Accept': 'application/json'
-    },
-    body: formData
-  }, () => versandLangsamHinweis(btn))
-  .then(response => {
-    // Robust gegen Nicht-JSON-Antworten (z. B. HTML-Fehlerseite bei Rate-Limit/Wartung)
-    return response.text().then(text => {
-      let data;
-      try {
-        data = JSON.parse(text);
-      } catch (e) {
-        data = { success: 'false', message: response.ok ? 'Unerwartete Antwort vom Server' : ('Server-Fehler ' + response.status) };
-      }
-      return { status: response.status, ok: response.ok, data };
-    });
-  })
-  .then(({ status, ok, data }) => {
+  FormularGemeinsam.versendeFormular(formData, () => versandLangsamHinweis(btn))
+  .then(({ status, ok, data, bestaetigt }) => {
     if (data.success === 'true' || data.success === true) {
       btn.style.background = '#1b5e20';
       btn.style.cursor = 'default';
       btn.querySelector('.sendIcon').textContent = '✅';
-      btn.querySelector('.sendLabel').textContent = 'Erfolgreich gesendet!';
-      btn.querySelector('.sendSub').textContent = 'Ihre Formulardaten wurden an die Kanzlei übermittelt';
+      btn.querySelector('.sendLabel').textContent = bestaetigt ? 'Erfolgreich gesendet!' : 'Abgeschickt';
+      btn.querySelector('.sendSub').textContent = bestaetigt
+        ? 'Ihre Angaben sind bei der Kanzlei eingegangen'
+        : 'Ihre Angaben wurden an die Kanzlei abgeschickt';
       btn.onmouseover = null;
       btn.onmouseout = null;
 
@@ -2001,17 +2285,17 @@ function sendDirectUpload(btn) {
       statusDiv.style.background = '#e8f5e9';
       statusDiv.style.border = '1px solid #a5d6a7';
       statusDiv.style.color = '#1b5e20';
-      statusDiv.innerHTML = '<strong>✓ Ihre Daten wurden erfolgreich übermittelt.</strong><br>Sie können das PDF zusätzlich über „PDF auf Gerät speichern" herunterladen. Wir melden uns zeitnah bei Ihnen. Vielen Dank!';
+      statusDiv.innerHTML = FormularGemeinsam.versandErfolgHtml({ bestaetigt }, !!window.__lastPdfBlob);
 
-      showToast('Formulardaten wurden erfolgreich an die Kanzlei gesendet!', 'success');
+      showToast(bestaetigt ? 'Ihre Angaben sind bei der Kanzlei eingegangen.' : 'Ihre Angaben wurden abgeschickt.', 'success');
     } else {
-      const msg = data.message || JSON.stringify(data);
-      throw new Error(msg);
+      throw new Error(data.message || JSON.stringify(data));
     }
   })
   .catch(error => {
     btn.disabled = false;
     btn.style.background = '#2e7d32';
+    btn.style.color = 'white';
     btn.style.cursor = 'pointer';
     btn.querySelector('.sendIcon').textContent = '🚀';
     btn.querySelector('.sendLabel').textContent = 'Erneut versuchen';
@@ -2029,19 +2313,18 @@ function sendDirectUpload(btn) {
     // Ausweich-Bereich automatisch aufklappen, damit die E-Mail-Alternative sofort sichtbar ist
     const altDetails = document.querySelector('#submitOverlay details');
     if (altDetails) altDetails.open = true;
-    const isNetworkBlock = istVersandUnklar(error);
-    if (errMsg.toLowerCase().includes('confirm') || errMsg.toLowerCase().includes('activate') || errMsg.toLowerCase().includes('verify')) {
+    if (errLc.includes('confirm') || errLc.includes('activate') || errLc.includes('verify')) {
       statusDiv.innerHTML = '📧 <strong>Bitte E-Mail-Adresse bestätigen:</strong> Eine Bestätigungsmail wurde an die Kanzlei gesendet. Nach Bestätigung funktioniert die Übermittlung. Bitte versuchen Sie es danach erneut.';
-    } else if (isNetworkBlock) {
+    } else if (istVersandUnklar(error)) {
+      // Zeitüberschreitung/Verbindungsabbruch: Eingang offen
       statusDiv.innerHTML = versandUnklarHinweisHtml();
     } else {
-      const safeMsg = document.createElement('span');
-      safeMsg.textContent = errMsg || 'Unbekannter Fehler';
       statusDiv.innerHTML = '⚠️ <strong>Übermittlung fehlgeschlagen</strong> (<span id="_errDetail"></span>).<br>Bitte versuchen Sie es erneut oder nutzen Sie eine der alternativen Methoden unten.';
-      statusDiv.querySelector('#_errDetail').textContent = safeMsg.textContent;
+      statusDiv.querySelector('#_errDetail').textContent = errMsg || 'Unbekannter Fehler';
     }
   });
 }
+
 
 function encodeQuotedPrintable(str) {
   return str.replace(/[^\r\n\t\x20-\x7E]/g, ch => {
@@ -2185,6 +2468,10 @@ document.addEventListener('DOMContentLoaded', () => {
   togglePersonCount('fremdgf');
   toggleConditional();
   loadForm({ skipCountRadios: true });
+  // Beschriftungen mit Feldern verbinden, auch in später erzeugten Blöcken (G11)
+  FormularGemeinsam.beschriftungenBeobachten(document.getElementById('mainForm'));
+  document.getElementById('mainForm').addEventListener('change', musterKonflikteAnzeigen);
+  musterKonflikteAnzeigen();
 });
 </script>
 </body>

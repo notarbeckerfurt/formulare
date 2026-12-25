@@ -414,12 +414,49 @@ input[type="radio"], input[type="checkbox"] {
 /* PDF über das Teilen-Menü senden – nur sichtbar, wenn der Browser Dateien teilen kann */
 .pdf-teilen-btn { display: none; }
 html.kann-teilen .pdf-teilen-btn { display: flex; }
+
+/* ============================================================
+   Gemeinsame Korrekturen 25.12.2026 (G8 Hinweiskasten, G9 Handy)
+   ============================================================ */
+/* G8: Der ausgeblendete oder leere Hinweiskasten verdeckt nichts */
+.toast { visibility: hidden; max-width: calc(100vw - 3rem); transition: transform 0.4s ease, visibility 0s linear 0.4s; }
+.toast.show { visibility: visible; transition: transform 0.4s ease, visibility 0s; }
+.toast:empty { visibility: hidden; }
+/* Werkzeugleiste: lange Beschriftung am Rechner, kurze auf dem Handy */
+.toolbar-actions { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+.tb-kurz { display: none; }
+@media (max-width: 768px) {
+  /* Kein seitliches Scrollen durch lange Wörter */
+  body { overflow-wrap: anywhere; -webkit-hyphens: auto; hyphens: auto; }
+  /* 16 px: iOS zoomt sonst beim Antippen in das Feld */
+  input[type="text"], input[type="email"], input[type="tel"], input[type="number"], input[type="date"],
+  input[type="time"], select, textarea { font-size: 16px; }
+  /* Fortschrittsleiste: eine Zeile, waagerecht scrollbar statt Umbruch */
+  .progress-bar { padding: 0.3rem 0.5rem; }
+  .progress-inner { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  .progress-inner::-webkit-scrollbar { display: none; }
+  .progress-step { flex: 0 0 auto; white-space: nowrap; font-size: 0.72rem; padding: 0.25rem 0.55rem; overflow-wrap: normal; }
+  .progress-step::after { margin-top: 0.2rem; }
+  /* Werkzeugleiste unten: einzeilig, Knöpfe nebeneinander, „Zurücksetzen“ nur als Symbol */
+  .toolbar { padding: 0.4rem 0.6rem calc(0.4rem + env(safe-area-inset-bottom, 0px)); }
+  .toolbar-inner { flex-wrap: nowrap; justify-content: space-between; gap: 0.5rem; }
+  .toolbar .save-status { flex: 1 1 auto; min-width: 0; font-size: 0.68rem; line-height: 1.2;
+    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .toolbar-actions { flex: 0 0 auto; flex-wrap: nowrap; gap: 0.35rem; }
+  .toolbar .btn { width: auto; padding: 0.55rem 0.6rem; font-size: 0.8rem; gap: 0.3rem; white-space: nowrap; overflow-wrap: normal; }
+  .toolbar .btn-reset { padding: 0.55rem 0.5rem; }
+  .tb-lang { display: none; }
+  .tb-kurz { display: inline; }
+  /* Fußzeile (Impressum, Datenschutz) bleibt oberhalb der Werkzeugleiste antippbar */
+  .footer { padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px)); }
+}
 </style>
+<script src="vendor/formular-gemeinsam.js"></script>
 </head>
 <body>
 
 <!-- Toast notification -->
-<div id="toast" class="toast"></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <!-- Header -->
 <header class="header">
@@ -468,6 +505,7 @@ html.kann-teilen .pdf-teilen-btn { display: flex; }
     <div class="radio-group">
       <label><input type="radio" name="vg_anrede" value="Herr" required><span>Herr</span></label>
       <label><input type="radio" name="vg_anrede" value="Frau"><span>Frau</span></label>
+      <label><input type="radio" name="vg_anrede" value="divers"><span>divers / keine Angabe</span></label>
     </div>
   </div>
 
@@ -493,14 +531,15 @@ html.kann-teilen .pdf-teilen-btn { display: flex; }
       <input type="text" name="vg_geburtsort">
     </div>
     <div class="field-group">
-      <label>Geburtsdatum</label>
-      <input type="date" name="vg_geburtsdatum">
+      <label>Geburtsdatum <span class="required">*</span></label>
+      <span class="label-hint">Für die Urkunde und das Vorsorgeregister erforderlich.</span>
+      <input type="date" name="vg_geburtsdatum" required>
     </div>
   </div>
 
   <div class="field-group">
     <label>Familienstand</label>
-    <select name="vg_familienstand">
+    <select name="vg_familienstand" onchange="toggleConditional()">
       <option value="">Bitte auswählen</option>
       <option value="ledig">ledig</option>
       <option value="verheiratet">verheiratet</option>
@@ -554,7 +593,7 @@ html.kann-teilen .pdf-teilen-btn { display: flex; }
   <div class="field-group">
     <label>Anzahl der Bevollmächtigten <span class="required">*</span></label>
     <div class="radio-group">
-      <label><input type="radio" name="anz_bev" value="1" onchange="togglePersonCount()" checked><span>1</span></label>
+      <label><input type="radio" name="anz_bev" value="1" required onchange="togglePersonCount()" checked><span>1</span></label>
       <label><input type="radio" name="anz_bev" value="2" onchange="togglePersonCount()"><span>2</span></label>
       <label><input type="radio" name="anz_bev" value="3" onchange="togglePersonCount()"><span>3</span></label>
       <label><input type="radio" name="anz_bev" value="4" onchange="togglePersonCount()"><span>4</span></label>
@@ -604,11 +643,29 @@ html.kann-teilen .pdf-teilen-btn { display: flex; }
     <div class="section-title">Sonstiges</div>
   </div>
 
+  <div class="info-box" style="margin-bottom:1.25rem">
+    <strong>Umfang der Vollmacht:</strong> Unsere Vorsorgevollmacht wird regelmäßig als umfassende Generalvollmacht ausgestaltet: Vermögensangelegenheiten (einschließlich Immobilien), Gesundheitssorge, Aufenthaltsbestimmung, Post- und Bankangelegenheiten, Befreiung von &sect;&nbsp;181 BGB, Geltung über den Tod hinaus.
+  </div>
   <div class="field-group">
+    <label>Gewünschte Einschränkungen oder besondere Wünsche?</label>
+    <span class="label-hint">Optional &ndash; z.&nbsp;B. bestimmte Gesch&auml;fte oder Bereiche ausnehmen</span>
+    <textarea name="umfang_einschraenkungen" rows="3"></textarea>
+  </div>
+
+  <div class="field-group" style="margin-top:1.5rem">
     <label>Soll zusätzlich eine Patientenverfügung erstellt werden?</label>
     <div class="radio-group">
       <label><input type="radio" name="patientenverfuegung" value="ja"><span>Ja</span></label>
       <label><input type="radio" name="patientenverfuegung" value="nein"><span>Nein</span></label>
+    </div>
+  </div>
+
+  <div class="field-group" style="margin-top:1.5rem">
+    <label>Soll zusätzlich eine Betreuungsverfügung aufgenommen werden?</label>
+    <span class="label-hint">Damit schlagen Sie dem Gericht für den Fall einer dennoch nötigen Betreuung eine Person Ihres Vertrauens vor.</span>
+    <div class="radio-group" style="margin-top:0.5rem">
+      <label><input type="radio" name="betreuungsverfuegung" value="ja"><span>Ja</span></label>
+      <label><input type="radio" name="betreuungsverfuegung" value="nein"><span>Nein</span></label>
     </div>
   </div>
 
@@ -622,11 +679,40 @@ html.kann-teilen .pdf-teilen-btn { display: flex; }
   </div>
 
   <div class="field-group" style="margin-top:1.5rem">
-    <label>Soll der bevollmächtigte Ehegatte befugt sein, Vollmachten zu widerrufen, die Sie weiteren Personen (z.&nbsp;B. Kindern) erteilt haben?</label>
-    <span class="label-hint">Diese Frage ist nur relevant, wenn der Ehegatte als Bevollmächtigter benannt wird und daneben noch weitere Personen bevollmächtigt sind. Wenn „Ja“, kann der Ehegatte die Vollmachten der anderen Bevollmächtigten eigenständig widerrufen.</span>
-    <div class="radio-group" style="margin-top:0.5rem">
-      <label><input type="radio" name="ehegatte_widerruf" value="ja"><span>Ja</span></label>
-      <label><input type="radio" name="ehegatte_widerruf" value="nein"><span>Nein</span></label>
+    <label>Soll Ihr Ehegatte/Partner ebenfalls eine Vollmacht erteilen (wechselseitige Bevollmächtigung)?</label>
+    <div class="radio-group">
+      <label><input type="radio" name="wechselseitig" value="ja" onchange="toggleConditional()"><span>Ja</span></label>
+      <label><input type="radio" name="wechselseitig" value="nein" onchange="toggleConditional()"><span>Nein</span></label>
+    </div>
+  </div>
+  <div class="conditional" id="cond_wechselseitig">
+    <div class="field-row">
+      <div class="field-group">
+        <label>Vorname des zweiten Vollmachtgebers</label>
+        <input type="text" name="vg2_vorname">
+      </div>
+      <div class="field-group">
+        <label>Nachname des zweiten Vollmachtgebers</label>
+        <input type="text" name="vg2_nachname">
+      </div>
+    </div>
+    <div class="field-group">
+      <label>Geburtsdatum des zweiten Vollmachtgebers</label>
+      <input type="date" name="vg2_geburtsdatum">
+    </div>
+    <div class="info-box">
+      <strong>Hinweis:</strong> Wir bereiten dann zwei Urkunden vor (je Vollmachtgeber eine).
+    </div>
+  </div>
+
+  <div class="conditional" id="cond_ehegatte_widerruf">
+    <div class="field-group" style="margin-top:1.5rem">
+      <label>Soll der bevollmächtigte Ehegatte befugt sein, Vollmachten zu widerrufen, die Sie weiteren Personen (z.&nbsp;B. Kindern) erteilt haben?</label>
+      <span class="label-hint">Diese Frage ist nur relevant, wenn der Ehegatte als Bevollmächtigter benannt wird und daneben noch weitere Personen bevollmächtigt sind. Wenn „Ja“, kann der Ehegatte die Vollmachten der anderen Bevollmächtigten eigenständig widerrufen.</span>
+      <div class="radio-group" style="margin-top:0.5rem">
+        <label><input type="radio" name="ehegatte_widerruf" value="ja"><span>Ja</span></label>
+        <label><input type="radio" name="ehegatte_widerruf" value="nein"><span>Nein</span></label>
+      </div>
     </div>
   </div>
 </section>
@@ -661,7 +747,7 @@ html.kann-teilen .pdf-teilen-btn { display: flex; }
 
   <div class="subsection-title">Terminwunsch</div>
   <div class="field-group">
-    <div class="radio-group" style="flex-direction:column">
+    <div class="radio-group" style="flex-direction:column" role="radiogroup" aria-label="Terminwunsch">
       <label><input type="radio" name="terminwunsch" value="kein" onchange="toggleConditional()"><span>Keinen besonderen Terminwunsch</span></label>
       <label><input type="radio" name="terminwunsch" value="vormittags" onchange="toggleConditional()"><span>Terminwunsch vormittags</span></label>
       <label><input type="radio" name="terminwunsch" value="nachmittags" onchange="toggleConditional()"><span>Terminwunsch nachmittags</span></label>
@@ -707,6 +793,7 @@ html.kann-teilen .pdf-teilen-btn { display: flex; }
 
   <div class="subsection-title">Beauftragung</div>
   <div class="field-group">
+    <label>Beauftragung <span class="required">*</span></label>
     <div class="radio-group" style="flex-direction:column">
       <label><input type="radio" name="beauftragung" value="auftrag" required><span>Ich beauftrage den Notar, die Vollmacht vorzubereiten. Mir ist bewusst, dass durch die Bearbeitung Kosten entstehen, auch wenn es nicht zur Beurkundung kommt.</span></label>
       <label><input type="radio" name="beauftragung" value="vorabinfo"><span>Eine Vollmacht soll derzeit noch nicht vorbereitet werden. Die vorstehenden Angaben dienen nur der Vorabinformation und Vorbereitung einer Besprechung.</span></label>
@@ -716,7 +803,7 @@ html.kann-teilen .pdf-teilen-btn { display: flex; }
   <div class="field-group">
     <label>
       <input type="checkbox" name="datenschutz" required style="width:auto; margin-right:0.5rem">
-      Ich habe die <a href="https://www.notar-beck-erfurt.de/datenschutz/" target="_blank" style="color:var(--primary)">Datenschutzhinweise</a> gelesen. <span class="required">*</span>
+      Ich habe die <a href="https://www.notar-beck-erfurt.de/datenschutz/" target="_blank" style="color:var(--primary)">Datenschutzhinweise</a> gelesen. Der Direktversand erfolgt technisch über den Dienst formsubmit.co. <span class="required">*</span>
     </label>
   </div>
 </section>
@@ -733,10 +820,10 @@ html.kann-teilen .pdf-teilen-btn { display: flex; }
 <div class="toolbar">
   <div class="toolbar-inner">
     <div class="save-status" id="saveStatus">Nicht gespeichert</div>
-    <div style="display:flex; gap:0.75rem; flex-wrap:wrap">
-      <button type="button" class="btn btn-secondary btn-sm" onclick="saveForm()">&#128190; Zwischenspeichern</button>
-      <button type="button" class="btn btn-secondary btn-sm" onclick="if(confirm('Alle Eingaben löschen?')){try{localStorage.removeItem('vorsorgevollmacht_form')}catch(e){};document.getElementById('mainForm').reset();location.replace(location.pathname)}">&#128465; Zurücksetzen</button>
-      <button type="button" class="btn btn-primary btn-sm" onclick="submitForm()">&#128196; PDF erstellen &amp; senden</button>
+    <div class="toolbar-actions">
+      <button type="button" class="btn btn-secondary btn-sm" onclick="saveForm()" title="Zwischenspeichern">&#128190;<span class="tb-lang">Zwischenspeichern</span><span class="tb-kurz">Speichern</span></button>
+      <button type="button" class="btn btn-secondary btn-sm btn-reset" title="Alle Eingaben l&ouml;schen" aria-label="Zur&uuml;cksetzen" onclick="if(confirm('Alle Eingaben löschen?')){try{localStorage.removeItem('vorsorgevollmacht_form')}catch(e){};document.getElementById('mainForm').reset();location.replace(location.pathname)}">&#128465;<span class="tb-lang">Zur&uuml;cksetzen</span></button>
+      <button type="button" class="btn btn-primary btn-sm" onclick="submitForm()">&#128196;<span class="tb-lang">PDF erstellen &amp; senden</span><span class="tb-kurz">PDF &amp; senden</span></button>
     </div>
   </div>
 </div>
@@ -764,6 +851,7 @@ function generateBevBlock(index) {
       <div class="radio-group">
         <label><input type="radio" name="${p}_anrede" value="Herr"><span>Herr</span></label>
         <label><input type="radio" name="${p}_anrede" value="Frau"><span>Frau</span></label>
+        <label><input type="radio" name="${p}_anrede" value="divers"><span>divers / keine Angabe</span></label>
       </div>
     </div>
 
@@ -795,18 +883,6 @@ function generateBevBlock(index) {
     </div>
 
     <div class="field-group">
-      <label>Familienstand</label>
-      <select name="${p}_familienstand">
-        <option value="">Bitte auswählen</option>
-        <option value="ledig">ledig</option>
-        <option value="verheiratet">verheiratet</option>
-        <option value="geschieden">geschieden</option>
-        <option value="verwitwet">verwitwet</option>
-        <option value="lebenspartnerschaft">eingetragene Lebenspartnerschaft</option>
-      </select>
-    </div>
-
-    <div class="field-group">
       <label>Straße und Hausnummer</label>
       <input type="text" name="${p}_strasse">
     </div>
@@ -831,6 +907,7 @@ function generateBevBlock(index) {
         <input type="email" name="${p}_email">
       </div>
     </div>
+    <span class="label-hint" style="margin:-0.75rem 0 1.25rem">(optional &ndash; erleichtert Rückfragen und die Registrierung im Vorsorgeregister)</span>
 
     <div class="field-group">
       <label>Verwandtschaftsverhältnis zum Vollmachtgeber</label>
@@ -839,9 +916,23 @@ function generateBevBlock(index) {
   </div>`;
 }
 
+// G7: Vor dem Entfernen befüllter Blöcke nachfragen; bei „Abbrechen“ bleibt die bisherige Anzahl
+function entfernenBestaetigt(container, count, radioName) {
+  const bisher = container ? Array.from(container.querySelectorAll(':scope > .person-block')) : [];
+  if (count >= bisher.length) return true;
+  const entfallend = bisher.slice(count);
+  if (!FormularGemeinsam.bloeckeHabenDaten(entfallend)) return true;
+  const namen = entfallend.map(b => ((b.querySelector('.person-block-title') || {}).textContent || '').trim()).filter(Boolean).join(', ');
+  if (confirm('Die Angaben zu ' + (namen || 'den entfallenden Personen') + ' werden entfernt. Fortfahren?')) return true;
+  const alt = document.querySelector(`input[name="${radioName}"][value="${bisher.length}"]`);
+  if (alt) alt.checked = true;
+  return false;
+}
+
 function togglePersonCount() {
   const count = parseInt(document.querySelector('input[name="anz_bev"]:checked')?.value || '1');
   const container = document.getElementById('bev_container');
+  if (!entfernenBestaetigt(container, count, 'anz_bev')) return;
 
   // Save existing field data before re-rendering
   const savedData = {};
@@ -868,6 +959,7 @@ function togglePersonCount() {
       el.value = savedData[el.name];
     }
   });
+
 }
 
 // ============================================================
@@ -877,6 +969,15 @@ function toggleConditional() {
   // Rangfolge
   const rf = document.querySelector('input[name="rangfolge"]:checked')?.value;
   toggle('cond_rangfolge', rf === 'ja');
+
+  // Wechselseitige Bevollmächtigung
+  const ws = document.querySelector('input[name="wechselseitig"]:checked')?.value;
+  toggle('cond_wechselseitig', ws === 'ja');
+
+  // Ehegatten-Widerrufsfrage: nur bei wechselseitiger Bevollmächtigung
+  // oder wenn der Vollmachtgeber verheiratet ist
+  const vgFam = document.querySelector('select[name="vg_familienstand"]')?.value;
+  toggle('cond_ehegatte_widerruf', ws === 'ja' || vgFam === 'verheiratet');
 
   // Terminwunsch
   const tw = document.querySelector('input[name="terminwunsch"]:checked')?.value;
@@ -903,6 +1004,15 @@ function scrollToSection(num) {
   document.getElementById(`section-${num}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
+// G9: Auf dem Handy scrollt die Fortschrittsleiste waagerecht – den aktiven Abschnitt sichtbar halten
+function fortschrittZeigen(step) {
+  const leiste = step && step.parentElement;
+  if (!leiste || leiste.scrollWidth <= leiste.clientWidth + 1) return;
+  const r = step.getBoundingClientRect();
+  const l = leiste.getBoundingClientRect();
+  leiste.scrollLeft += (r.left - l.left) - (l.width - r.width) / 2;
+}
+
 const observer = new IntersectionObserver((entries) => {
   entries.forEach(entry => {
     if (entry.isIntersecting) {
@@ -912,7 +1022,7 @@ const observer = new IntersectionObserver((entries) => {
         s.classList.remove('active');
         if (sNum < parseInt(id)) s.classList.add('completed');
         else s.classList.remove('completed');
-        if (sNum === parseInt(id)) s.classList.add('active');
+        if (sNum === parseInt(id)) { s.classList.add('active'); fortschrittZeigen(s); }
       });
     }
   });
@@ -925,7 +1035,7 @@ document.querySelectorAll('.form-section').forEach(s => observer.observe(s));
 // ============================================================
 const STORAGE_KEY = 'vorsorgevollmacht_form';
 
-function saveForm() {
+function saveForm(still) {
   const form = document.getElementById('mainForm');
   const data = {};
 
@@ -949,9 +1059,9 @@ function saveForm() {
   }
 
   const status = document.getElementById('saveStatus');
-  status.textContent = '\u2713 Gespeichert um ' + new Date().toLocaleTimeString('de-DE');
+  status.textContent = '\u2713 Zuletzt gespeichert um ' + new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
   status.classList.add('saved');
-  showToast('Formular erfolgreich zwischengespeichert!', 'success');
+  if (!still) showToast('Formular erfolgreich zwischengespeichert!', 'success'); // G8: automatisches Speichern ohne Meldung
 }
 
 function restoreForm() {
@@ -1002,7 +1112,7 @@ function restoreForm() {
     if (data._savedAt) {
       const d = new Date(data._savedAt);
       const status = document.getElementById('saveStatus');
-      status.textContent = '\u2713 Wiederhergestellt vom ' + d.toLocaleDateString('de-DE') + ' ' + d.toLocaleTimeString('de-DE');
+      status.textContent = '\u2713 Wiederhergestellt: Stand ' + d.toLocaleDateString('de-DE') + ', ' + d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
       status.classList.add('saved');
     }
   } catch(e) {
@@ -1055,6 +1165,7 @@ async function generatePDF() {
     return;
   }
   const doc = new jsPDFClass({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+  FormularGemeinsam.pdfSchriftSicher(doc); // G5: Ł, č, ş … lesbar statt zerstörter Zeile
 
   const pageW = doc.internal.pageSize.getWidth();
   const pageH = doc.internal.pageSize.getHeight();
@@ -1115,27 +1226,49 @@ async function generatePDF() {
   }
 
   function addField(label, value) {
-    if (!value || value.trim() === '' || value === 'Bitte auswählen') return;
-    const lines = doc.splitTextToSize(value, valueW);
-    const rowH = Math.max(5.5, lines.length * 4.2) + 1;
-    checkSpace(rowH + 1);
-
-    if (rowToggle) {
-      doc.setFillColor(...cRowAlt);
-      doc.rect(marginL, y - 3.8, contentW, rowH, 'F');
-    }
-    rowToggle = !rowToggle;
-
-    doc.setFontSize(8.5);
-    doc.setFont('helvetica', 'bold');
-    doc.setTextColor(...cLabel);
-    doc.text(label, marginL + 2, y);
-
+    // G6: Werte zeilenweise ausgeben – was nicht mehr auf die Seite passt, geht auf der nächsten weiter
+    if (value === null || value === undefined) return;
+    value = String(value);
+    if (value.trim() === '' || value === 'Bitte ausw\u00e4hlen') return;
     doc.setFont('helvetica', 'normal');
-    doc.setTextColor(...cText);
     doc.setFontSize(9);
-    doc.text(lines, valueX, y);
-    y += rowH;
+    const lines = doc.splitTextToSize(value, valueW);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(8.5);
+    const kopf = doc.splitTextToSize(String(label), labelW - 2);
+    const kopfFort = doc.splitTextToSize(String(label) + ' (Forts.)', labelW - 2);
+    const zeileH = 4.2;
+    let start = 0;
+    let fortsetzung = false;
+    while (start < lines.length) {
+      const kz = (fortsetzung ? kopfFort : kopf).length;
+      const hoehe = n => Math.max(5.5, Math.max(n, kz) * zeileH) + 1;
+      let n = lines.length - start;
+      while (n > 0 && y + hoehe(n) + 1 > pageH - 20) n--;
+      if (n === 0) {
+        if (y > 30) { addPage(); continue; }
+        n = 1; // leere Seite: mindestens eine Zeile setzen
+      }
+      const rowH = hoehe(n);
+      if (rowToggle) {
+        doc.setFillColor(...cRowAlt);
+        doc.rect(marginL, y - 3.8, contentW, rowH, 'F');
+      }
+      rowToggle = !rowToggle;
+
+      doc.setFontSize(8.5);
+      doc.setFont('helvetica', 'bold');
+      doc.setTextColor(...cLabel);
+      doc.text(fortsetzung ? kopfFort : kopf, marginL + 2, y);
+
+      doc.setFont('helvetica', 'normal');
+      doc.setTextColor(...cText);
+      doc.setFontSize(9);
+      doc.text(lines.slice(start, start + n), valueX, y);
+      y += rowH;
+      start += n;
+      if (start < lines.length) { addPage(); fortsetzung = true; }
+    }
   }
 
   function getVal(name) {
@@ -1143,8 +1276,11 @@ async function generatePDF() {
     if (!el) return '';
     if (el.type === 'radio') {
       const checked = document.querySelector(`[name="${name}"]:checked`);
-      return checked ? checked.parentElement.querySelector('span')?.textContent || checked.value : '';
+      // G4: Werte ausgeblendeter Abschnitte erscheinen nicht im PDF
+      if (!checked || !FormularGemeinsam.feldIstSichtbar(checked)) return '';
+      return checked.parentElement.querySelector('span')?.textContent || checked.value;
     }
+    if (!FormularGemeinsam.feldIstSichtbar(el)) return '';
     if (el.type === 'select-one') {
       return el.value ? (el.selectedOptions[0]?.text || '') : '';
     }
@@ -1205,7 +1341,6 @@ async function generatePDF() {
       addField('Geburtsname', getVal(`${p}_geburtsname`));
       addField('Geburtsort', getVal(`${p}_geburtsort`));
       addField('Geburtsdatum', getVal(`${p}_geburtsdatum`));
-      addField('Familienstand', getVal(`${p}_familienstand`));
       addField('Anschrift', [getVal(`${p}_strasse`), getVal(`${p}_plz`), getVal(`${p}_ort`)].filter(Boolean).join(', '));
       addField('Telefon', getVal(`${p}_telefon`));
       addField('E-Mail', getVal(`${p}_email`));
@@ -1222,9 +1357,19 @@ async function generatePDF() {
 
   // Section IV - Sonstiges
   addTitle('IV. Sonstiges');
+  addField('Einschränkungen/Wünsche', getVal('umfang_einschraenkungen'));
   addField('Patientenverfügung', getVal('patientenverfuegung'));
+  addField('Betreuungsverfügung', getVal('betreuungsverfuegung'));
   addField('Zentrales Vorsorgeregister', getVal('vorsorgeregister'));
-  addField('Ehegatte darf and. Vollm. widerrufen', getVal('ehegatte_widerruf'));
+  addField('Wechselseitige Vollmacht', getVal('wechselseitig'));
+  const wsVal = document.querySelector('input[name="wechselseitig"]:checked')?.value;
+  if (wsVal === 'ja') {
+    addField('2. Vollmachtgeber', [getVal('vg2_vorname'), getVal('vg2_nachname')].filter(Boolean).join(' '));
+    addField('Geburtsdatum 2. VG', getVal('vg2_geburtsdatum'));
+  }
+  if (wsVal === 'ja' || document.querySelector('select[name="vg_familienstand"]')?.value === 'verheiratet') {
+    addField('Ehegatte darf and. Vollm. widerrufen', getVal('ehegatte_widerruf'));
+  }
 
   // Section V - Auftragserteilung
   addTitle('V. Anmerkungen / Auftragserteilung');
@@ -1255,7 +1400,7 @@ async function generatePDF() {
     doc.text(`Seite ${p} von ${totalPages}`, pageW - marginR, pageH - 10, { align: 'right' });
   }
 
-  const pdfFileName = 'Vorsorgevollmacht_Beck_' + new Date().toISOString().slice(0,10) + '.pdf';
+  const pdfFileName = 'Vorsorgevollmacht_Beck_' + new Date().toLocaleDateString('sv-SE') + '.pdf';
 
   try {
     const pdfBlob = doc.output('blob');
@@ -1284,6 +1429,30 @@ async function generatePDF() {
 // ============================================================
 // SUBMIT FORM
 // ============================================================
+function fieldLabelText(f) {
+  const clean = t => (t || '').replace(/\*/g, '').replace(/\s+/g, ' ').trim();
+  let txt = '';
+  const group = f.closest('.field-group');
+  if (group) {
+    const direct = group.querySelector(':scope > label');
+    if (direct) txt = clean(direct.textContent);
+    if (!txt) {
+      let prev = group.previousElementSibling;
+      while (prev && !txt) {
+        if (prev.classList && prev.classList.contains('subsection-title')) txt = clean(prev.textContent);
+        prev = prev.previousElementSibling;
+      }
+    }
+  }
+  if (!txt) {
+    const wrap = f.closest('label');
+    if (wrap) txt = clean(wrap.textContent);
+  }
+  if (!txt) txt = f.name || 'Pflichtfeld';
+  if (txt.length > 60) txt = txt.slice(0, 57) + '…';
+  return txt;
+}
+
 let isSubmitting = false;
 
 async function submitForm() {
@@ -1291,40 +1460,9 @@ async function submitForm() {
 
   const form = document.getElementById('mainForm');
 
-  const requiredFields = form.querySelectorAll('[required]');
-  let valid = true;
-  let firstInvalid = null;
-  const validatedRadioGroups = new Set();
-
-  requiredFields.forEach(f => {
-    if (f.type === 'radio') {
-      if (validatedRadioGroups.has(f.name)) return;
-      validatedRadioGroups.add(f.name);
-      if (!document.querySelector(`input[name="${f.name}"]:checked`)) {
-        form.querySelectorAll(`input[name="${f.name}"]`).forEach(r => {
-          r.style.outline = '2px solid var(--error)';
-        });
-        if (!firstInvalid) firstInvalid = f;
-        valid = false;
-      } else {
-        form.querySelectorAll(`input[name="${f.name}"]`).forEach(r => {
-          r.style.outline = '';
-        });
-      }
-    } else if (!f.value || (f.type === 'checkbox' && !f.checked)) {
-      f.style.borderColor = 'var(--error)';
-      if (!firstInvalid) firstInvalid = f;
-      valid = false;
-    } else {
-      f.style.borderColor = '';
-    }
-  });
-
-  if (!valid) {
-    showToast('Bitte füllen Sie alle Pflichtfelder aus.', 'error');
-    if (firstInvalid) firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    return;
-  }
+  // G1/G2: nur sichtbare Pflichtfelder prüfen, dazu das E-Mail-Format; die Meldung nennt das Feld
+  const p = FormularGemeinsam.pflichtfelderPruefen(form);
+  if (!p.ok) { showToast(p.meldung, 'error'); return; }
 
   isSubmitting = true;
   const submitBtns = document.querySelectorAll('[onclick="submitForm()"]');
@@ -1480,6 +1618,7 @@ function showSubmitConfirmation() {
   }
 
   document.getElementById('closeSubmitOverlayBtn').addEventListener('click', closeOverlay);
+  FormularGemeinsam.dialogZugaenglich(overlay, closeOverlay); // G10: Fokus im Dialog, Escape schließt
   overlay.addEventListener('click', (e) => { if (e.target === overlay) closeOverlay(); });
   document.addEventListener('keydown', onEscKey);
 }
@@ -1610,71 +1749,51 @@ function sendDirectUpload(btn) {
   btn.disabled = true;
   btn.style.background = '#5a7d5e';
   btn.style.cursor = 'wait';
-  btn.querySelector('.sendIcon').textContent = '\u231b';
+  btn.querySelector('.sendIcon').textContent = '\u23f3';
   btn.querySelector('.sendLabel').textContent = 'Wird gesendet \u2026';
-  btn.querySelector('.sendSub').textContent = 'Bitte warten, Daten werden übermittelt';
+  btn.querySelector('.sendSub').textContent = 'Bitte warten, Daten werden \u00fcbermittelt';
 
   const form = document.getElementById('mainForm');
-  const fields = {};
-  const inputs = form.querySelectorAll('input, select, textarea');
-  inputs.forEach(el => {
-    if (!el.name || el.name.startsWith('_')) return;
-    if (el.type === 'radio' && !el.checked) return;
-    if (el.type === 'checkbox' && !el.checked) return;
-    if (!el.value || el.value.trim() === '') return;
-    const readable = el.name.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
-    let val = (el.type === 'date' && /^\d{4}-\d{2}-\d{2}$/.test(el.value)) ? el.value.split('-').reverse().join('.') : el.value;
-    if (el.type === 'select-one' && el.selectedIndex > 0) val = el.options[el.selectedIndex].text;
-    if (el.type === 'radio') { const span = el.parentElement?.querySelector('span'); if (span) val = span.textContent; }
-    fields[readable] = val;
-  });
+  // G3: nur sichtbare, ausgefüllte Felder; Kästchen mit ihrer Beschriftung statt „on“
+  const fields = FormularGemeinsam.sichtbareFelder(form);
 
-  const absenderName = getValGlobal('ausfueller_name') || 'Mandant';
+  // Absender und Betreff: die ausfüllende Person, sonst die erste Partei
+  const wert = name => ((document.querySelector(`[name="${name}"]`) || {}).value || '').trim();
+  const absenderName = wert('ausfueller_name') || [wert('vg_vorname'), wert('vg_nachname')].filter(Boolean).join(' ') || 'Mandant';
 
-  const payload = {
-    _subject: 'Vorsorgevollmacht \u2013 Formulardaten von ' + absenderName,
-    _template: 'table',
-    _captcha: 'false',
-    _replyto: (document.querySelector('[name="ausfueller_email"]') || document.querySelector('[name="auftraggeber_email"]') || document.querySelector('[name$="_email"]') || {}).value || '',
-    'Absender': absenderName,
-    'Formular': 'Vorsorgevollmacht',
-    'Eingangsdatum': new Date().toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }),
-    'Hinweis': 'PDF wurde dem Mandanten zum lokalen Download bereitgestellt.',
-    ...fields
-  };
+  // Formsubmit.co – Daten als multipart/form-data mit PDF-Anhang
+  const formData = new FormData();
+  formData.append('_subject', 'Vorsorgevollmacht \u2013 Formulardaten von ' + absenderName);
+  formData.append('_template', 'table');
+  formData.append('_captcha', 'false');
+  // Antwortadresse nur, wenn sie gültig ist (sonst antwortet das Büro ins Leere)
+  const antwortAn = [wert('ausfueller_email')]
+    .concat(Array.from(form.querySelectorAll('input[type="email"], input[name$="_email"]'))
+      .filter(el => FormularGemeinsam.feldIstSichtbar(el)).map(el => el.value.trim()))
+    .find(v => FormularGemeinsam.emailGueltig(v));
+  if (antwortAn) formData.append('_replyto', antwortAn);
+  formData.append('Absender', absenderName);
+  formData.append('Formular', 'Vorsorgevollmacht');
+  formData.append('Eingangsdatum', new Date().toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }));
+  Object.entries(fields).forEach(([key, val]) => formData.append(key, val));
 
-  function getValGlobal(name) {
-    const el = document.querySelector(`[name="${name}"]`);
-    return el ? el.value : '';
+  // PDF als echten Dateianhang mitsenden
+  if (window.__lastPdfBlob) {
+    const pdfFile = new File([window.__lastPdfBlob], window.__lastPdfFileName || 'Vorsorgevollmacht_Beck.pdf', { type: 'application/pdf' });
+    formData.append('attachment', pdfFile);
   }
 
-  fetchMitZeitlimit('https://formsubmit.co/ajax/info@notar-beck-erfurt.de', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'Accept': 'application/json'
-    },
-    body: JSON.stringify(payload)
-  }, () => versandLangsamHinweis(btn))
-  .then(response => {
-    // Robust gegen Nicht-JSON-Antworten (z. B. HTML-Fehlerseite bei Rate-Limit/Wartung)
-    return response.text().then(text => {
-      let data;
-      try {
-        data = JSON.parse(text);
-      } catch (e) {
-        data = { success: 'false', message: response.ok ? 'Unerwartete Antwort vom Server' : ('Server-Fehler ' + response.status) };
-      }
-      return { status: response.status, ok: response.ok, data };
-    });
-  })
-  .then(({ status, ok, data }) => {
+  // Gemeinsamer Versand (vendor/formular-gemeinsam.js): Zeitlimit und Hinweis bei langsamer Antwort
+  FormularGemeinsam.versendeFormular(formData, () => versandLangsamHinweis(btn))
+  .then(({ status, ok, data, bestaetigt }) => {
     if (data.success === 'true' || data.success === true) {
       btn.style.background = '#1b5e20';
       btn.style.cursor = 'default';
       btn.querySelector('.sendIcon').textContent = '\u2705';
-      btn.querySelector('.sendLabel').textContent = 'Erfolgreich gesendet!';
-      btn.querySelector('.sendSub').textContent = 'Ihre Formulardaten wurden an die Kanzlei übermittelt';
+      btn.querySelector('.sendLabel').textContent = bestaetigt ? 'Erfolgreich gesendet!' : 'Abgeschickt';
+      btn.querySelector('.sendSub').textContent = bestaetigt
+        ? 'Ihre Angaben sind bei der Kanzlei eingegangen'
+        : 'Eine Eingangsbest\u00e4tigung ist auf diesem Weg nicht m\u00f6glich';
       btn.onmouseover = null;
       btn.onmouseout = null;
 
@@ -1682,9 +1801,9 @@ function sendDirectUpload(btn) {
       statusDiv.style.background = '#e8f5e9';
       statusDiv.style.border = '1px solid #a5d6a7';
       statusDiv.style.color = '#1b5e20';
-      statusDiv.innerHTML = '<strong>\u2713 Ihre Daten wurden erfolgreich übermittelt.</strong><br>Sie können das PDF zusätzlich über \u201ePDF auf Gerät speichern\u201c herunterladen. Wir melden uns zeitnah bei Ihnen. Vielen Dank!';
+      statusDiv.innerHTML = FormularGemeinsam.versandErfolgHtml({ bestaetigt }, !!window.__lastPdfBlob);
 
-      showToast('Formulardaten wurden erfolgreich an die Kanzlei gesendet!', 'success');
+      showToast(bestaetigt ? 'Ihre Angaben sind bei der Kanzlei eingegangen.' : 'Ihre Angaben wurden abgeschickt.', 'success');
     } else {
       throw new Error(data.message || JSON.stringify(data));
     }
@@ -1696,7 +1815,7 @@ function sendDirectUpload(btn) {
     btn.style.cursor = 'pointer';
     btn.querySelector('.sendIcon').textContent = '\ud83d\ude80';
     btn.querySelector('.sendLabel').textContent = 'Erneut versuchen';
-    btn.querySelector('.sendSub').textContent = 'Klicken Sie hier für einen neuen Versuch';
+    btn.querySelector('.sendSub').textContent = 'Klicken Sie hier f\u00fcr einen neuen Versuch';
     btn.onmouseover = function() { this.style.background = '#388e3c'; };
     btn.onmouseout = function() { this.style.background = '#2e7d32'; };
 
@@ -1706,17 +1825,16 @@ function sendDirectUpload(btn) {
     statusDiv.style.color = '#664d03';
 
     const errMsg = error.message || '';
-    const errLc = errMsg.toLowerCase();
     // Ausweich-Bereich automatisch aufklappen, damit die E-Mail-Alternative sofort sichtbar ist
     const altDetails = document.querySelector('#submitOverlay details');
     if (altDetails) altDetails.open = true;
     const isNetworkBlock = istVersandUnklar(error);
     if (errMsg.toLowerCase().includes('confirm') || errMsg.toLowerCase().includes('activate') || errMsg.toLowerCase().includes('verify')) {
-      statusDiv.innerHTML = '\ud83d\udce7 <strong>Bitte E-Mail-Adresse bestätigen:</strong> Eine Bestätigungsmail wurde an die Kanzlei gesendet. Nach Bestätigung funktioniert die Übermittlung. Bitte versuchen Sie es danach erneut.';
+      statusDiv.innerHTML = '\ud83d\udce7 <strong>Bitte E-Mail-Adresse best\u00e4tigen:</strong> Eine Best\u00e4tigungsmail wurde an die Kanzlei gesendet. Nach Best\u00e4tigung funktioniert die \u00dcbermittlung. Bitte versuchen Sie es danach erneut.';
     } else if (isNetworkBlock) {
       statusDiv.innerHTML = versandUnklarHinweisHtml();
     } else {
-      statusDiv.innerHTML = '\u26a0\ufe0f <strong>Übermittlung fehlgeschlagen</strong> (' + (errMsg || 'Unbekannter Fehler') + ').<br>Bitte versuchen Sie es erneut oder nutzen Sie eine der alternativen Methoden unten.';
+      statusDiv.innerHTML = '\u26a0\ufe0f <strong>\u00dcbermittlung fehlgeschlagen</strong> (' + (errMsg || 'Unbekannter Fehler') + ').<br>Bitte versuchen Sie es erneut oder nutzen Sie eine der alternativen Methoden unten.';
     }
   });
 }
@@ -1846,6 +1964,8 @@ function showToast(msg, type = '') {
 // INITIALIZATION
 // ============================================================
 togglePersonCount();
+// G11: Beschriftungen mit ihren Feldern verbinden, auch in später erzeugten Blöcken
+FormularGemeinsam.beschriftungenBeobachten(document.getElementById('mainForm'));
 restoreForm();
 
 // ============================================================
@@ -1855,7 +1975,7 @@ let autoSaveTimer;
 document.getElementById('mainForm').addEventListener('input', () => {
   clearTimeout(autoSaveTimer);
   autoSaveTimer = setTimeout(() => {
-    saveForm();
+    saveForm(true);
   }, 5000);
 });
 </script>

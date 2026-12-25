@@ -414,12 +414,52 @@ input[type="radio"], input[type="checkbox"] {
 /* PDF über das Teilen-Menü senden – nur sichtbar, wenn der Browser Dateien teilen kann */
 .pdf-teilen-btn { display: none; }
 html.kann-teilen .pdf-teilen-btn { display: flex; }
+
+/* ==== Gemeinsame Korrekturen 12/2026 (G8, G9) ==== */
+/* G8: leerer oder ausgeblendeter Meldungskasten verdeckt nichts */
+.toast { visibility: hidden; transition: transform 0.4s ease, visibility 0s linear 0.4s; }
+.toast.show { visibility: visible; transition: transform 0.4s ease, visibility 0s; }
+.toast:empty { visibility: hidden; }
+.toolbar-buttons { display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center; }
+.toolbar .kurz-text { display: none; }
+/* Flurstückszeilen: auf dem Handy eigene Beschriftung je Feld statt der Spaltenköpfe */
+.fs-mobil { display: none; font-size: 0.75rem; color: var(--text-muted); font-weight: 600; margin-bottom: 0.15rem; }
+@media (max-width: 768px) {
+  .fs-kopf { display: none !important; }
+  .fs-mobil { display: block; }
+  /* G9: Werkzeugleiste unten einzeilig und niedrig, Knöpfe nebeneinander */
+  .toolbar { padding: 0.4rem 0.5rem calc(0.4rem + env(safe-area-inset-bottom, 0px)); }
+  .toolbar-inner { flex-wrap: nowrap; justify-content: space-between; gap: 0.4rem; }
+  .toolbar .save-status { flex: 1 1 auto; min-width: 0; font-size: 0.68rem; line-height: 1.25; max-height: 3.8em; overflow: hidden; }
+  .toolbar-buttons { flex: 0 0 auto; flex-wrap: nowrap; gap: 0.3rem; }
+  .toolbar .btn { width: auto; padding: 0.5rem 0.55rem; font-size: 0.8rem; white-space: nowrap; gap: 0.25rem; justify-content: center; }
+  .toolbar .btn-reset { padding: 0.5rem 0.45rem; font-size: 0.75rem; }
+  .toolbar .lang-text { display: none; }
+  .toolbar .kurz-text { display: inline; }
+  /* G9: Fortschrittsleiste einzeilig, waagerecht scrollbar statt Umbruch */
+  .progress-bar { padding: 0.25rem 0.5rem; }
+  .progress-inner { overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .progress-inner::-webkit-scrollbar { display: none; }
+  .progress-step { flex: 0 0 auto; white-space: nowrap; font-size: 0.72rem; padding: 0.25rem 0.55rem; }
+  .progress-step::after { margin-top: 0.2rem; }
+  /* G9: kein seitliches Scrollen durch lange Wörter */
+  body { overflow-wrap: anywhere; -webkit-hyphens: auto; hyphens: auto; }
+  /* G9: Fußzeile (Impressum, Datenschutz) bleibt oberhalb der Leiste antippbar */
+  .footer { padding-bottom: calc(6.5rem + env(safe-area-inset-bottom, 0px)); }
+  /* G9: 16 px verhindert das automatische Hineinzoomen unter iOS */
+  input[type="text"], input[type="email"], input[type="tel"], input[type="number"], input[type="date"], input[type="time"], select, textarea { font-size: 16px; }
+  /* Meldungen über die ganze Breite, Senden-Fenster mit weniger Rand */
+  .toast { left: 0.75rem; right: 0.75rem; top: 0.75rem; }
+  #submitOverlay { padding: 0.75rem !important; }
+  #submitOverlay > div { padding: 1.25rem 1rem !important; }
+}
 </style>
+<script src="vendor/formular-gemeinsam.js"></script>
 </head>
 <body>
 
 <!-- Toast notification -->
-<div id="toast" class="toast"></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <!-- Header -->
 <header class="header">
@@ -445,7 +485,8 @@ html.kann-teilen .pdf-teilen-btn { display: flex; }
 
 <!-- Intro -->
 <div class="intro">
-  Wir möchten Ihr Anliegen schnell und rechtssicher umsetzen. Hierfür benötigen wir einige Angaben von Ihnen. 
+  <strong>Dieses Formular kann vom Verkäufer, Käufer oder Makler ausgefüllt werden.</strong> Füllen Sie nur aus, was Ihnen bekannt ist – Angaben der anderen Vertragspartei können offenbleiben; wir ergänzen sie im weiteren Verlauf.
+  Wir möchten Ihr Anliegen schnell und rechtssicher umsetzen. Hierfür benötigen wir einige Angaben von Ihnen.
   Bitte füllen Sie unser Online-Formular aus und klicken Sie am Ende auf <strong>„PDF erstellen &amp; senden"</strong>.
   Es wird ein PDF mit Ihren Angaben erstellt, das Sie anschließend direkt an unser Notariat senden, per E-Mail übermitteln oder herunterladen können.
   Sie haben die Möglichkeit, Ihre Eingaben jederzeit <strong>zwischenzuspeichern</strong> und das Formular zu einem späteren Zeitpunkt zu vervollständigen. 
@@ -461,6 +502,18 @@ html.kann-teilen .pdf-teilen-btn { display: flex; }
   <div class="section-header">
     <div class="section-number">I</div>
     <div class="section-title">Angaben zur Immobilie</div>
+  </div>
+
+  <!-- Rolle des Ausfüllenden -->
+  <div class="subsection-title">Wer füllt dieses Formular aus?</div>
+  <div class="field-group">
+    <label>Absender / Auftraggeber</label>
+    <div class="radio-group">
+      <label><input type="radio" name="auftraggeber" value="veraeusserer"><span>Veräußerer/in (Verkäufer)</span></label>
+      <label><input type="radio" name="auftraggeber" value="erwerber"><span>Erwerber/in (Käufer)</span></label>
+      <label><input type="radio" name="auftraggeber" value="makler"><span>Makler/in</span></label>
+      <label><input type="radio" name="auftraggeber" value="sonstiges"><span>Sonstiges</span></label>
+    </div>
   </div>
 
   <!-- Adresse -->
@@ -690,29 +743,9 @@ html.kann-teilen .pdf-teilen-btn { display: flex; }
         <input type="text" name="etw_sondereigentum_nr">
       </div>
     </div>
-    <div class="field-row">
-      <div class="field-group">
-        <label>Wohnfläche (m²)</label>
-        <input type="text" name="etw_wohnflaeche">
-      </div>
-      <div class="field-group">
-        <label>Anzahl der Zimmer</label>
-        <input type="text" name="etw_zimmer">
-      </div>
-    </div>
-    <div class="field-row">
-      <div class="field-group">
-        <label>Hausgeld / Wohngeld (€/Monat)</label>
-        <input type="text" name="etw_hausgeld">
-      </div>
-      <div class="field-group">
-        <label>Höhe der Erhaltungsrücklage</label>
-        <input type="text" name="etw_ruecklage" placeholder="€">
-      </div>
-    </div>
     <div class="field-group">
-      <label>Höhe der aktuellen anteiligen Instandhaltungsrücklage</label>
-      <input type="text" name="etw_anteil_ruecklage" placeholder="€">
+      <label>Höhe der Erhaltungsrücklage (anteilig, lt. letzter Abrechnung)</label>
+      <input type="text" name="etw_ruecklage" placeholder="€">
     </div>
   </div>
 
@@ -763,18 +796,21 @@ html.kann-teilen .pdf-teilen-btn { display: flex; }
     </div>
   </div>
 
-  <div class="field-group">
-    <label>Wird ein Stellplatz mitverkauft?</label>
-    <div class="radio-group">
-      <label><input type="radio" name="stellplatz" value="ja" onchange="toggleConditional()"><span>Ja</span></label>
-      <label><input type="radio" name="stellplatz" value="nein" onchange="toggleConditional()"><span>Nein</span></label>
-    </div>
-  </div>
-  <div class="conditional" id="cond_stellplatz">
+  <!-- Allgemeine Stellplatzfrage: bei Eigentumswohnung ausgeblendet (dort regelt es der Sondernutzungsblock) -->
+  <div class="conditional visible" id="cond_stellplatz_frage">
     <div class="field-group">
+      <label>Wird ein Stellplatz mitverkauft?</label>
       <div class="radio-group">
-        <label><input type="radio" name="stellplatz_art" value="grundbuch"><span>Separates Grundbuchblatt</span></label>
-        <label><input type="radio" name="stellplatz_art" value="sondernutzung"><span>Sondernutzungsrecht</span></label>
+        <label><input type="radio" name="stellplatz" value="ja" onchange="toggleConditional()"><span>Ja</span></label>
+        <label><input type="radio" name="stellplatz" value="nein" onchange="toggleConditional()"><span>Nein</span></label>
+      </div>
+    </div>
+    <div class="conditional" id="cond_stellplatz">
+      <div class="field-group">
+        <div class="radio-group" role="radiogroup" aria-label="Art des Stellplatzes">
+          <label><input type="radio" name="stellplatz_art" value="grundbuch"><span>Separates Grundbuchblatt</span></label>
+          <label><input type="radio" name="stellplatz_art" value="sondernutzung"><span>Sondernutzungsrecht</span></label>
+        </div>
       </div>
     </div>
   </div>
@@ -839,16 +875,16 @@ html.kann-teilen .pdf-teilen-btn { display: flex; }
   <div class="field-group">
     <label>Anzahl der Verkäufer <span class="required">*</span></label>
     <div class="radio-group">
-      <label><input type="radio" name="anz_vk" value="1" onchange="togglePersonCount('vk')" checked><span>1</span></label>
-      <label><input type="radio" name="anz_vk" value="2" onchange="togglePersonCount('vk')"><span>2</span></label>
-      <label><input type="radio" name="anz_vk" value="3" onchange="togglePersonCount('vk')"><span>3</span></label>
-      <label><input type="radio" name="anz_vk" value="4" onchange="togglePersonCount('vk')"><span>4</span></label>
-      <label><input type="radio" name="anz_vk" value="5" onchange="togglePersonCount('vk')"><span>5</span></label>
-      <label><input type="radio" name="anz_vk" value="6" onchange="togglePersonCount('vk')"><span>6</span></label>
-      <label><input type="radio" name="anz_vk" value="7" onchange="togglePersonCount('vk')"><span>7</span></label>
-      <label><input type="radio" name="anz_vk" value="8" onchange="togglePersonCount('vk')"><span>8</span></label>
-      <label><input type="radio" name="anz_vk" value="9" onchange="togglePersonCount('vk')"><span>9</span></label>
-      <label><input type="radio" name="anz_vk" value="10" onchange="togglePersonCount('vk')"><span>10</span></label>
+      <label><input type="radio" name="anz_vk" value="1" onchange="togglePersonCount('vk')" required checked><span>1</span></label>
+      <label><input type="radio" name="anz_vk" value="2" onchange="togglePersonCount('vk')" required><span>2</span></label>
+      <label><input type="radio" name="anz_vk" value="3" onchange="togglePersonCount('vk')" required><span>3</span></label>
+      <label><input type="radio" name="anz_vk" value="4" onchange="togglePersonCount('vk')" required><span>4</span></label>
+      <label><input type="radio" name="anz_vk" value="5" onchange="togglePersonCount('vk')" required><span>5</span></label>
+      <label><input type="radio" name="anz_vk" value="6" onchange="togglePersonCount('vk')" required><span>6</span></label>
+      <label><input type="radio" name="anz_vk" value="7" onchange="togglePersonCount('vk')" required><span>7</span></label>
+      <label><input type="radio" name="anz_vk" value="8" onchange="togglePersonCount('vk')" required><span>8</span></label>
+      <label><input type="radio" name="anz_vk" value="9" onchange="togglePersonCount('vk')" required><span>9</span></label>
+      <label><input type="radio" name="anz_vk" value="10" onchange="togglePersonCount('vk')" required><span>10</span></label>
     </div>
   </div>
 
@@ -868,16 +904,16 @@ html.kann-teilen .pdf-teilen-btn { display: flex; }
   <div class="field-group">
     <label>Anzahl der Käufer <span class="required">*</span></label>
     <div class="radio-group">
-      <label><input type="radio" name="anz_ka" value="1" onchange="togglePersonCount('ka')" checked><span>1</span></label>
-      <label><input type="radio" name="anz_ka" value="2" onchange="togglePersonCount('ka')"><span>2</span></label>
-      <label><input type="radio" name="anz_ka" value="3" onchange="togglePersonCount('ka')"><span>3</span></label>
-      <label><input type="radio" name="anz_ka" value="4" onchange="togglePersonCount('ka')"><span>4</span></label>
-      <label><input type="radio" name="anz_ka" value="5" onchange="togglePersonCount('ka')"><span>5</span></label>
-      <label><input type="radio" name="anz_ka" value="6" onchange="togglePersonCount('ka')"><span>6</span></label>
-      <label><input type="radio" name="anz_ka" value="7" onchange="togglePersonCount('ka')"><span>7</span></label>
-      <label><input type="radio" name="anz_ka" value="8" onchange="togglePersonCount('ka')"><span>8</span></label>
-      <label><input type="radio" name="anz_ka" value="9" onchange="togglePersonCount('ka')"><span>9</span></label>
-      <label><input type="radio" name="anz_ka" value="10" onchange="togglePersonCount('ka')"><span>10</span></label>
+      <label><input type="radio" name="anz_ka" value="1" onchange="togglePersonCount('ka')" required checked><span>1</span></label>
+      <label><input type="radio" name="anz_ka" value="2" onchange="togglePersonCount('ka')" required><span>2</span></label>
+      <label><input type="radio" name="anz_ka" value="3" onchange="togglePersonCount('ka')" required><span>3</span></label>
+      <label><input type="radio" name="anz_ka" value="4" onchange="togglePersonCount('ka')" required><span>4</span></label>
+      <label><input type="radio" name="anz_ka" value="5" onchange="togglePersonCount('ka')" required><span>5</span></label>
+      <label><input type="radio" name="anz_ka" value="6" onchange="togglePersonCount('ka')" required><span>6</span></label>
+      <label><input type="radio" name="anz_ka" value="7" onchange="togglePersonCount('ka')" required><span>7</span></label>
+      <label><input type="radio" name="anz_ka" value="8" onchange="togglePersonCount('ka')" required><span>8</span></label>
+      <label><input type="radio" name="anz_ka" value="9" onchange="togglePersonCount('ka')" required><span>9</span></label>
+      <label><input type="radio" name="anz_ka" value="10" onchange="togglePersonCount('ka')" required><span>10</span></label>
     </div>
   </div>
 
@@ -890,7 +926,7 @@ html.kann-teilen .pdf-teilen-btn { display: flex; }
       Im Regelfall erwerben mehrere Käufer zu gleichen Teilen. Bei mehreren Käufern besteht neben der Möglichkeit zum Erwerb von Miteigentumsanteilen auch die Möglichkeit, in einer Gesellschaft bürgerlichen Rechts (GbR) zu erwerben. Bitte sprechen Sie uns an, wenn Sie hierzu eine Beratung wünschen.
     </div>
     <div class="field-group">
-      <div class="radio-group">
+      <div class="radio-group" role="radiogroup" aria-label="Erwerbsverhältnis zwischen den Käufern">
         <label><input type="radio" name="erwerbsverhaeltnis" value="gleich"><span>Käufer zu gleichen Teilen</span></label>
         <label><input type="radio" name="erwerbsverhaeltnis" value="ungleich"><span>Käufer zu ungleichen Teilen</span></label>
         <label><input type="radio" name="erwerbsverhaeltnis" value="gbr"><span>Käufer kaufen in GbR</span></label>
@@ -971,7 +1007,12 @@ html.kann-teilen .pdf-teilen-btn { display: flex; }
   </div>
   <div class="conditional" id="cond_finanzierung">
     <div class="info-box">
-      Soll der Kaufpreis finanziert werden, bitte ich, mir zwei Tage vor Beurkundung des Kaufvertrages einen Grundschuldbestellungsauftrag Ihrer finanzierenden Bank vorzulegen.
+      Soll der Kaufpreis finanziert werden, bitten wir Sie, uns zwei Tage vor Beurkundung des Kaufvertrages einen Grundschuldbestellungsauftrag Ihrer finanzierenden Bank vorzulegen.
+    </div>
+    <div class="field-group">
+      <label>Finanzierende Bank (Name)</label>
+      <span class="label-hint">für Belastungsvollmacht und Terminplanung hilfreich</span>
+      <input type="text" name="finanzierung_bank">
     </div>
   </div>
 
@@ -1005,6 +1046,7 @@ html.kann-teilen .pdf-teilen-btn { display: flex; }
 
   <div class="field-group">
     <label>Abwicklung über Notaranderkonto gewünscht?</label>
+    <span class="label-hint">Treuhandkonto des Notars – nur in besonderen Fällen erforderlich; Standard ist die Direktzahlung nach Fälligkeitsmitteilung.</span>
     <div class="radio-group">
       <label><input type="radio" name="notaranderkonto" value="ja" onchange="toggleConditional()"><span>Ja</span></label>
       <label><input type="radio" name="notaranderkonto" value="nein" onchange="toggleConditional()"><span>Nein</span></label>
@@ -1020,7 +1062,7 @@ html.kann-teilen .pdf-teilen-btn { display: flex; }
   <!-- Besitzübergang -->
   <div class="subsection-title">Übergang von Besitz, Nutzen und Lasten</div>
   <div class="field-group">
-    <div class="radio-group" style="flex-direction:column">
+    <div class="radio-group" role="radiogroup" aria-label="Übergang von Besitz, Nutzen und Lasten" style="flex-direction:column">
       <label><input type="radio" name="besitzuebergang" value="zugumzug" checked><span>Übliche Regelung: Besitzübergabe Zug-um-Zug mit Kaufpreiszahlung (empfohlen)</span></label>
       <label><input type="radio" name="besitzuebergang" value="beurkundung"><span>Besitzübergabe am Tage der Beurkundung</span></label>
       <label><input type="radio" name="besitzuebergang" value="monatserster"><span>Besitzübergang aus Abrechnungsgründen erst am auf die Kaufpreiszahlung folgenden Monatsersten</span></label>
@@ -1038,7 +1080,8 @@ html.kann-teilen .pdf-teilen-btn { display: flex; }
   <!-- Abwicklung -->
   <div class="subsection-title">Abwicklung</div>
   <div class="field-group">
-    <div class="radio-group" style="flex-direction:column">
+    <span class="label-hint" style="margin-bottom:0.35rem">Die Auflassungsvormerkung sichert den Käufer im Grundbuch gegen Zwischenverfügungen – dringend empfohlen.</span>
+    <div class="radio-group" role="radiogroup" aria-label="Abwicklung" style="flex-direction:column">
       <label><input type="radio" name="abwicklung" value="sicher" checked><span>Beiderseits sichere Abwicklung gewünscht (Eigentumsumschreibung erst nach Kaufpreiszahlung, Vormerkung für Käufer)</span></label>
       <label><input type="radio" name="abwicklung" value="ohne_kp"><span>Eigentum soll unabhängig vom Erhalt des Kaufpreises umgeschrieben werden</span></label>
       <label><input type="radio" name="abwicklung" value="ohne_vormerkung"><span>Käufer wünscht ausdrücklich keine Vormerkung</span></label>
@@ -1082,11 +1125,6 @@ html.kann-teilen .pdf-teilen-btn { display: flex; }
       <label><input type="radio" name="baumassnahmen" value="ja"><span>Ja</span></label>
       <label><input type="radio" name="baumassnahmen" value="nein"><span>Nein</span></label>
     </div>
-  </div>
-
-  <div class="field-group">
-    <label>Datum der letzten Besichtigung</label>
-    <input type="date" name="besichtigung_datum">
   </div>
 
   <!-- Verwalter (bei ETW) -->
@@ -1237,8 +1275,8 @@ html.kann-teilen .pdf-teilen-btn { display: flex; }
     Sie können es dann <strong>direkt an die Kanzlei senden</strong>, per E-Mail mit Anhang verschicken oder manuell herunterladen.
   </div>
 
-  <div class="subsection-title">Beauftragung</div>
   <div class="field-group">
+    <label class="subsection-title">Beauftragung <span class="required">*</span></label>
     <div class="radio-group" style="flex-direction:column">
       <label><input type="radio" name="beauftragung" value="auftrag" required><span>Ich beauftrage den Notar, die Beurkundung des Immobilienkaufs vorzubereiten. Mir ist bewusst, dass durch die Entwurfserstellung Kosten entstehen, auch wenn es nicht zur Beurkundung kommt.</span></label>
       <label><input type="radio" name="beauftragung" value="vorabinfo"><span>Ein Entwurf soll derzeit noch nicht erstellt werden. Die vorstehenden Angaben dienen nur der Vorabinformation und Vorbereitung einer Besprechung.</span></label>
@@ -1271,7 +1309,7 @@ html.kann-teilen .pdf-teilen-btn { display: flex; }
   <!-- Terminwunsch -->
   <div class="subsection-title">Terminwunsch</div>
   <div class="field-group">
-    <div class="radio-group" style="flex-direction:column">
+    <div class="radio-group" role="radiogroup" aria-label="Terminwunsch" style="flex-direction:column">
       <label><input type="radio" name="terminwunsch" value="kein" onchange="toggleConditional()"><span>Keinen besonderen Terminwunsch</span></label>
       <label><input type="radio" name="terminwunsch" value="vormittags" onchange="toggleConditional()"><span>Terminwunsch vormittags</span></label>
       <label><input type="radio" name="terminwunsch" value="nachmittags" onchange="toggleConditional()"><span>Terminwunsch nachmittags</span></label>
@@ -1294,20 +1332,10 @@ html.kann-teilen .pdf-teilen-btn { display: flex; }
     </div>
   </div>
 
-  <!-- Auftraggeber -->
-  <div class="subsection-title">Auftraggeber</div>
-  <div class="field-group">
-    <label>Absender / Auftraggeber</label>
-    <div class="radio-group">
-      <label><input type="radio" name="auftraggeber" value="veraeusserer"><span>Veräußerer/in</span></label>
-      <label><input type="radio" name="auftraggeber" value="erwerber"><span>Erwerber/in</span></label>
-    </div>
-  </div>
-
   <div class="field-group">
     <label>
       <input type="checkbox" name="datenschutz" required style="width:auto; margin-right:0.5rem">
-      Ich habe die <a href="https://www.notar-beck-erfurt.de/datenschutz/" target="_blank" style="color:var(--primary)">Datenschutzhinweise</a> gelesen. <span class="required">*</span>
+      Ich habe die <a href="https://www.notar-beck-erfurt.de/datenschutz/" target="_blank" style="color:var(--primary)">Datenschutzhinweise</a> gelesen. Der Direktversand erfolgt technisch über den Dienst formsubmit.co. <span class="required">*</span>
     </label>
   </div>
 </section>
@@ -1323,11 +1351,11 @@ html.kann-teilen .pdf-teilen-btn { display: flex; }
 <!-- Sticky Toolbar -->
 <div class="toolbar">
   <div class="toolbar-inner">
-    <div class="save-status" id="saveStatus">Nicht gespeichert</div>
-    <div style="display:flex; gap:0.75rem; flex-wrap:wrap">
-      <button type="button" class="btn btn-secondary btn-sm" onclick="saveForm()">💾 Zwischenspeichern</button>
-      <button type="button" class="btn btn-secondary btn-sm" onclick="if(confirm('Alle Eingaben löschen?')){try{localStorage.removeItem('notar_beck_immobilienkauf')}catch(e){};document.getElementById('mainForm').reset();location.replace(location.pathname)}">&#128465; Zurücksetzen</button>
-      <button type="button" class="btn btn-primary btn-sm" onclick="submitForm()">📄 PDF erstellen &amp; senden</button>
+    <div class="save-status" id="saveStatus" aria-live="polite">Nicht gespeichert</div>
+    <div class="toolbar-buttons">
+      <button type="button" class="btn btn-secondary btn-sm" onclick="saveForm()" title="Eingaben in diesem Browser zwischenspeichern">&#128190; <span class="lang-text">Zwischenspeichern</span><span class="kurz-text">Speichern</span></button>
+      <button type="button" class="btn btn-secondary btn-sm btn-reset" onclick="if(confirm('Alle Eingaben löschen?')){try{localStorage.removeItem('notar_beck_immobilienkauf')}catch(e){};document.getElementById('mainForm').reset();location.replace(location.pathname)}" title="Alle Eingaben löschen" aria-label="Zurücksetzen">&#128465;<span class="lang-text"> Zurücksetzen</span></button>
+      <button type="button" class="btn btn-primary btn-sm" onclick="submitForm()">&#128196; <span class="lang-text">PDF erstellen &amp; senden</span><span class="kurz-text">PDF &amp; senden</span></button>
     </div>
   </div>
 </div>
@@ -1369,9 +1397,7 @@ function generatePersonBlock(type, index) {
       </div>
       <div class="field-row">
         <div class="field-group">
-          <label>Vorname(n) <span class="required">*</span>
-            <span class="label-hint">Alle Vornamen lt. Ausweisdokument</span>
-          </label>
+          <label>Vorname(n) <span class="required">*</span></label><span class="label-hint">Alle Vornamen lt. Ausweisdokument</span>
           <input type="text" name="${prefix}_vorname" required>
         </div>
         <div class="field-group">
@@ -1393,6 +1419,10 @@ function generatePersonBlock(type, index) {
           <input type="date" name="${prefix}_geburtsdatum">
         </div>
       </div>
+      ${index > 1 ? `
+      <div class="field-group">
+        <button type="button" class="btn btn-secondary btn-sm" onclick="copyAddressFromFirst('${type}', ${index})">&#8681; Anschrift wie ${label} 1 übernehmen</button>
+      </div>` : ''}
       <div class="field-group">
         <label>Anschrift</label>
         <input type="text" name="${prefix}_anschrift">
@@ -1413,7 +1443,7 @@ function generatePersonBlock(type, index) {
       </div>
       <div class="field-row">
         <div class="field-group">
-          <label>E-Mail</label>
+          <label>E-Mail</label><span class="label-hint">für den Entwurfsversand per E-Mail erforderlich</span>
           <input type="email" name="${prefix}_email">
         </div>
         <div class="field-group">
@@ -1423,7 +1453,7 @@ function generatePersonBlock(type, index) {
       </div>
       <div class="field-group">
         <label>Steuer-ID</label>
-        <span class="label-hint">Elfstellige Nummer ohne Trennstriche</span>
+        <span class="label-hint">Elfstellige Nummer ohne Trennstriche. Der Notar muss den Kaufvertrag dem Finanzamt anzeigen (Veräußerungsanzeige); dafür ist die Steuer-ID gesetzlich vorgeschrieben. Sie steht z. B. auf Ihrem Einkommensteuerbescheid.</span>
         <input type="text" name="${prefix}_steuerid" maxlength="11">
       </div>
       <div class="field-group">
@@ -1529,11 +1559,14 @@ function generatePersonBlock(type, index) {
           <input type="text" name="${prefix}_ges_registernr">
         </div>
       </div>
-
       <div class="field-group">
         <label for="${prefix}_ges_steuernummer">Steuernummer der Gesellschaft</label>
-        <span class="label-hint">Vom Finanzamt vergeben, soweit bekannt. Nicht die persönliche Steuer-ID oder die USt-IdNr.</span>
+        <span class="label-hint">Vom Finanzamt vergeben, soweit bekannt – für die Veräußerungsanzeige. Nicht die persönliche Steuer-ID oder die USt-IdNr.</span>
         <input type="text" id="${prefix}_ges_steuernummer" name="${prefix}_ges_steuernummer" data-grund-zusatzdatum>
+      </div>
+      <div class="field-group">
+        <label>Zuständiges Finanzamt</label>
+        <input type="text" name="${prefix}_ges_finanzamt">
       </div>
 
       <div class="subsection-title" style="font-size:1rem">Wird bei der Beurkundung vertreten durch:</div>
@@ -1629,6 +1662,14 @@ function generatePersonBlock(type, index) {
   </div>`;
 }
 
+// G7: Vor dem Entfernen von Personenblöcken mit Eingaben nachfragen; true = entfernen
+function entfernenBestaetigt(bloecke) {
+  if (!FormularGemeinsam.bloeckeHabenDaten(bloecke)) return true;
+  const namen = Array.prototype.map.call(bloecke, b => (b.querySelector('.person-block-title')?.textContent || '').trim()).filter(Boolean);
+  const wer = namen.length > 1 ? namen.slice(0, -1).join(', ') + ' und ' + namen[namen.length - 1] : (namen[0] || 'den weiteren Personen');
+  return confirm('Die Angaben zu ' + wer + ' werden entfernt. Fortfahren?');
+}
+
 // ============================================================
 // RENDER PERSON BLOCKS
 // ============================================================
@@ -1638,23 +1679,17 @@ function togglePersonCount(type) {
   const existing = container.querySelectorAll('.person-block');
   const currentCount = existing.length;
 
-  // Rückfrage, wenn wegfallende Blöcke bereits Eingaben enthalten
+  // G7: Rückfrage, wenn wegfallende Blöcke bereits Eingaben enthalten
   if (count < currentCount) {
-    let hasData = false;
+    const entfallend = [];
     for (let i = count + 1; i <= currentCount; i++) {
       const block = document.getElementById(`${type}_${i}_block`);
-      if (!block) continue;
-      block.querySelectorAll('input:not([type=radio]):not([type=checkbox]), select, textarea').forEach(el => {
-        if (el.value && el.value.trim() !== '') hasData = true;
-      });
+      if (block) entfallend.push(block);
     }
-    if (hasData) {
-      const label = type === 'vk' ? 'Verkäufer' : 'Käufer';
-      if (!confirm(`Achtung: Die Eingaben zu ${label} ${count + 1}${currentCount > count + 1 ? ' bis ' + currentCount : ''} gehen dabei verloren. Fortfahren?`)) {
-        const prevRadio = document.querySelector(`input[name="anz_${type}"][value="${currentCount}"]`);
-        if (prevRadio) prevRadio.checked = true;
-        return;
-      }
+    if (!entfernenBestaetigt(entfallend)) {
+      const prevRadio = document.querySelector(`input[name="anz_${type}"][value="${currentCount}"]`);
+      if (prevRadio) prevRadio.checked = true;
+      return;
     }
   }
 
@@ -1695,6 +1730,18 @@ function togglePersonType(prefix) {
     if (art === 'gesellschaft') { el.setAttribute('required', ''); el.setAttribute('data-required', ''); }
     else { el.removeAttribute('required'); el.setAttribute('data-required', ''); }
   });
+}
+
+// Anschrift von Verkäufer/Käufer 1 in einen weiteren Personenblock übernehmen
+function copyAddressFromFirst(type, index) {
+  const src = `${type}_1`;
+  const dst = `${type}_${index}`;
+  ['anschrift', 'plz', 'ort', 'land'].forEach(f => {
+    const s = document.querySelector(`[name="${src}_${f}"]`);
+    const d = document.querySelector(`[name="${dst}_${f}"]`);
+    if (s && d) d.value = s.value;
+  });
+  showToast('Anschrift von ' + (type === 'vk' ? 'Verkäufer' : 'Käufer') + ' 1 übernommen.', 'success');
 }
 
 // Clear all inputs inside a container so that hidden data can never end up in the PDF
@@ -1761,13 +1808,13 @@ function generateFlurstuckRow(blattIdx, fsIdx) {
   return `
   <div class="field-row-3" id="${p}_row" style="margin-bottom:0.5rem">
     <div class="field-group" style="margin-bottom:0">
-      <input type="text" name="${p}_gemarkung" placeholder="Gemarkung">
+      <span class="fs-mobil" aria-hidden="true">Gemarkung</span><input type="text" name="${p}_gemarkung" placeholder="Gemarkung" aria-label="Gemarkung (Zeile ${fsIdx})">
     </div>
     <div class="field-group" style="margin-bottom:0">
-      <input type="text" name="${p}_flur" placeholder="Flur">
+      <span class="fs-mobil" aria-hidden="true">Flur</span><input type="text" name="${p}_flur" placeholder="Flur" aria-label="Flur (Zeile ${fsIdx})">
     </div>
     <div class="field-group" style="margin-bottom:0">
-      <input type="text" name="${p}_flurstueck" placeholder="Flurstück">
+      <span class="fs-mobil" aria-hidden="true">Flurstück</span><input type="text" name="${p}_flurstueck" placeholder="Flurstück" aria-label="Flurstück (Zeile ${fsIdx})">
     </div>
   </div>`;
 }
@@ -1798,7 +1845,7 @@ function generateGrundbuchBlatt(blattIdx) {
 
     <div style="margin-top:1rem">
       <label style="margin-bottom:0.5rem">Flurstücke</label>
-      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;margin-bottom:0.4rem;">
+      <div class="fs-kopf" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;margin-bottom:0.4rem;">
         <span style="font-size:0.75rem;color:var(--text-muted);font-weight:600">Gemarkung</span>
         <span style="font-size:0.75rem;color:var(--text-muted);font-weight:600">Flur</span>
         <span style="font-size:0.75rem;color:var(--text-muted);font-weight:600">Flurstück</span>
@@ -1992,7 +2039,8 @@ function toggleConditional() {
   toggle('cond_mieter_details', vermietetAn === 'dritte');
   toggle('cond_landwirtschaft', nutzung === 'landwirtschaft');
 
-  // Stellplatz
+  // Stellplatz (allgemeine Frage bei Eigentumswohnung ausblenden – dort regelt es der Sondernutzungsblock)
+  toggle('cond_stellplatz_frage', !isETW);
   const stellplatz = document.querySelector('input[name="stellplatz"]:checked')?.value;
   toggle('cond_stellplatz', stellplatz === 'ja');
 
@@ -2101,7 +2149,8 @@ document.querySelectorAll('.form-section').forEach(s => observer.observe(s));
 // ============================================================
 const STORAGE_KEY = 'notar_beck_immobilienkauf';
 
-function saveForm() {
+// G8: automatisch = true beim selbsttätigen Speichern – keine Meldung, nur die Leiste
+function saveForm(automatisch) {
   const form = document.getElementById('mainForm');
   const data = {};
   
@@ -2121,14 +2170,15 @@ function saveForm() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
   } catch(e) {
-    showToast('Speichern fehlgeschlagen: Browserspeicher ist voll. Bitte geben Sie Speicher frei.', 'error');
+    if (automatisch) document.getElementById('saveStatus').textContent = '⚠ Speichern nicht möglich';
+    else showToast('Speichern fehlgeschlagen: Browserspeicher ist voll. Bitte geben Sie Speicher frei.', 'error');
     return;
   }
 
   const status = document.getElementById('saveStatus');
-  status.textContent = '✓ Gespeichert um ' + new Date().toLocaleTimeString('de-DE');
+  status.textContent = '✓ Zuletzt gespeichert ' + new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) + ' Uhr';
   status.classList.add('saved');
-  showToast('Formular erfolgreich zwischengespeichert!', 'success');
+  if (!automatisch) showToast('Ihre Eingaben wurden zwischengespeichert.', 'success');
 }
 
 function restoreForm() {
@@ -2196,7 +2246,7 @@ function restoreForm() {
     if (data._savedAt) {
       const d = new Date(data._savedAt);
       const status = document.getElementById('saveStatus');
-      status.textContent = '✓ Wiederhergestellt vom ' + d.toLocaleDateString('de-DE') + ' ' + d.toLocaleTimeString('de-DE');
+      status.textContent = '✓ Wiederhergestellt (' + d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' }) + ', ' + d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) + ' Uhr)';
       status.classList.add('saved');
     }
   } catch(e) {
@@ -2261,6 +2311,8 @@ async function generatePDF() {
   }
   const jsPDFClass = window.jspdf.jsPDF;
   const doc = new jsPDFClass({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+  // G5: Ł, č, ş … im PDF lesbar vereinfachen statt die Zeile zu zerstören
+  FormularGemeinsam.pdfSchriftSicher(doc);
   
   const pageW = doc.internal.pageSize.getWidth();
   const pageH = doc.internal.pageSize.getHeight();
@@ -2321,31 +2373,42 @@ async function generatePDF() {
     rowToggle = false;
   }
   
+  // G6: Lange Werte werden zeilenweise auf Folgeseiten umbrochen – nichts läuft in die Fußzeile
   function addField(label, value) {
-    if (!value || value.trim() === '' || value === 'Bitte auswählen') return;
-    const lines = doc.splitTextToSize(value, valueW);
-    const rowH = Math.max(5.5, lines.length * 4.2) + 1;
-    checkSpace(rowH + 1);
-    
-    // Alternating row background
-    if (rowToggle) {
-      doc.setFillColor(...cRowAlt);
-      doc.rect(marginL, y - 3.8, contentW, rowH, 'F');
+    if (value === null || value === undefined) return;
+    value = String(value);
+    if (value.trim() === '' || value === 'Bitte auswählen') return;
+    const zeilen = doc.splitTextToSize(value, valueW);
+    const zeileH = 4.2;
+    const unten = pageH - 20;
+    // Kurze Werte bleiben zusammen und beginnen notfalls auf der nächsten Seite
+    if (zeilen.length <= Math.floor((unten - 22 - 2) / zeileH)) {
+      checkSpace(Math.max(5.5, zeilen.length * zeileH) + 2);
     }
-    rowToggle = !rowToggle;
-    
-    // Label
-    doc.setFontSize(8.5);
-    doc.setFont('helvetica', 'bold');
-    doc.setTextColor(...cLabel);
-    doc.text(label, marginL + 2, y);
-    
-    // Value
-    doc.setFont('helvetica', 'normal');
-    doc.setTextColor(...cText);
-    doc.setFontSize(9);
-    doc.text(lines, valueX, y);
-    y += rowH;
+    const schattiert = rowToggle;
+    let erste = true;
+    while (zeilen.length) {
+      let frei = Math.floor((unten - y - 2) / zeileH);
+      if (frei < 1) { addPage(); frei = Math.floor((unten - y - 2) / zeileH); }
+      const teil = zeilen.splice(0, frei);
+      const rowH = Math.max(5.5, teil.length * zeileH) + 1;
+      if (schattiert) {
+        doc.setFillColor(...cRowAlt);
+        doc.rect(marginL, y - 3.8, contentW, rowH, 'F');
+      }
+      doc.setFontSize(8.5);
+      doc.setFont('helvetica', 'bold');
+      doc.setTextColor(...cLabel);
+      doc.text(erste ? label : label + ' (Forts.)', marginL + 2, y);
+      doc.setFont('helvetica', 'normal');
+      doc.setTextColor(...cText);
+      doc.setFontSize(9);
+      doc.text(teil, valueX, y);
+      y += rowH;
+      erste = false;
+      if (zeilen.length) addPage();
+    }
+    rowToggle = !schattiert;
   }
   
   function isVisible(el) {
@@ -2410,10 +2473,11 @@ async function generatePDF() {
   doc.text('Erstellt am ' + new Date().toLocaleDateString('de-DE') + ' um ' + new Date().toLocaleTimeString('de-DE'), pageW - marginR, y, { align: 'right' });
   y += 6;
   
-  // Section I
+  // Section I – Reihenfolge wie im Formular
   addTitle('I. Angaben zur Immobilie');
+  addField('Absender / Auftraggeber', getVal('auftraggeber'));
   addField('Anschrift', getVal('immo_anschrift'));
-  addField('PLZ / Ort', getVal('immo_plz') + ' ' + getVal('immo_ort'));
+  addField('PLZ / Ort', [getVal('immo_plz'), getVal('immo_ort')].filter(Boolean).join(' '));
   addField('Grundbuchdaten bekannt', getVal('grundbuch_bekannt'));
   if (getVal('grundbuch_bekannt').toLowerCase().includes('ja')) {
     for (let b = 1; b <= 3; b++) {
@@ -2437,8 +2501,18 @@ async function generatePDF() {
       }
     }
   }
-  addField('Kaufgegenstand', getVal('kaufgegenstand'));
+  addField('Erblasser im GB', getVal('erblasser'));
+  addField('Belastungen Abt. II', getVal('belastung_abt2'));
+  if (getVal('belastung_abt2').toLowerCase().includes('ja')) {
+    addField('Belastungen Details', getVal('belastung_abt2_details'));
+    addField('Regelung Abt. II', getVal('belastung_abt2_regelung'));
+  }
+  addField('Räumung', getVal('raeumung'));
+  if (document.querySelector('input[name="raeumung"]:checked')?.value === 'bis') {
+    addField('Räumung bis', getVal('raeumung_datum'));
+  }
 
+  addField('Kaufgegenstand', getVal('kaufgegenstand'));
   // Bebaut/Unbebaut & Baujahr (nur wenn relevant)
   const kgRaw = document.querySelector('[name="kaufgegenstand"]')?.value;
   const kgIsETW = kgRaw === 'eigentumswohnung';
@@ -2450,41 +2524,9 @@ async function generatePDF() {
   if (kgIsETW || (kgRaw && !kgIsUnbebaut && !kgIsTeilfl && document.querySelector('[name="bebaut"]')?.value === 'bebaut')) {
     addField('Baujahr', getVal('baujahr'));
   }
-  addField('Saniert < 5 Jahre', getVal('saniert_5j'));
-
-  // ETW-Felder
-  if (getVal('kaufgegenstand') === 'Eigentumswohnung' || document.querySelector('[name="kaufgegenstand"]')?.value === 'eigentumswohnung') {
-    addField('Lage der Wohnung', getVal('etw_lage'));
-    addField('Sondereigentum Nr.', getVal('etw_sondereigentum_nr'));
-    addField('Wohnfläche (m²)', getVal('etw_wohnflaeche'));
-    addField('Zimmer', getVal('etw_zimmer'));
-    addField('Hausgeld (€/Monat)', getVal('etw_hausgeld'));
-    addField('Erhaltungsrücklage', getVal('etw_ruecklage'));
-    addField('Anteil Instandh.rücklage', getVal('etw_anteil_ruecklage'));
-    addField('Sondernutzungsrechte', getVal('sondernutzung'));
-    const snrParts = [];
-    if (document.querySelector('[name="snr_stellplatz"]')?.checked) snrParts.push('Stellplatz');
-    if (document.querySelector('[name="snr_garten"]')?.checked) snrParts.push('Garten');
-    if (document.querySelector('[name="snr_keller"]')?.checked) snrParts.push('Keller');
-    if (document.querySelector('[name="snr_sonstige"]')?.checked) snrParts.push('Sonstige');
-    if (snrParts.length) addField('Art der SNR', snrParts.join(', '));
-    addField('SNR-Bezeichnung', getVal('snr_bezeichnung'));
-    addField('Verwalter', getVal('verwalter'));
-    if (getVal('verwalter').toLowerCase().includes('ja')) {
-      addField('Verwalter Name', getVal('verwalter_name'));
-      addField('Verwalter Anschrift', [getVal('verwalter_anschrift'), getVal('verwalter_plz'), getVal('verwalter_ort')].filter(Boolean).join(', '));
-    }
-  }
-
-  // Teilfläche
-  if (document.querySelector('[name="kaufgegenstand"]')?.value === 'teilflaeche') {
-    addField('Teilfläche vermessen', getVal('teilflaeche_vermessen'));
-    addField('Amtliche Fläche (m²)', getVal('teilflaeche_amtlich'));
-    addField('Geschätzte Fläche (m²)', getVal('teilflaeche_geschaetzt'));
-    addField('Kaufpreisart', getVal('kaufpreisart'));
-  }
 
   // Nutzung & Mieter
+  addField('Nutzung', getVal('nutzung'));
   const nutzungVal = document.querySelector('[name="nutzung"]')?.value;
   if (nutzungVal === 'vermietet' || nutzungVal === 'gemischt') {
     addField('Vermietet an', getVal('vermietet_an'));
@@ -2499,34 +2541,50 @@ async function generatePDF() {
   }
 
   // Landwirtschaft
-  if (document.querySelector('[name="nutzung"]')?.value === 'landwirtschaft') {
+  if (nutzungVal === 'landwirtschaft') {
     addField('Pachtverhältnis', getVal('pacht'));
     addField('VK Landwirt', getVal('vk_landwirt'));
     addField('KA Landwirt', getVal('ka_landwirt'));
   }
 
+  // Eigentumswohnung
+  if (kgIsETW) {
+    addField('Lage der Wohnung', getVal('etw_lage'));
+    addField('Sondereigentum Nr.', getVal('etw_sondereigentum_nr'));
+    addField('Erhaltungsrücklage (anteilig)', getVal('etw_ruecklage'));
+  }
+
+  // Teilfläche
+  if (kgIsTeilfl) {
+    addField('Teilfläche vermessen', getVal('teilflaeche_vermessen'));
+    addField('Amtliche Fläche (m²)', getVal('teilflaeche_amtlich'));
+    addField('Geschätzte Fläche (m²)', getVal('teilflaeche_geschaetzt'));
+  }
+
+  // Weitere Angaben
+  addField('Saniert < 5 Jahre', getVal('saniert_5j'));
+  addField('Denkmalschutz', getVal('denkmalschutz'));
+  addField('Stellplatz', getVal('stellplatz'));
   if (document.querySelector('input[name="stellplatz"]:checked')?.value === 'ja') {
     addField('Stellplatz Art', getVal('stellplatz_art'));
   }
-  addField('Erblasser im GB', getVal('erblasser'));
-  addField('Belastungen Abt. II', getVal('belastung_abt2'));
-  if (getVal('belastung_abt2').toLowerCase().includes('ja')) {
-    addField('Belastungen Details', getVal('belastung_abt2_details'));
-    addField('Regelung Abt. II', getVal('belastung_abt2_regelung'));
+  if (kgIsETW) {
+    addField('Sondernutzungsrechte', getVal('sondernutzung'));
+    const snrAngehakt = n => { const el = document.querySelector(`[name="${n}"]`); return !!(el && el.checked && isVisible(el)); };
+    const snrParts = [];
+    if (snrAngehakt('snr_stellplatz')) snrParts.push('Stellplatz');
+    if (snrAngehakt('snr_garten')) snrParts.push('Garten');
+    if (snrAngehakt('snr_keller')) snrParts.push('Keller');
+    if (snrAngehakt('snr_sonstige')) snrParts.push('Sonstige');
+    if (snrParts.length) addField('Art der SNR', snrParts.join(', '));
+    addField('SNR-Bezeichnung', getVal('snr_bezeichnung'));
   }
-  addField('Räumung', getVal('raeumung'));
-  if (document.querySelector('input[name="raeumung"]:checked')?.value === 'bis') {
-    addField('Räumung bis', getVal('raeumung_datum'));
-  }
-  addField('Nutzung', getVal('nutzung'));
-  addField('Denkmalschutz', getVal('denkmalschutz'));
-  addField('Energieausweis', getVal('energieausweis'));
-  addField('Stellplatz', getVal('stellplatz'));
   addField('Bewegl. Gegenstände', getVal('beweglich'));
   if (getVal('beweglich').toLowerCase().includes('ja')) {
     addField('Details', getVal('beweglich_details'));
   }
-  
+  addField('Energieausweis', getVal('energieausweis'));
+
   // Section II - Verkäufer
   addTitle('II. Angaben zur Verkäuferseite');
   const anzVk = parseInt(document.querySelector('input[name="anz_vk"]:checked')?.value || '1');
@@ -2559,6 +2617,7 @@ async function generatePDF() {
       addField('Registergericht', getVal(`${p}_ges_registergericht`));
       addField('Registernr.', getVal(`${p}_ges_registernr`));
       addField('Steuernummer der Gesellschaft', getVal(`${p}_ges_steuernummer`));
+      addField('Zuständiges Finanzamt', getVal(`${p}_ges_finanzamt`));
       addField('Vertreter', [getVal(`${p}_vertr_anrede`), getVal(`${p}_vertr_vorname`), getVal(`${p}_vertr_nachname`)].filter(Boolean).join(' '));
       addField('Rolle Vertreter', getVal(`${p}_vertr_rolle`));
     }
@@ -2606,6 +2665,7 @@ async function generatePDF() {
       addField('Registergericht', getVal(`${p}_ges_registergericht`));
       addField('Registernr.', getVal(`${p}_ges_registernr`));
       addField('Steuernummer der Gesellschaft', getVal(`${p}_ges_steuernummer`));
+      addField('Zuständiges Finanzamt', getVal(`${p}_ges_finanzamt`));
       addField('Vertreter', [getVal(`${p}_vertr_anrede`), getVal(`${p}_vertr_vorname`), getVal(`${p}_vertr_nachname`)].filter(Boolean).join(' '));
       addField('Rolle Vertreter', getVal(`${p}_vertr_rolle`));
     }
@@ -2624,6 +2684,7 @@ async function generatePDF() {
   
   // Section IV
   addTitle('IV. Angaben zum Kaufvertrag');
+  addField('Kaufpreisart', getVal('kaufpreisart'));
   addField('Gesamtkaufpreis', mitEuro(getVal('kaufpreis')));
   addField('KP bewegl. Gegenstände', mitEuro(getVal('kaufpreis_beweglich')));
   addField('Kaufpreisaufteilung', getVal('kaufpreisaufteilung'));
@@ -2632,6 +2693,9 @@ async function generatePDF() {
     addField('KP Gebäude', mitEuro(getVal('kp_gebaeude')));
   }
   addField('Finanzierung', getVal('finanzierung'));
+  if (getVal('finanzierung').toLowerCase().includes('ja')) {
+    addField('Finanzierende Bank', getVal('finanzierung_bank'));
+  }
   addField('Zahlung/Fälligkeit', getVal('zahlung_zeitpunkt'));
   if (document.querySelector('input[name="zahlung_zeitpunkt"]:checked')?.value === 'datum') {
     addField('Zahlungsdatum', getVal('zahlung_datum'));
@@ -2654,7 +2718,13 @@ async function generatePDF() {
     addField('Grundschuld Details', getVal('grundschuld_details'));
   }
   addField('Baumaßnahmen', getVal('baumassnahmen'));
-  addField('Letzte Besichtigung', getVal('besichtigung_datum'));
+  if (kgIsETW) {
+    addField('Verwalter', getVal('verwalter'));
+    if (getVal('verwalter').toLowerCase().includes('ja')) {
+      addField('Verwalter Name', getVal('verwalter_name'));
+      addField('Verwalter Anschrift', [getVal('verwalter_anschrift'), getVal('verwalter_plz'), getVal('verwalter_ort')].filter(Boolean).join(', '));
+    }
+  }
   addField('Verwandt/Verschwägert', getVal('verwandt'));
   if (getVal('verwandt').toLowerCase().includes('ja')) {
     addField('Verwandtschaft Details', getVal('verwandt_details'));
@@ -2678,7 +2748,6 @@ async function generatePDF() {
   addField('Telefon', getVal('ausfueller_tel'));
   addField('Bevorzugter Kontaktweg', getVal('kontaktweg'));
   addField('Beauftragung', getVal('beauftragung'));
-  addField('Auftraggeber', getVal('auftraggeber'));
   addField('Versand an VK', getVal('versand_vk'));
   addField('Versand an KA', getVal('versand_ka'));
   addField('Versand Sonstige', getVal('versand_sonstige'));
@@ -2707,7 +2776,7 @@ async function generatePDF() {
     doc.text(`Seite ${p} von ${totalPages}`, pageW - marginR, pageH - 10, { align: 'right' });
   }
   
-  const pdfFileName = 'Immobilienkaufvertrag_Beck_' + new Date().toISOString().slice(0,10) + '.pdf';
+  const pdfFileName = 'Immobilienkaufvertrag_Beck_' + new Date().toLocaleDateString('sv-SE') + '.pdf';
   
   // PDF nur im Speicher ablegen – KEIN automatischer Download
   try {
@@ -2745,69 +2814,15 @@ async function generatePDF() {
 // ============================================================
 let _submitRunning = false;
 async function submitForm() {
-  const rechnungsEmail = document.getElementById('rechnung_email_abw');
-  if (!rechnungsEmail.checkValidity()) {
-    rechnungsEmail.reportValidity();
-    return;
-  }
   if (_submitRunning) return;
   _submitRunning = true;
   try {
   const form = document.getElementById('mainForm');
 
-  // Basic validation
-  const requiredFields = form.querySelectorAll('[required]');
-  let valid = true;
-  let firstInvalid = null;
-  const checkedRadioGroups = new Set();
-  requiredFields.forEach(f => {
-    if (f.type === 'radio') {
-      if (checkedRadioGroups.has(f.name)) return;
-      checkedRadioGroups.add(f.name);
-      const groupChecked = form.querySelector(`input[name="${f.name}"]:checked`);
-      if (!groupChecked) {
-        f.closest('.radio-group')?.querySelectorAll('label').forEach(l => l.style.borderColor = 'var(--error)');
-        if (!firstInvalid) firstInvalid = f;
-        valid = false;
-      } else {
-        f.closest('.radio-group')?.querySelectorAll('label').forEach(l => l.style.borderColor = '');
-      }
-    } else if (f.type === 'checkbox' && !f.checked) {
-      f.style.borderColor = 'var(--error)';
-      if (!firstInvalid) firstInvalid = f;
-      valid = false;
-    } else if (!f.value) {
-      f.style.borderColor = 'var(--error)';
-      if (!firstInvalid) firstInvalid = f;
-      valid = false;
-    } else {
-      f.style.borderColor = '';
-    }
-  });
-
-  // Validate e-mail format on all filled email inputs (form has novalidate)
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  const emailFields = form.querySelectorAll('input[type="email"]');
-  let emailInvalid = false;
-  emailFields.forEach(f => {
-    const v = (f.value || '').trim();
-    if (v && !emailRegex.test(v)) {
-      f.style.borderColor = 'var(--error)';
-      if (!firstInvalid) firstInvalid = f;
-      emailInvalid = true;
-      valid = false;
-    }
-  });
-
-  if (!valid) {
-    if (emailInvalid) {
-      showToast('Bitte geben Sie eine gültige E-Mail-Adresse ein.', 'error');
-    } else {
-      showToast('Bitte füllen Sie alle Pflichtfelder aus.', 'error');
-    }
-    if (firstInvalid) firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    return;
-  }
+  // G1/G2: nur sichtbare Pflichtfelder prüfen (Ausgeblendetes blockiert nicht),
+  // E-Mail-Format prüfen; die Meldung nennt das erste fehlende Feld
+  const pruefung = FormularGemeinsam.pflichtfelderPruefen(form);
+  if (!pruefung.ok) { showToast(pruefung.meldung, 'error'); return; }
 
   // Generate PDF for secure local download
   let pdfOk = false;
@@ -2973,6 +2988,8 @@ function showSubmitConfirmation() {
     </div>
   `;
   document.body.appendChild(overlay);
+  // G10: Dialog für Tastatur und Screenreader (Rolle, Fokus hinein, Tab bleibt im Dialog, Escape)
+  FormularGemeinsam.dialogZugaenglich(overlay, closeOverlay);
 
   function closeOverlay() {
     overlay.remove();
@@ -3116,118 +3133,95 @@ async function teilePdf(btn) {
   }
 }
 
+// Betreff und Feld „Absender“ nennen die ausfüllende Person, sonst die erste Partei
+function absenderFuerMail() {
+  const wert = n => {
+    const el = document.querySelector(`[name="${n}"]`);
+    return (el && FormularGemeinsam.feldIstSichtbar(el)) ? (el.value || '').trim() : '';
+  };
+  return wert('ausfueller_name')
+    || [wert('vk_1_vorname'), wert('vk_1_nachname')].filter(Boolean).join(' ')
+    || wert('vk_1_ges_name')
+    || 'Mandant';
+}
+
+// G3: lesbare Bezeichnung eines Feldes für die Mail-Tabelle
+function mailBezeichnung(el) {
+  const steuernummerPartei = el.name.match(/^(vk|ka)_(\d+)_ges_steuernummer$/);
+  if (steuernummerPartei) {
+    return (steuernummerPartei[1] === 'vk' ? 'Verkäufer ' : 'Käufer ') + steuernummerPartei[2] + ': Steuernummer der Gesellschaft';
+  }
+  if (el.name === 'rechnung_email_abw') return 'Abweichende E-Mail-Adresse für E-Rechnungen';
+  return el.name
+    .replace(/_/g, ' ')
+    .replace(/\b\w/g, c => c.toUpperCase())
+    .replace(/^Gb(\d+) Fs(\d+) /, 'Grundbuch $1, Flurstück $2: ')
+    .replace(/^Gb(\d+) /, 'Grundbuch $1: ')
+    .replace(/^Vk (\d+) /, 'Verkäufer $1: ')
+    .replace(/^Ka (\d+) /, 'Käufer $1: ')
+    .replace(/^Immo /, 'Immobilie: ')
+    .replace(/^Ausfueller /, 'Absender: ');
+}
+
 function sendDirectUpload(btn) {
   const statusDiv = document.getElementById('uploadStatus');
-  
-  // Button in Lade-Zustand
+
+  // Knopf in Lade-Zustand
   btn.disabled = true;
   btn.style.background = '#5a7d5e';
   btn.style.cursor = 'wait';
   btn.querySelector('.sendIcon').textContent = '⏳';
   btn.querySelector('.sendLabel').textContent = 'Wird gesendet …';
-  btn.querySelector('.sendSub').textContent = 'Bitte warten, Daten werden übermittelt';
-  
-  // Alle ausgefüllten Formularfelder sammeln
+  btn.querySelector('.sendSub').textContent = 'Bitte warten, Ihre Angaben werden übermittelt';
+
+  // G3: nur sichtbare, ausgefüllte Felder; Kästchen erscheinen mit ihrer Beschriftung
   const form = document.getElementById('mainForm');
-  const fields = {};
-  const inputs = form.querySelectorAll('input, select, textarea');
-  inputs.forEach(el => {
-    if (!el.name || el.name.startsWith('_')) return;
-    if (el.hasAttribute('data-grund-zusatzdatum') && (window.__lastPdfBlob)) return;
-    if (el.type === 'radio' && !el.checked) return;
-    if (el.type === 'checkbox' && !el.checked) return;
-    if (!el.value || el.value.trim() === '') return;
-    // Skip fields inside hidden sections (conditional or display:none)
-    const hiddenConditional = el.closest('.conditional:not(.visible)');
-    if (hiddenConditional) return;
-    let parent = el.parentElement;
-    while (parent && parent !== form) {
-      if (parent.style.display === 'none') return;
-      parent = parent.parentElement;
-    }
-    const steuernummerPartei = el.name.match(/^(vk|ka)_(\d+)_ges_steuernummer$/);
-    const readable = steuernummerPartei
-      ? (steuernummerPartei[1] === 'vk' ? 'Verkäufer ' : 'Käufer ') + steuernummerPartei[2] + ': Steuernummer der Gesellschaft'
-      : el.name === 'rechnung_email_abw' ? 'Abweichende E-Mail-Adresse für E-Rechnungen' : el.name
-      .replace(/_/g, ' ')
-      .replace(/\b\w/g, c => c.toUpperCase())
-      .replace(/^Gb(\d+) Fs(\d+) /, 'Grundbuch $1, Flurstück $2: ')
-      .replace(/^Gb(\d+) /, 'Grundbuch $1: ')
-      .replace(/^Vk (\d+) /, 'Verkäufer $1: ')
-      .replace(/^Ka (\d+) /, 'Käufer $1: ')
-      .replace(/^Immo /, 'Immobilie: ')
-      .replace(/^Ausfueller /, 'Absender: ');
-    let val = (el.type === 'date' && /^\d{4}-\d{2}-\d{2}$/.test(el.value)) ? el.value.split('-').reverse().join('.') : el.value;
-    if (el.type === 'select-one' && el.selectedIndex > 0) val = el.options[el.selectedIndex].text;
-    if (el.type === 'radio') { const span = el.parentElement?.querySelector('span'); if (span) val = span.textContent; }
-    fields[readable] = val;
-  });
-  
-  // Absendername ermitteln
-  const vorname = form.querySelector('[name="vk_1_vorname"]');
-  const nachname = form.querySelector('[name="vk_1_nachname"]');
-  const absenderName = (vorname && nachname && (vorname.value || nachname.value)) 
-    ? (vorname.value + ' ' + nachname.value).trim() 
-    : 'Mandant';
-  
-  // Formsubmit.co – Daten als multipart/form-data senden (unterstützt Dateianhänge)
+  const fields = FormularGemeinsam.sichtbareFelder(form, mailBezeichnung);
+  // Kästchen, deren einziges <span> das Pflicht-Sternchen ist (Datenschutz), erscheinen als „Ja“
+  Object.keys(fields).forEach(k => { if (fields[k] === '*') fields[k] = 'Ja'; });
+
+  const absenderName = absenderFuerMail();
+  const replyTo = (form.querySelector('[name="ausfueller_email"]')?.value || '').trim();
+
+  // Alle Felder und das PDF (Feld „attachment“) als multipart/form-data
   const formData = new FormData();
   formData.append('_subject', 'Immobilienkaufvertrag – Formulardaten von ' + absenderName);
   formData.append('_template', 'table');
   formData.append('_captcha', 'false');
-  formData.append('_replyto', (document.querySelector('[name="ausfueller_email"]') || document.querySelector('[name="auftraggeber_email"]') || document.querySelector('[name$="_email"]') || {}).value || '');
+  if (FormularGemeinsam.emailGueltig(replyTo)) formData.append('_replyto', replyTo);
   formData.append('Absender', absenderName);
   formData.append('Formular', 'Immobilienkaufvertrag');
   formData.append('Eingangsdatum', new Date().toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }));
   Object.entries(fields).forEach(([key, val]) => formData.append(key, val));
-
-  // PDF als echten Dateianhang mitsenden
   if (window.__lastPdfBlob) {
     const pdfFile = new File([window.__lastPdfBlob], window.__lastPdfFileName || 'Immobilienkaufvertrag.pdf', { type: 'application/pdf' });
     formData.append('attachment', pdfFile);
   }
 
-  fetchMitZeitlimit('https://formsubmit.co/ajax/info@notar-beck-erfurt.de', {
-    method: 'POST',
-    headers: {
-      'Accept': 'application/json'
-    },
-    body: formData
-  }, () => versandLangsamHinweis(btn))
-  .then(response => {
-    // Robust gegen Nicht-JSON-Antworten (z. B. HTML-Fehlerseite bei Rate-Limit/Wartung)
-    return response.text().then(text => {
-      let data;
-      try {
-        data = JSON.parse(text);
-      } catch (e) {
-        data = { success: 'false', message: response.ok ? 'Unerwartete Antwort vom Server' : ('Server-Fehler ' + response.status) };
-      }
-      return { status: response.status, ok: response.ok, data };
-    });
-  })
-  .then(({ status, ok, data }) => {
+  // Gemeinsamer Versandweg mit Zeitlimit (vendor/formular-gemeinsam.js)
+  FormularGemeinsam.versendeFormular(formData, () => versandLangsamHinweis(btn))
+  .then(({ status, ok, data, bestaetigt }) => {
     if (data.success === 'true' || data.success === true) {
-      // Erfolg
       btn.style.background = '#1b5e20';
       btn.style.cursor = 'default';
       btn.querySelector('.sendIcon').textContent = '✅';
-      btn.querySelector('.sendLabel').textContent = 'Erfolgreich gesendet!';
-      btn.querySelector('.sendSub').textContent = 'Ihre Formulardaten wurden an die Kanzlei übermittelt';
+      btn.querySelector('.sendLabel').textContent = bestaetigt ? 'Erfolgreich gesendet!' : 'Abgeschickt';
+      btn.querySelector('.sendSub').textContent = bestaetigt
+        ? 'Ihre Angaben sind bei der Kanzlei eingegangen'
+        : 'Ihre Angaben wurden an die Kanzlei abgeschickt';
       btn.onmouseover = null;
       btn.onmouseout = null;
-      
+
       statusDiv.style.display = 'block';
       statusDiv.style.background = '#e8f5e9';
       statusDiv.style.border = '1px solid #a5d6a7';
       statusDiv.style.color = '#1b5e20';
-      statusDiv.innerHTML = '<strong>✓ Ihre Daten wurden erfolgreich übermittelt.</strong><br>Sie können das PDF zusätzlich über „PDF auf Gerät speichern" herunterladen. Wir melden uns zeitnah bei Ihnen. Vielen Dank!';
-      
-      showToast('Formulardaten wurden erfolgreich an die Kanzlei gesendet!', 'success');
+      statusDiv.innerHTML = FormularGemeinsam.versandErfolgHtml({ bestaetigt }, !!window.__lastPdfBlob);
+
+      showToast(bestaetigt ? 'Ihre Angaben sind bei der Kanzlei eingegangen.' : 'Ihre Angaben wurden abgeschickt.', 'success');
     } else {
-      // Formsubmit hat geantwortet aber nicht success
-      const msg = data.message || JSON.stringify(data);
-      throw new Error(msg);
+      // Der Dienst hat geantwortet, aber nicht mit Erfolg
+      throw new Error(data.message || JSON.stringify(data));
     }
   })
   .catch(error => {
@@ -3239,21 +3233,20 @@ function sendDirectUpload(btn) {
     btn.querySelector('.sendSub').textContent = 'Klicken Sie hier für einen neuen Versuch';
     btn.onmouseover = function() { this.style.background = '#388e3c'; };
     btn.onmouseout = function() { this.style.background = '#2e7d32'; };
-    
+
     statusDiv.style.display = 'block';
     statusDiv.style.background = '#fff3cd';
     statusDiv.style.border = '1px solid #ffe08a';
     statusDiv.style.color = '#664d03';
-    
+
     const errMsg = error.message || '';
     const errLc = errMsg.toLowerCase();
     // Ausweich-Bereich automatisch aufklappen, damit die E-Mail-Alternative sofort sichtbar ist
     const altDetails = document.querySelector('#submitOverlay details');
     if (altDetails) altDetails.open = true;
-    const isNetworkBlock = istVersandUnklar(error);
-    if (errMsg.toLowerCase().includes('confirm') || errMsg.toLowerCase().includes('activate') || errMsg.toLowerCase().includes('verify')) {
+    if (errLc.includes('confirm') || errLc.includes('activate') || errLc.includes('verify')) {
       statusDiv.innerHTML = '📧 <strong>Bitte E-Mail-Adresse bestätigen:</strong> Eine Bestätigungsmail wurde an die Kanzlei gesendet. Nach Bestätigung funktioniert die Übermittlung. Bitte versuchen Sie es danach erneut.';
-    } else if (isNetworkBlock) {
+    } else if (istVersandUnklar(error)) {
       statusDiv.innerHTML = versandUnklarHinweisHtml();
     } else {
       statusDiv.innerHTML = '⚠️ <strong>Übermittlung fehlgeschlagen</strong> (' + (errMsg || 'Unbekannter Fehler') + ').<br>Bitte versuchen Sie es erneut oder nutzen Sie eine der alternativen Methoden unten.';
@@ -3399,11 +3392,29 @@ let autoSaveTimer;
 document.getElementById('mainForm').addEventListener('input', () => {
   clearTimeout(autoSaveTimer);
   autoSaveTimer = setTimeout(() => {
-    saveForm();
+    saveForm(true);
   }, 5000); // Auto-save after 5s of inactivity
 });
 
 // =============================================
+
+// ============================================================
+// GEMEINSAME KORREKTUREN 12/2026 (vendor/formular-gemeinsam.js)
+// ============================================================
+// G11: Beschriftungen mit ihren Feldern verbinden – auch für später erzeugte Personenblöcke
+FormularGemeinsam.beschriftungenBeobachten(document.getElementById('mainForm'));
+
+// G9: Die Fortschrittsleiste scrollt auf dem Handy waagerecht; der aktive Abschnitt bleibt sichtbar
+(function () {
+  const leiste = document.querySelector('.progress-inner');
+  if (!leiste || !window.MutationObserver) return;
+  new MutationObserver(() => {
+    const aktiv = leiste.querySelector('.progress-step.active');
+    if (!aktiv || leiste.scrollWidth <= leiste.clientWidth) return;
+    const versatz = aktiv.getBoundingClientRect().left - leiste.getBoundingClientRect().left;
+    leiste.scrollLeft += versatz - (leiste.clientWidth - aktiv.offsetWidth) / 2;
+  }).observe(leiste, { subtree: true, attributes: true, attributeFilter: ['class'] });
+})();
 </script>
 
 </body>

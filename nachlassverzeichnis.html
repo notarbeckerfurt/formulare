@@ -82,6 +82,8 @@ body {
   top: 0;
   z-index: 100;
   box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
 }
 .progress-inner {
   max-width: 900px;
@@ -92,6 +94,7 @@ body {
 }
 .progress-step {
   flex: 1;
+  min-width: 0;
   text-align: center;
   padding: 0.5rem 0.25rem;
   font-size: 0.75rem;
@@ -285,6 +288,77 @@ input[type="radio"], input[type="checkbox"] {
   line-height: 1.5;
   margin: 0.75rem 0;
 }
+.quality-check {
+  margin-top: 1.25rem;
+}
+.quality-check ul {
+  margin: 0.55rem 0 0 1.1rem;
+  padding: 0;
+}
+.quality-check li {
+  margin: 0.25rem 0;
+}
+.quality-check.ok {
+  background: #e8f5e9;
+  border-color: #a5d6a7;
+  color: #1b5e20;
+}
+.quality-check.ok strong {
+  color: #1b5e20;
+}
+.quality-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 0.6rem;
+}
+.quality-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border-radius: 999px;
+  padding: 0.22rem 0.65rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  border: 1px solid var(--border);
+  background: white;
+  color: var(--text-light);
+}
+.quality-badge.ok {
+  background: #e8f5e9;
+  border-color: #a5d6a7;
+  color: #1b5e20;
+}
+.quality-badge.warn {
+  background: #fff8e1;
+  border-color: #ffe08a;
+  color: #664d03;
+}
+.quality-badge.error {
+  background: #ffebee;
+  border-color: #ef9a9a;
+  color: #b71c1c;
+}
+.source-matrix {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem;
+  background: #fbfcff;
+  margin: 1rem 0;
+}
+.source-matrix .field-group {
+  margin-bottom: 0.85rem;
+}
+.source-matrix .field-group:last-child {
+  margin-bottom: 0;
+}
+.draft-lint ul {
+  margin: 0.55rem 0 0 1.1rem;
+  padding: 0;
+}
+.draft-lint li {
+  margin: 0.25rem 0;
+}
 /* Conditional fields */
 .conditional { display: none; }
 .conditional.visible {
@@ -405,6 +479,8 @@ input[type="radio"], input[type="checkbox"] {
   .container { padding: 1rem; }
   .form-section { padding: 1.25rem; }
   .field-row, .field-row-3 { grid-template-columns: 1fr; }
+  .progress-inner { width: max-content; min-width: 100%; }
+  .progress-step { flex: 0 0 auto; min-width: 3.6rem; white-space: nowrap; }
   .progress-step { font-size: 0.65rem; padding: 0.3rem 0.1rem; }
   .btn-row { flex-direction: column; }
   .btn { width: 100%; justify-content: center; }
@@ -426,7 +502,13 @@ input[type="radio"], input[type="checkbox"] {
 body.modus-intern .intern-only { display: block; }
 /* Buttons brauchen inline-flex statt block, damit Icon + Text korrekt ausgerichtet sind */
 body.modus-intern button.intern-only { display: inline-flex; }
+/* Progress-Step als intern-only: Anzeige im selben flex-Layout wie normale Steps */
+body.modus-intern .progress-step.intern-only { display: block; }
+/* Inline-span (z.B. im IX.-Label) bleiben inline */
+body.modus-intern span.intern-only { display: inline; }
 body.modus-intern .mandant-only { display: none; }
+/* Mandanten-only inline-spans im internen Modus ausblenden, ohne Layout zu zerst\u00f6ren */
+body.modus-intern span.mandant-only { display: none; }
 
 /* ========== KI-ASSISTENT ========== */
 .ai-panel {
@@ -605,6 +687,15 @@ body.modus-intern .mandant-only { display: none; }
 .ai-preview-table td.field-label { font-weight: 600; color: var(--text-light); white-space: nowrap; }
 .ai-preview-table td.field-value { word-break: break-word; color: var(--text); }
 .ai-preview-table td.field-checkbox { text-align: center; width: 40px; }
+.ai-preview-table td.field-source,
+.ai-preview-table td.field-confidence {
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  word-break: break-word;
+}
+.ai-preview-table td.field-confidence {
+  white-space: nowrap;
+}
 .ai-preview-section-header {
   background: var(--primary) !important;
   color: white !important;
@@ -661,6 +752,7 @@ html.kann-teilen .pdf-teilen-btn { display: flex; }
 <!-- Progress Bar -->
 <nav class="progress-bar">
   <div class="progress-inner">
+    <div class="progress-step intern-only" data-section="0" onclick="scrollToSection(0)">&sect; Verfahrensdaten</div>
     <div class="progress-step active" data-section="1" onclick="scrollToSection(1)">I. Antragsteller</div>
     <div class="progress-step" data-section="2" onclick="scrollToSection(2)">II. Erblasser</div>
     <div class="progress-step" data-section="3" onclick="scrollToSection(3)">III. Erbfolge</div>
@@ -669,7 +761,7 @@ html.kann-teilen .pdf-teilen-btn { display: flex; }
     <div class="progress-step" data-section="6" onclick="scrollToSection(6)">VI. Passiva</div>
     <div class="progress-step" data-section="7" onclick="scrollToSection(7)">VII. Schenkungen</div>
     <div class="progress-step" data-section="8" onclick="scrollToSection(8)">VIII. Summe</div>
-    <div class="progress-step" data-section="9" onclick="scrollToSection(9)">IX. Auftrag</div>
+    <div class="progress-step" data-section="9" onclick="scrollToSection(9)"><span class="mandant-only">IX. Auftrag</span><span class="intern-only">IX. Ermittlungen</span></div>
   </div>
 </nav>
 
@@ -680,6 +772,8 @@ html.kann-teilen .pdf-teilen-btn { display: flex; }
   Das notarielle Nachlassverzeichnis dient der vollst&auml;ndigen Erfassung des Nachlasses (Aktiva und Passiva) und wird h&auml;ufig im Rahmen eines Pflichtteilsanspruchs nach &sect;&nbsp;2314 BGB verlangt.
   Bitte f&uuml;llen Sie unser Online-Formular aus und klicken Sie am Ende auf <strong>&bdquo;PDF erstellen &amp; senden&ldquo;</strong>.
   Es wird ein PDF mit Ihren Angaben erstellt, das Sie anschlie&szlig;end direkt an unser Notariat senden, per E-Mail &uuml;bermitteln oder herunterladen k&ouml;nnen.
+  <br><br>
+  <strong>Tipp:</strong> Sie m&uuml;ssen das Formular nicht in einem Durchgang ausf&uuml;llen &ndash; mit &bdquo;Zwischenspeichern&ldquo; k&ouml;nnen Sie jederzeit unterbrechen. Die Zwischenspeicherung erfolgt dabei nur lokal <strong>in diesem Browser auf diesem Ger&auml;t</strong>; an einem anderen Ger&auml;t oder in einem anderen Browser stehen die Eingaben nicht zur Verf&uuml;gung.
   F&uuml;r Fragen stehen wir Ihnen gerne zur Verf&uuml;gung.
 </div>
 
@@ -688,6 +782,8 @@ html.kann-teilen .pdf-teilen-btn { display: flex; }
   <strong>Interne Datenerfassung</strong> f&uuml;r die Vorbereitung eines notariellen Nachlassverzeichnisses (Tatsachenprotokoll nach &sect;&nbsp;2314 BGB).
   Nach dem Ausf&uuml;llen kann unten direkt ein <strong>Word-Entwurf</strong> erzeugt werden, der die Textbausteine aus dem Kanzleisystem verwendet und die vorhandenen Formulardaten vorausf&uuml;llt.
   Nicht aus dem Formular ableitbare Platzhalter bleiben als <code style="background:#f0ebe3;padding:0 0.3em;border-radius:3px">[???...:&raquo;]</code> im Dokument stehen und k&ouml;nnen dort direkt bearbeitet werden.
+  <br><br>
+  <strong>Hinweis zum Zwischenspeichern:</strong> &bdquo;Zwischenspeichern&ldquo; legt die Eingaben nur lokal in diesem Browser auf diesem Arbeitsplatz ab &ndash; nicht in der Akte und nicht auf anderen PCs. F&uuml;r die Akte bitte am Ende PDF bzw. Word-Entwurf erzeugen und ablegen.
 </div>
 
 <!-- KI-Assistent (nur interner Modus) -->
@@ -714,6 +810,17 @@ html.kann-teilen .pdf-teilen-btn { display: flex; }
     <button type="button" class="btn btn-secondary btn-sm" onclick="clearAIFiles()">&#128465; Dateien verwerfen</button>
   </div>
   <div class="ai-status" id="aiStatus"></div>
+</div>
+
+<!-- Datenübernahme per JSON-Datei (nur interner Modus) -->
+<div class="intro intern-only">
+  <strong>Daten&uuml;bernahme per Datei (Claude&nbsp;Cowork / JSON):</strong>
+  Mit Claude vorbereitete Formulardaten hier laden &ndash; oder den aktuellen Stand als JSON-Datei sichern (f&uuml;r die Akte oder zur Weiterbearbeitung durch Claude). Beim Laden wird das Formular zuvor geleert und vollst&auml;ndig aus der Datei bef&uuml;llt. Nach dem Laden bitte alle Angaben anhand der Originalunterlagen pr&uuml;fen.
+  <div style="margin-top:0.7rem; display:flex; gap:0.6rem; flex-wrap:wrap">
+    <button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('jsonImportInput').click()">&#128229; Daten aus JSON-Datei laden</button>
+    <button type="button" class="btn btn-secondary btn-sm" onclick="exportFormData()">&#128228; Daten als JSON-Datei sichern</button>
+  </div>
+  <input type="file" id="jsonImportInput" accept=".json,application/json" style="display:none" onchange="importFormDataFile(this)">
 </div>
 
 <!-- KI-Einstellungen-Modal -->
@@ -961,6 +1068,63 @@ html.kann-teilen .pdf-teilen-btn { display: flex; }
       <label>Rechtsanwalt / Bevollm&auml;chtigter des Auskunftsberechtigten</label>
       <input type="text" name="auskunft_anwalt" placeholder="Name und Kanzlei (falls vorhanden)">
     </div>
+    <div class="intern-only">
+      <div class="subsection-title">Interne Aufnahmehinweise nach &sect; 2314 BGB</div>
+      <div class="info-box" style="margin-bottom:1rem">
+        <strong>Hinweis:</strong> Zuziehungs- und Wertermittlungsverlangen werden im Tatsachenprotokoll gesondert dokumentiert.
+      </div>
+      <div class="field-row">
+        <div class="field-group">
+          <label>Zuziehung bei der Aufnahme verlangt?</label>
+          <div class="radio-group">
+            <label><input type="radio" name="zuziehung_verlangt" value="ja" onchange="toggleConditional()"><span>Ja</span></label>
+            <label><input type="radio" name="zuziehung_verlangt" value="nein" onchange="toggleConditional()"><span>Nein</span></label>
+            <label><input type="radio" name="zuziehung_verlangt" value="unklar" onchange="toggleConditional()"><span>Unklar</span></label>
+          </div>
+        </div>
+        <div class="field-group">
+          <label>Zuziehung / Terminstand</label>
+          <select name="zuziehung_status">
+            <option value="">Bitte ausw&auml;hlen</option>
+            <option value="nicht_verlangt">nicht verlangt</option>
+            <option value="eingeladen">eingeladen</option>
+            <option value="teilgenommen">teilgenommen</option>
+            <option value="verzicht">Verzicht erkl&auml;rt</option>
+            <option value="nicht_erschienen">nicht erschienen</option>
+            <option value="offen">noch offen</option>
+          </select>
+        </div>
+      </div>
+      <div class="field-group">
+        <label>Zuziehung - Dokumentation</label>
+        <textarea name="zuziehung_details" rows="2" placeholder="z.B. Schreiben vom ..., Einladung zum Termin am ..., Teilnahme, Verzicht oder Nichterscheinen"></textarea>
+      </div>
+      <div class="field-row">
+        <div class="field-group">
+          <label>Wertermittlung verlangt?</label>
+          <div class="radio-group">
+            <label><input type="radio" name="wertermittlung_verlangt" value="ja" onchange="toggleConditional()"><span>Ja</span></label>
+            <label><input type="radio" name="wertermittlung_verlangt" value="nein" onchange="toggleConditional()"><span>Nein</span></label>
+            <label><input type="radio" name="wertermittlung_verlangt" value="unklar" onchange="toggleConditional()"><span>Unklar</span></label>
+          </div>
+        </div>
+        <div class="field-group">
+          <label>Wertermittlung / Stand</label>
+          <select name="wertermittlung_status">
+            <option value="">Bitte ausw&auml;hlen</option>
+            <option value="nicht_verlangt">nicht verlangt</option>
+            <option value="offen">noch offen</option>
+            <option value="beauftragt">beauftragt / angefordert</option>
+            <option value="vorliegend">Wertermittlung liegt vor</option>
+            <option value="nicht_veranlasst">nicht veranlasst</option>
+          </select>
+        </div>
+      </div>
+      <div class="field-group">
+        <label>Wertermittlung - Dokumentation</label>
+        <textarea name="wertermittlung_details" rows="2" placeholder="z.B. Gutachten beauftragt, Bank-/Depotwerte zum Todestag, Verkehrswertnachweis, noch offene Bewertung"></textarea>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -1052,11 +1216,12 @@ html.kann-teilen .pdf-teilen-btn { display: flex; }
       <option value="getrennt_lebend">Verheiratet, getrennt lebend</option>
       <option value="geschieden">Geschieden</option>
       <option value="verwitwet">Verwitwet</option>
+      <option value="lebenspartnerschaft">Eingetragene Lebenspartnerschaft</option>
     </select>
   </div>
 
   <div class="conditional" id="cond_ehepartner">
-    <div class="subsection-title">Angaben zum Ehepartner</div>
+    <div class="subsection-title">Angaben zum Ehe-/Lebenspartner</div>
     <div class="field-row">
       <div class="field-group">
         <label>Vorname</label>
@@ -1300,6 +1465,9 @@ html.kann-teilen .pdf-teilen-btn { display: flex; }
 
   <!-- 5.2 Bankkonten -->
   <div class="subsection-title">Bankkonten / Sparkonten</div>
+  <div class="info-box" style="margin-bottom:1rem">
+    <strong>Hinweis:</strong> Denken Sie auch an Konten bei Online-/Direktbanken, Zahlungsdienste-Guthaben (z.&nbsp;B. PayPal) und Kryptow&auml;hrungen. Diese k&ouml;nnen hier als Konto erfasst oder unter &bdquo;Anmerkungen&ldquo; angegeben werden.
+  </div>
   <div class="field-group">
     <label>Bankkonten vorhanden?</label>
     <div class="radio-group">
@@ -1564,6 +1732,29 @@ html.kann-teilen .pdf-teilen-btn { display: flex; }
     <div class="field-group">
       <label>Sonstige Wertgegenst&auml;nde</label>
       <textarea name="wertsachen_details" rows="3" placeholder="Weitere Wertgegenstände, die in keine der obigen Kategorien passen"></textarea>
+    </div>
+  </div>
+
+  <!-- 5.10a Hausrat / Wohnungseinrichtung -->
+  <div class="subsection-title">Hausrat / Wohnungseinrichtung</div>
+  <div class="field-group">
+    <label>Hausrat / Wohnungseinrichtung vorhanden?</label>
+    <span class="label-hint">M&ouml;bel, Haushaltsger&auml;te und pers&ouml;nliche Gegenst&auml;nde &ndash; im notariellen Verzeichnis stets aufzuf&uuml;hren; ein gesch&auml;tzter Pauschalwert gen&uuml;gt</span>
+    <div class="radio-group">
+      <label><input type="radio" name="hausrat_vorhanden" value="ja" onchange="toggleConditional()"><span>Ja</span></label>
+      <label><input type="radio" name="hausrat_vorhanden" value="nein" onchange="toggleConditional()"><span>Nein / ohne nennenswerten Wert</span></label>
+    </div>
+  </div>
+  <div class="conditional" id="cond_hausrat">
+    <div class="field-row">
+      <div class="field-group">
+        <label>Beschreibung (kurz)</label>
+        <input type="text" name="hausrat_beschreibung" placeholder="z.B. übliche Wohnungseinrichtung, 3-Zimmer-Wohnung">
+      </div>
+      <div class="field-group">
+        <label>Gesch&auml;tzter Pauschalwert (EUR)</label>
+        <input type="text" inputmode="decimal" name="hausrat_wert" placeholder="z.B. 2.000,00">
+      </div>
     </div>
   </div>
 
@@ -1863,7 +2054,7 @@ html.kann-teilen .pdf-teilen-btn { display: flex; }
   </div>
 
   <div class="info-box" style="margin-bottom:1.25rem">
-    <strong>Hinweis:</strong> Die Summen werden automatisch aus Ihren Eingaben in Abschnitt V (Aktiva) und VI (Passiva) berechnet. Nur Felder mit Eurobetr&auml;gen flie&szlig;en in die Berechnung ein. Sie k&ouml;nnen die Werte zur Kontrolle auch manuell &uuml;berschreiben.
+    <strong>Hinweis:</strong> Die Summen werden automatisch aus Ihren Eingaben in Abschnitt V (Aktiva) und VI (Passiva) berechnet und k&ouml;nnen nicht direkt &uuml;berschrieben werden. Nur Felder mit Eurobetr&auml;gen flie&szlig;en in die Berechnung ein. Zum Korrigieren passen Sie bitte die jeweiligen Einzelbetr&auml;ge in Abschnitt V und VI an.
   </div>
 
   <div class="field-group">
@@ -1912,12 +2103,139 @@ html.kann-teilen .pdf-teilen-btn { display: flex; }
     <div class="info-box" style="margin-bottom:1rem">
       <strong>Hinweis:</strong> Diese Felder flie&szlig;en in den Baustein &bdquo;Ermittlungen des Notars&ldquo; des Word-Entwurfs ein.
     </div>
-    <div class="field-group">
-      <label>Grundbucheinsicht \u2013 Ergebnis</label>
-      <textarea name="erm_grundbuch" rows="2" placeholder="z.B. Der Erblasser war als Eigent\u00fcmer eingetragen in: Grundbuch von ..., Blatt ..."></textarea>
+    <div class="field-row">
+      <div class="field-group">
+        <label>Ort / Art der notariellen Wahrnehmungen</label>
+        <input type="text" name="erm_wahrnehmungsort" placeholder="z.B. Amtsstelle Erfurt; elektronische Registereinsichten; schriftliche Bankanfragen">
+      </div>
+      <div class="field-group">
+        <label>Zeitraum der Ermittlungen</label>
+        <input type="text" name="erm_zeitraum" placeholder="z.B. 02.05.2026 bis 04.05.2026">
+      </div>
     </div>
     <div class="field-group">
-      <label>Handelsregistereinsicht \u2013 Ergebnis</label>
+      <label>Quellenlage / offene Nachweise</label>
+      <textarea name="erm_quellenlage" rows="2" placeholder="z.B. Sterbeurkunde, Er&ouml;ffnungsprotokoll, Erbschein, Bankausk&uuml;nfte; noch offen: Antwort Sparkasse ..."></textarea>
+    </div>
+    <div class="field-group">
+      <label>Beleg-/Anlagenzuordnung</label>
+      <textarea name="erm_anlagen" rows="2" placeholder="z.B. Anlage 1 Sterbeurkunde; Anlage 2 Er&ouml;ffnungsprotokoll; Anlage 3 Bankauskunft Sparkasse vom ...; Anlage 4 Grundbuchauszug Blatt ..."></textarea>
+    </div>
+    <div class="field-group">
+      <label>Erbfolgenachweise / Nachlassakte</label>
+      <textarea name="erm_erbfolge" rows="2" placeholder="z.B. Er&ouml;ffnungsprotokoll AG Erfurt vom ..., Erbschein Az. ..., Testamentsvollstreckerzeugnis; gesetzliche Erbfolge anhand Personenstandsurkunden gepr&uuml;ft"></textarea>
+    </div>
+    <div class="field-row">
+      <div class="field-group">
+        <label>Wertstichtag / Bezugstag</label>
+        <input type="text" name="erm_wertstichtag" placeholder="z.B. Todestag 12.03.2026; Kurs-/Depotwerte zum Todestag">
+      </div>
+      <div class="field-group">
+        <label>Bewertungsstand</label>
+        <select name="erm_bewertungsstand">
+          <option value="">Bitte ausw&auml;hlen</option>
+          <option value="todestag_belegt">Todestagswerte belegt</option>
+          <option value="teilweise_belegt">teilweise belegt</option>
+          <option value="schaetzung">Sch&auml;tzwerte / vorl&auml;ufig</option>
+          <option value="gutachten_offen">Gutachten / Nachweis offen</option>
+          <option value="keine_werte">keine Werte dokumentiert</option>
+        </select>
+      </div>
+    </div>
+    <div class="field-group">
+      <label>Bewertungsnachweise / Methodik</label>
+      <textarea name="erm_bewertung_details" rows="2" placeholder="z.B. Bankbest&auml;tigung zum Todestag, Grundbesitz Verkehrswertgutachten vom ..., Schwacke/Restwert, Kurswertliste, Eigenangabe als Sch&auml;tzwert"></textarea>
+    </div>
+    <div class="field-group">
+      <label>Abweichende Wertstichtage / Sch&auml;tzwerte</label>
+      <textarea name="erm_stichtagsabweichungen" rows="2" placeholder="z.B. Depotwert vom Folgetag mangels Todestagskurs; Schmuckwert nur gesch&auml;tzt; Immobilienbewertung noch nicht endg&uuml;ltig"></textarea>
+    </div>
+    <div class="source-matrix">
+      <div class="subsection-title" style="margin-top:0">Quellenmatrix / Vollst&auml;ndigkeitsampel</div>
+      <div class="field-group">
+        <label>Quellenmatrix nach Verm&ouml;gensgruppen</label>
+        <textarea name="erm_quellenmatrix" rows="3" placeholder="z.B. Aktiva: Bankauskunft Sparkasse vom ..., Anlage 3, belegt; Grundbesitz: Grundbuchauszug Blatt ..., Anlage 4, offen: Verkehrswertgutachten; Passiva: Rechnungen Anlage 8-10"></textarea>
+      </div>
+      <div class="field-row-3">
+        <div class="field-group">
+          <label>Aktiva - Status</label>
+          <select name="erm_aktiva_status">
+            <option value="">Bitte ausw&auml;hlen</option>
+            <option value="belegt">wesentlich belegt</option>
+            <option value="teilweise_offen">teilweise offen</option>
+            <option value="widerspruch">Widerspruch / Kl&auml;rungsbedarf</option>
+            <option value="nicht_geprueft">nicht gepr&uuml;ft</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label>Passiva - Status</label>
+          <select name="erm_passiva_status">
+            <option value="">Bitte ausw&auml;hlen</option>
+            <option value="belegt">wesentlich belegt</option>
+            <option value="teilweise_offen">teilweise offen</option>
+            <option value="widerspruch">Widerspruch / Kl&auml;rungsbedarf</option>
+            <option value="nicht_geprueft">nicht gepr&uuml;ft</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label>Schenkungen - Status</label>
+          <select name="erm_schenkungen_status">
+            <option value="">Bitte ausw&auml;hlen</option>
+            <option value="belegt">wesentlich belegt</option>
+            <option value="negativ_geprueft">Negativangabe gepr&uuml;ft</option>
+            <option value="teilweise_offen">teilweise offen</option>
+            <option value="widerspruch">Widerspruch / Kl&auml;rungsbedarf</option>
+            <option value="nicht_geprueft">nicht gepr&uuml;ft</option>
+          </select>
+        </div>
+      </div>
+      <div class="field-row-3">
+        <div class="field-group">
+          <label>Aktiva - Quellen / offene Punkte</label>
+          <textarea name="erm_aktiva_quellen" rows="2" placeholder="Banken, Depots, Grundbuch, Wertnachweise, offene Antworten"></textarea>
+        </div>
+        <div class="field-group">
+          <label>Passiva - Quellen / offene Punkte</label>
+          <textarea name="erm_passiva_quellen" rows="2" placeholder="Rechnungen, Darlehenssalden, Steuern, Beerdigungskosten, offene Belege"></textarea>
+        </div>
+        <div class="field-group">
+          <label>Schenkungen - Quellen / offene Punkte</label>
+          <textarea name="erm_schenkungen_quellen" rows="2" placeholder="Befragung, Kontoausz&uuml;ge, Grundbuch&uuml;bertragungen, Lebensversicherungen, offene Nachweise"></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="field-row">
+      <div class="field-group">
+        <label>Befragung / Mitwirkung der Auskunftspflichtigen</label>
+        <textarea name="erm_befragung" rows="2" placeholder="z.B. Besprechung mit Miterben am ..., Nachfragen zu Konten/Schenkungen, vorgelegte Eigenbelege"></textarea>
+      </div>
+      <div class="field-group">
+        <label>Plausibilit&auml;tspr&uuml;fung / Widerspr&uuml;che</label>
+        <textarea name="erm_plausibilitaet" rows="2" placeholder="z.B. Kontoausz&uuml;ge mit Bankausk&uuml;nften abgeglichen; offener Widerspruch zu ..."></textarea>
+      </div>
+    </div>
+    <div class="field-row">
+      <div class="field-group">
+        <label>Hinweis an Auskunftspflichtige / Vollst&auml;ndigkeit</label>
+        <select name="erm_auskunftspflichtiger_hinweis">
+          <option value="">Bitte ausw&auml;hlen</option>
+          <option value="vollstaendigkeit_stichtag">Vollst&auml;ndigkeit und Todestagsbezug dokumentiert</option>
+          <option value="schenkungen_negativangaben">Schenkungen, Negativangaben und Nachtragsbedarf dokumentiert</option>
+          <option value="schriftlich_bestaetigt">Schriftliche Vollst&auml;ndigkeits-/Negativerkl&auml;rung liegt vor</option>
+          <option value="offen">noch offen / nicht dokumentiert</option>
+        </select>
+      </div>
+      <div class="field-group">
+        <label>Vollst&auml;ndigkeits-/Negativerkl&auml;rung</label>
+        <textarea name="erm_auskunftspflichtiger_erklaerung" rows="2" placeholder="z.B. Auskunftspflichtige erkl&auml;rten, alle bekannten Nachlassgegenst&auml;nde, Verbindlichkeiten und lebzeitigen Zuwendungen benannt zu haben; Nachtrag bei weiteren Erkenntnissen zugesagt"></textarea>
+      </div>
+    </div>
+    <div class="field-group">
+      <label>Grundbucheinsicht &ndash; Ergebnis</label>
+      <textarea name="erm_grundbuch" rows="2" placeholder="z.B. Der Erblasser war als Eigent&uuml;mer eingetragen in: Grundbuch von ..., Blatt ..."></textarea>
+    </div>
+    <div class="field-group">
+      <label>Handelsregistereinsicht &ndash; Ergebnis</label>
       <textarea name="erm_handelsregister" rows="2" placeholder="z.B. Keine Beteiligungen ermittelt."></textarea>
     </div>
     <div class="field-group">
@@ -1940,7 +2258,17 @@ html.kann-teilen .pdf-teilen-btn { display: flex; }
     </div>
     <div class="field-group">
       <label>Sonstige Ermittlungen</label>
-      <textarea name="erm_sonstige" rows="2" placeholder="z.B. Versicherungsanfragen, Rentenversicherungstr\u00e4ger"></textarea>
+      <textarea name="erm_sonstige" rows="2" placeholder="z.B. Versicherungsanfragen, Rentenversicherungstr&auml;ger"></textarea>
+    </div>
+    <div class="field-group">
+      <label>Offene Ermittlungsans&auml;tze / Vorbehalte</label>
+      <textarea name="erm_offene_punkte" rows="2" placeholder="z.B. Antwort Lebensversicherer noch ausstehend; Auslandsverm&ouml;gen nicht abschlie&szlig;end gepr&uuml;ft; Bewertung Immobilie offen"></textarea>
+    </div>
+    <div id="ermittlungenQualitaet" class="warning-box quality-check" aria-live="polite">
+      <strong>Interne Entwurfspr&uuml;fung:</strong> Noch keine Pr&uuml;fung geladen.
+    </div>
+    <div id="entwurfLint" class="warning-box quality-check draft-lint" aria-live="polite">
+      <strong>Entwurfs-Lint:</strong> Noch keine Pr&uuml;fung geladen.
     </div>
   </div>
 
@@ -2031,6 +2359,7 @@ html.kann-teilen .pdf-teilen-btn { display: flex; }
     <button type="button" class="btn btn-primary" onclick="generateWordDraft()">&#128221; Word-Entwurf erstellen</button>
     <button type="button" class="btn btn-secondary" onclick="submitForm()">&#128196; PDF erstellen</button>
     <button type="button" class="btn btn-secondary" onclick="saveForm()">&#128190; Zwischenspeichern</button>
+    <button type="button" class="btn btn-secondary" onclick="exportFormData()">&#128228; Daten sichern (JSON)</button>
   </div>
 
 </form>
@@ -2042,7 +2371,7 @@ html.kann-teilen .pdf-teilen-btn { display: flex; }
     <div class="save-status" id="saveStatus">Nicht gespeichert</div>
     <div style="display:flex; gap:0.75rem; flex-wrap:wrap">
       <button type="button" class="btn btn-secondary btn-sm" onclick="saveForm()">&#128190; Zwischenspeichern</button>
-      <button type="button" class="btn btn-secondary btn-sm" onclick="if(confirm('Alle Eingaben löschen?')){localStorage.removeItem('nachlassverzeichnis_form');document.getElementById('mainForm').reset();location.replace(location.pathname)}">&#128465; Zur&uuml;cksetzen</button>
+      <button type="button" class="btn btn-secondary btn-sm" onclick="if(confirm('Alle Eingaben löschen?')){try{localStorage.removeItem('nachlassverzeichnis_form')}catch(e){}document.getElementById('mainForm').reset();location.replace(location.pathname)}">&#128465; Zur&uuml;cksetzen</button>
       <button type="button" class="btn btn-primary btn-sm mandant-only" onclick="submitForm()">&#128196; PDF erstellen &amp; senden</button>
       <button type="button" class="btn btn-secondary btn-sm intern-only" onclick="submitForm()">&#128196; PDF</button>
       <button type="button" class="btn btn-primary btn-sm intern-only" onclick="generateWordDraft()">&#128221; Word-Entwurf</button>
@@ -2075,7 +2404,11 @@ function getModus() {
     try { localStorage.setItem(MODUS_KEY, urlModus); } catch(e) {}
     return urlModus;
   }
-  return localStorage.getItem(MODUS_KEY) || 'mandant';
+  try {
+    return localStorage.getItem(MODUS_KEY) || 'mandant';
+  } catch(e) {
+    return 'mandant';
+  }
 }
 
 function applyModus(modus) {
@@ -2415,9 +2748,9 @@ function toggleConditional() {
   const ab = document.querySelector('input[name="hat_auskunftsberechtigten"]:checked')?.value;
   toggle('cond_auskunftsberechtigter', ab === 'ja');
 
-  // Ehepartner (show for verheiratet, getrennt lebend, geschieden, verwitwet)
+  // Ehepartner (show for verheiratet, getrennt lebend, geschieden, verwitwet, Lebenspartnerschaft)
   const fs = document.querySelector('[name="erblasser_familienstand"]')?.value;
-  toggle('cond_ehepartner', fs === 'verheiratet' || fs === 'getrennt_lebend' || fs === 'geschieden' || fs === 'verwitwet');
+  toggle('cond_ehepartner', fs === 'verheiratet' || fs === 'getrennt_lebend' || fs === 'geschieden' || fs === 'verwitwet' || fs === 'lebenspartnerschaft');
 
   // Erbfolge - Verfügung
   const ef = document.querySelector('input[name="erbfolge_art"]:checked')?.value;
@@ -2484,6 +2817,10 @@ function toggleConditional() {
   const ws = document.querySelector('input[name="wertsachen_vorhanden"]:checked')?.value;
   toggle('cond_wertsachen', ws === 'ja');
 
+  // Hausrat / Wohnungseinrichtung
+  const hr = document.querySelector('input[name="hausrat_vorhanden"]:checked')?.value;
+  toggle('cond_hausrat', hr === 'ja');
+
   // Immaterielle Verm\u00f6gensgegenst\u00e4nde
   const im = document.querySelector('input[name="immateriell_vorhanden"]:checked')?.value;
   toggle('cond_immateriell', im === 'ja');
@@ -2524,6 +2861,9 @@ function toggleConditional() {
   // Terminwunsch
   const tw = document.querySelector('input[name="terminwunsch"]:checked')?.value;
   toggle('cond_terminwunsch', tw === 'vormittags' || tw === 'nachmittags');
+
+  renderErmittlungsQualitaet();
+  renderEntwurfsLint();
 }
 
 function toggle(id, show) {
@@ -2592,14 +2932,12 @@ function saveForm() {
   showToast('Formular erfolgreich zwischengespeichert!', 'success');
 }
 
-function restoreForm() {
-  const raw = localStorage.getItem(STORAGE_KEY);
-  if (!raw) return;
-
-  try {
-    const data = JSON.parse(raw);
-    const form = document.getElementById('mainForm');
-
+// Gemeinsamer Anwendungspfad für localStorage-Restore und JSON-Import:
+// Werte setzen → Conditionals → dynamische Blöcke erzeugen → zweiter Pass
+// (für Felder, die erst mit den Blöcken entstanden sind) → Summen.
+function applyFormData(data) {
+  const form = document.getElementById('mainForm');
+  const setAll = () => {
     Object.entries(data).forEach(([name, value]) => {
       if (name.startsWith('_')) return;
       const els = form.querySelectorAll(`[name="${name}"]`);
@@ -2613,31 +2951,125 @@ function restoreForm() {
         }
       });
     });
+  };
 
+  setAll();
+  toggleConditional();
+
+  // Re-render dynamic blocks
+  ['erben', 'grundbesitz', 'bankkonten', 'depots', 'kfz', 'forderungen', 'schenkungen'].forEach(type => {
+    const radio = document.querySelector(`input[name="anz_${type}"]:checked`);
+    if (radio) togglePersonCount(type);
+  });
+
+  setTimeout(() => {
+    setAll();
     toggleConditional();
+    calculateTotals();
+  }, 300);
+}
 
-    // Re-render dynamic blocks
-    ['erben', 'grundbesitz', 'bankkonten', 'depots', 'kfz', 'forderungen', 'schenkungen'].forEach(type => {
-      const radio = document.querySelector(`input[name="anz_${type}"]:checked`);
-      if (radio) togglePersonCount(type);
-    });
+// Aktuellen Formularstand als JSON-Datei sichern (Akte / Weiterbearbeitung
+// durch Claude). Nur belegte Felder, damit die Datei lesbar bleibt.
+function exportFormData() {
+  const form = document.getElementById('mainForm');
+  // Berechnete Felder nicht exportieren: Das Formular rechnet sie beim
+  // Laden selbst neu; im JSON würden sie nur Warnungen beim Re-Import und
+  // eine widersprüchliche Quelle für die Weiterbearbeitung erzeugen.
+  const berechnet = new Set(['summe_aktiva', 'summe_passiva', 'summe_netto']);
+  // anz_<gruppe>-Zähler nur exportieren, wenn die Gruppe aktiv (sichtbar) ist.
+  // togglePersonCount rendert je Gruppe defaultmäßig 1 (verstecktes) Blockelement;
+  // ohne diese Prüfung würde der Default "1" einer nicht gewählten Gruppe
+  // (z.B. anz_kfz bei kfz_vorhanden≠ja) mitgeschrieben und beim Re-Import als
+  // „leere Blöcke" bemängelt. erben hat keinen Ja/Nein-Schalter → immer aktiv.
+  const anzIstAktiv = (name) => {
+    const c = document.getElementById(name.replace(/^anz_/, '') + '_container');
+    return !!c && !isInHiddenConditional(c);
+  };
+  const data = {};
+  form.querySelectorAll('input, select, textarea').forEach(el => {
+    if (!el.name || berechnet.has(el.name)) return;
+    if (/^anz_/.test(el.name) && !anzIstAktiv(el.name)) return;
+    if (el.type === 'radio') {
+      if (el.checked) data[el.name] = el.value;
+    } else if (el.type === 'checkbox') {
+      if (el.checked) data[el.name] = true;
+    } else if (el.type !== 'file') {
+      if ((el.value || '').trim() !== '') data[el.name] = el.value;
+    }
+  });
+  data._formular = 'nachlassverzeichnis';
+  data._exportedAt = new Date().toISOString();
 
-    setTimeout(() => {
-      Object.entries(data).forEach(([name, value]) => {
-        if (name.startsWith('_')) return;
-        const els = form.querySelectorAll(`[name="${name}"]`);
-        els.forEach(el => {
-          if (el.type === 'radio') {
-            el.checked = (el.value === value);
-          } else if (el.type === 'checkbox') {
-            el.checked = !!value;
-          } else if (el.type !== 'file') {
-            el.value = value;
-          }
-        });
-      });
-      toggleConditional();
-    }, 300);
+  const nn = (data.erblasser_nachname || 'Entwurf').replace(/[\\/:*?"<>|\s]+/g, '_');
+  const fileName = 'Nachlassverzeichnis_Daten_' + nn + '_' + new Date().toISOString().slice(0, 10) + '.json';
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = fileName;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+  showToast('Daten als JSON-Datei gesichert (' + fileName + ').', 'success');
+}
+
+// JSON-Datei (z.B. von Claude Cowork vorbereitet) in das Formular laden.
+function importFormDataFile(input) {
+  const file = input.files && input.files[0];
+  input.value = '';
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const data = JSON.parse(reader.result);
+      if (!data || typeof data !== 'object' || Array.isArray(data)) {
+        throw new Error('Die Datei enthält kein JSON-Objekt.');
+      }
+      // Erst auf Ausgangswerte zurücksetzen: Die Import-Datei trägt den
+      // Vollstand des Falls — Reste eines anderen Falls dürfen nicht
+      // stehen bleiben (sonst Mischdaten in PDF/Word).
+      document.getElementById('mainForm').reset();
+      applyFormData(data);
+      // Nach dem zweiten Pass: unbekannte Feldnamen melden (Blockfelder
+      // wie erbe_2_* existieren erst jetzt) und Stand lokal sichern.
+      setTimeout(() => {
+        const form = document.getElementById('mainForm');
+        const unknown = Object.keys(data).filter(name =>
+          !name.startsWith('_') && !form.querySelector(`[name="${name}"]`));
+        try { saveForm(); } catch(e) {}
+        const status = document.getElementById('saveStatus');
+        status.textContent = '✓ Daten geladen aus ' + file.name;
+        status.classList.add('saved');
+        if (unknown.length) {
+          showToast(unknown.length + ' unbekannte Felder ignoriert: ' + unknown.slice(0, 5).join(', ') + (unknown.length > 5 ? ' …' : ''), 'error');
+        } else {
+          showToast('Daten geladen. Bitte alle Angaben sorgfältig prüfen!', 'success');
+        }
+        renderErmittlungsQualitaet();
+        renderEntwurfsLint();
+      }, 400);
+    } catch(err) {
+      showToast('Datei konnte nicht gelesen werden: ' + (err.message || err), 'error');
+    }
+  };
+  reader.onerror = () => showToast('Datei konnte nicht gelesen werden.', 'error');
+  reader.readAsText(file, 'utf-8');
+}
+
+function restoreForm() {
+  let raw = null;
+  try {
+    raw = localStorage.getItem(STORAGE_KEY);
+  } catch(e) {
+    return;
+  }
+  if (!raw) return;
+
+  try {
+    const data = JSON.parse(raw);
+    applyFormData(data);
 
     if (data._savedAt) {
       const d = new Date(data._savedAt);
@@ -2699,25 +3131,7 @@ const BAUSTEINE = {
   ermittlungen: [
     "Ermittlungen des Notars",
     "",
-    "Zur Vorbereitung des Nachlassverzeichnisses habe ich, der Notar, folgende eigene Ermittlungen durchgef\u00fchrt:",
-    "",
-    "1. Grundbucheinsicht",
-    "Ich, der Notar, habe Einsicht in die Grundb\u00fccher genommen. [???Ergebnis der Grundbucheinsicht:\u00bb",
-    "",
-    "2. Handelsregistereinsicht",
-    "Ich, der Notar, habe Einsicht in das Handelsregister genommen. [???Ergebnis Handelsregister:\u00bb",
-    "",
-    "3. Bankanfragen",
-    "Ich, der Notar, habe bei folgenden Kreditinstituten Auskunft zum Stichtag [???Todestag:\u00bb angefordert: [???Auflistung der angefragten Banken und jeweilige Antworten mit Datum der Antwort:\u00bb",
-    "",
-    "4. Anfrage beim Zentralen Testamentsregister",
-    "Das Zentrale Testamentsregister der Bundesnotarkammer hat auf meine Anfrage Folgendes mitgeteilt: [???Ergebnis ZTR:\u00bb",
-    "",
-    "5. Anfrage beim Nachlassgericht",
-    "Das Nachlassgericht [???Amtsgericht:\u00bb hat auf meine Anfrage mitgeteilt: [???Ergebnis Nachlassgericht:\u00bb",
-    "",
-    "6. Sonstige Ermittlungen",
-    "[???Weitere Ermittlungen oder: Weitere Ermittlungen waren nicht veranlasst.:\u00bb"
+    "[???ERMITTLUNGEN_BLOCK:\u00bb"
   ],
 
   aktiva_intro: [
@@ -2836,6 +3250,7 @@ function g(name) {
     return checked.parentElement?.querySelector('span')?.textContent || checked.value;
   }
   if (el.type === 'select-one') {
+    if (!el.value) return '';
     return el.selectedOptions[0]?.text || '';
   }
   return el.value || '';
@@ -3002,7 +3417,15 @@ function buildErblasserEinleitung() {
   return text;
 }
 
-// Quellen-Satz: "Aufgrund der Angaben von [Testamentsvollstrecker]..., verzeichne ich..."
+function joinGermanList(items, finalSep = ' und ') {
+  const clean = items.filter(Boolean);
+  if (clean.length === 0) return '';
+  if (clean.length === 1) return clean[0];
+  if (clean.length === 2) return clean.join(finalSep);
+  return clean.slice(0, -1).join(', ') + finalSep + clean[clean.length - 1];
+}
+
+// Quellen-Satz: benennt nur solche notariellen Ermittlungen konkret, die im Formular angelegt sind.
 function buildQuellenSatz() {
   const vn = g('antragsteller_vorname');
   const nn = g('antragsteller_nachname');
@@ -3026,8 +3449,682 @@ function buildQuellenSatz() {
     auskunft = '{av_des}';
   }
 
+  const grundlagen = [`der Angaben ${auskunft}`, 'der mir \u00fcbergebenen Unterlagen und Schriftst\u00fccke'];
+  const ermittlungen = [];
+  if (g('erm_grundbuch')) {
+    ermittlungen.push('meiner Grundbuch- und Eigent\u00fcmerrecherchen');
+  }
+  if (g('erm_handelsregister')) {
+    ermittlungen.push('meiner Registereinsichten');
+  }
+  if (g('erm_banken')) {
+    ermittlungen.push('der eingeholten Bank- und Depotunterlagen');
+  }
+  if (g('erm_erbfolge')) {
+    ermittlungen.push('der ausgewerteten Erbfolgenachweise');
+  }
+  if (g('erm_ztr')) {
+    ermittlungen.push('der Anfrage beim Zentralen Testamentsregister');
+  }
+  if (g('erm_nachlassgericht') || g('erm_nachlassgericht_erg')) {
+    ermittlungen.push('der Anfrage beim Nachlassgericht');
+  }
+  if (g('erm_befragung')) {
+    ermittlungen.push('meiner Befragung und Nachfragen gegen\u00fcber den Auskunftsverpflichteten');
+  }
+  if (gRaw('erm_auskunftspflichtiger_hinweis') || g('erm_auskunftspflichtiger_erklaerung')) {
+    ermittlungen.push('der dokumentierten Vollst\u00e4ndigkeits- und Negativerkl\u00e4rungen der Auskunftspflichtigen');
+  }
+  if (g('erm_quellenmatrix') || collectVermoegensgruppenStatus().some(gruppe => gruppe.statusRaw || gruppe.quellen)) {
+    ermittlungen.push('der strukturierten Quellenmatrix zu Aktiva, Passiva und lebzeitigen Zuwendungen');
+  }
+  if (g('erm_plausibilitaet')) {
+    ermittlungen.push('meiner Plausibilit\u00e4tspr\u00fcfung');
+  }
+  if (g('erm_wertstichtag') || gRaw('erm_bewertungsstand') || g('erm_bewertung_details') || g('erm_stichtagsabweichungen')) {
+    ermittlungen.push('der dokumentierten Stichtags- und Bewertungsnachweise');
+  }
+  const hatErmittlungsrahmen = g('erm_wahrnehmungsort') || g('erm_zeitraum') || g('erm_wertstichtag');
+  grundlagen.push(ermittlungen.length ? joinGermanList(ermittlungen, ' sowie ') : (hatErmittlungsrahmen ? 'meiner eigenen Wahrnehmungen und Ermittlungen' : '[???eigene notarielle Ermittlungen konkret bezeichnen:\u00bb'));
+  if (g('erm_anlagen')) {
+    grundlagen.push('der im Beleg- und Anlagenvermerk bezeichneten Nachweise');
+  }
+
   const erblasser = [g('erblasser_vorname'), g('erblasser_nachname')].filter(Boolean).join(' ') || '[???Erblasser:\u00bb';
-  return `Aufgrund der Angaben ${auskunft}, der mir \u00fcbergebenen Unterlagen und Schriftst\u00fccke, einer Eigent\u00fcmerrecherche im Grundbuch und entsprechender Grundbucheinsicht sowie meiner, des Notars, eigener Wahrnehmungen, verzeichne ich, der Notar, den Bestand des Nachlasses {erb_des} ${erblasser} wie folgt:`;
+  const vorbehalt = g('erm_offene_punkte')
+    ? ' Die im Abschnitt zu den Ermittlungen dokumentierten offenen Punkte und Vorbehalte bleiben bei der Reichweite der Feststellungen zu beachten.'
+    : '';
+  return `Aufgrund ${joinGermanList(grundlagen, ' sowie ')} verzeichne ich, der Notar, den Bestand des Nachlasses {erb_des} ${erblasser} wie folgt:${vorbehalt}`;
+}
+
+function buildErmittlungenRahmen() {
+  const ort = g('erm_wahrnehmungsort') || g('verhandlungsort');
+  const zeitraum = g('erm_zeitraum') || fmtDate(gRaw('verhandlungsdatum'));
+  const wertstichtag = g('erm_wertstichtag') || fmtDate(gRaw('erblasser_sterbedatum'));
+  const bewertungsstand = labelForValue(BEWERTUNGSSTAND_LABELS, gRaw('erm_bewertungsstand'));
+  const quellen = g('erm_quellenlage');
+  const anlagen = g('erm_anlagen');
+  const offenePunkte = g('erm_offene_punkte');
+  const quellenmatrix = g('erm_quellenmatrix');
+  const ortText = ort || '[???Ort/Art der Wahrnehmungen des Notars:\u00bb';
+  const zeitText = zeitraum || '[???Zeit der Wahrnehmungen des Notars:\u00bb';
+  const wertText = wertstichtag || '[???Wertstichtag / Bezugstag der Bewertung:\u00bb';
+
+  const parts = [];
+  parts.push(`Ort/Art der Wahrnehmungen: ${ortText}; Zeit der Wahrnehmungen: ${zeitText}.`);
+  parts.push(`Wertstichtag/Bezugstag: ${wertText}${bewertungsstand ? '; Bewertungsstand: ' + bewertungsstand : ''}.`);
+  if (quellen) {
+    parts.push(`Quellenlage und offene Nachweise: ${quellen}`);
+  } else {
+    parts.push('[???Quellenlage / offene Nachweise:\u00bb');
+  }
+  if (anlagen) {
+    parts.push(`Beleg- und Anlagenzuordnung: ${anlagen}`);
+  }
+  if (quellenmatrix) {
+    parts.push(`Quellenmatrix: ${quellenmatrix}`);
+  }
+  const statusText = buildVermoegensgruppenStatusText();
+  if (statusText) {
+    parts.push(statusText);
+  }
+  if (offenePunkte) {
+    parts.push(`Offene Ermittlungsans\u00e4tze und Vorbehalte: ${offenePunkte}`);
+  }
+  return parts.join('\n');
+}
+
+function buildErmittlungenBlock() {
+  const entries = [];
+  let hasDocumentedEntries = false;
+
+  function addEntry(title, body, documented = true) {
+    if (!body) return;
+    if (documented) hasDocumentedEntries = true;
+    entries.push({ title, body });
+  }
+
+  const grundbuch = g('erm_grundbuch');
+  if (grundbuch) {
+    addEntry('Grundbuch- und Eigent\u00fcmerrecherche', `Ich habe Grundbuch- bzw. Eigent\u00fcmerrecherchen vorgenommen. Ergebnis: ${grundbuch}`);
+  } else if (gRaw('grundbesitz_vorhanden') === 'ja') {
+    addEntry('Grundbuch- und Eigent\u00fcmerrecherche', '[???Eigene Grundbuch- und Eigent\u00fcmerrecherche mit Grundbuchamt, Blatt, Datum und Ergebnis dokumentieren:\u00bb', false);
+  }
+
+  const handelsregister = g('erm_handelsregister');
+  if (handelsregister) {
+    addEntry('Registereinsichten', `Ich habe Registereinsichten vorgenommen. Ergebnis: ${handelsregister}`);
+  } else if (gRaw('unternehmen_vorhanden') === 'ja') {
+    addEntry('Registereinsichten', '[???Eigene Handelsregister-/Registerrecherche mit Registergericht, Registernummer, Datum und Ergebnis dokumentieren:\u00bb', false);
+  }
+
+  const banken = g('erm_banken');
+  if (banken) {
+    addEntry('Bank- und Depotanfragen', `Ich habe Bank- und Depotunterlagen zum Stichtag ${fmtDate(gRaw('erblasser_sterbedatum')) || '[???Todestag:\u00bb'} angefordert bzw. ausgewertet. Ergebnis: ${banken}`);
+  } else if (gRaw('bankkonten_vorhanden') === 'ja' || gRaw('depots_vorhanden') === 'ja') {
+    addEntry('Bank- und Depotanfragen', '[???Angefragte Kreditinstitute/Depotbanken, Anfrage- und Antwortdaten sowie Stichtagssalden dokumentieren:\u00bb', false);
+  }
+
+  const wertstichtag = g('erm_wertstichtag') || fmtDate(gRaw('erblasser_sterbedatum'));
+  const bewertungsstand = labelForValue(BEWERTUNGSSTAND_LABELS, gRaw('erm_bewertungsstand'));
+  const bewertungDetails = g('erm_bewertung_details');
+  const stichtagsabweichungen = g('erm_stichtagsabweichungen');
+  if (wertstichtag || bewertungsstand || bewertungDetails || stichtagsabweichungen) {
+    const parts = [];
+    parts.push(`Als Wertstichtag bzw. Bezugstag der Bewertung ist dokumentiert: ${wertstichtag || '[???Wertstichtag / Bezugstag:\u00bb'}.`);
+    if (bewertungsstand) parts.push(`Bewertungsstand: ${bewertungsstand}.`);
+    parts.push(bewertungDetails
+      ? `Bewertungsnachweise und Methodik: ${bewertungDetails}`
+      : '[???Bewertungsnachweise, Bewertungsmethode und Stichtagsbezug der Wertangaben dokumentieren:\u00bb');
+    if (stichtagsabweichungen) {
+      parts.push(`Abweichende Wertstichtage, Sch\u00e4tzwerte oder noch nicht abschlie\u00dfend belegte Werte: ${stichtagsabweichungen}`);
+    }
+    addEntry('Stichtags- und Bewertungspr\u00fcfung', parts.join(' '), !!(wertstichtag || bewertungsstand || bewertungDetails));
+  } else if (hasWertangabenImFormular()) {
+    addEntry('Stichtags- und Bewertungspr\u00fcfung', '[???Wertstichtag, Bewertungsnachweise und etwaige abweichende Bewertungszeitpunkte zu den eingetragenen Werten dokumentieren:\u00bb', false);
+  }
+
+  if (g('erm_ztr')) {
+    addEntry('Zentrales Testamentsregister', `Das Zentrale Testamentsregister der Bundesnotarkammer hat auf meine Anfrage Folgendes mitgeteilt: ${g('erm_ztr')}`);
+  }
+
+  if (g('erm_erbfolge')) {
+    addEntry('Erbfolgenachweise und Nachlassakte', `Ich habe die zur Erbfolge vorliegenden Nachweise ausgewertet. Ergebnis: ${g('erm_erbfolge')}`);
+  }
+
+  if (g('erm_nachlassgericht') || g('erm_nachlassgericht_erg')) {
+    const gericht = g('erm_nachlassgericht') || '[???Nachlassgericht:\u00bb';
+    const ergebnis = g('erm_nachlassgericht_erg') || '[???Aktenzeichen und Ergebnis der Nachlassgerichtsmitteilung:\u00bb';
+    addEntry('Nachlassgericht', `Ich habe beim Nachlassgericht ${gericht} angefragt. Ergebnis: ${ergebnis}`);
+  }
+
+  if (g('erm_befragung')) {
+    const avPerson = avIsPlural() ? 'auskunftsverpflichteten Personen' : 'auskunftsverpflichteten Person';
+    addEntry('Befragung und Mitwirkung der Auskunftspflichtigen', `Ich habe die Angaben der ${avPerson} aufgenommen und hierzu Nachfragen gestellt. Ergebnis: ${g('erm_befragung')}`);
+  }
+
+  const gruppenStatus = buildVermoegensgruppenStatusText();
+  if (g('erm_quellenmatrix') || gruppenStatus) {
+    const parts = [];
+    if (g('erm_quellenmatrix')) parts.push(`Quellenmatrix: ${g('erm_quellenmatrix')}`);
+    if (gruppenStatus) parts.push(gruppenStatus);
+    addEntry('Quellenmatrix und Vollst\u00e4ndigkeitsampel', parts.join(' '), collectVermoegensgruppenStatus().some(gruppe => gruppe.ok));
+  }
+
+  const auskunftHinweisRaw = gRaw('erm_auskunftspflichtiger_hinweis');
+  const auskunftHinweis = labelForValue(AUSKUNFTSPFLICHTIGER_HINWEIS_LABELS, auskunftHinweisRaw);
+  const auskunftErklaerung = g('erm_auskunftspflichtiger_erklaerung');
+  if (auskunftHinweis || auskunftErklaerung) {
+    const parts = [];
+    if (auskunftHinweisRaw === 'offen') {
+      parts.push('Die Dokumentation zum Hinweis auf Vollst\u00e4ndigkeit, Todestagsbezug, Negativangaben und Nachtragsbedarf ist noch offen.');
+    } else {
+      parts.push(auskunftHinweis
+        ? `Zum Umfang der Auskunft wurde festgehalten: ${auskunftHinweis}.`
+        : '[???Hinweis auf Vollst\u00e4ndigkeit, Todestagsbezug, lebzeitige Zuwendungen, Negativangaben und Nachtragsbedarf dokumentieren:\u00bb');
+    }
+    parts.push(auskunftErklaerung
+      ? `Erkl\u00e4rung der Auskunftspflichtigen: ${auskunftErklaerung}`
+      : '[???Vollst\u00e4ndigkeits- oder Negativerkl\u00e4rung der Auskunftspflichtigen dokumentieren oder entfallen lassen:\u00bb');
+    addEntry('Vollst\u00e4ndigkeits- und Negativerkl\u00e4rungen der Auskunftspflichtigen', parts.join(' '), auskunftHinweisRaw !== 'offen' && !!(auskunftHinweis || auskunftErklaerung));
+  }
+
+  if (g('erm_plausibilitaet')) {
+    addEntry('Plausibilit\u00e4tspr\u00fcfung', `Ich habe die erhaltenen Angaben und Unterlagen auf erkennbare L\u00fccken, Widerspr\u00fcche und Stichtagsbezug gepr\u00fcft. Ergebnis: ${g('erm_plausibilitaet')}`);
+  }
+
+  if (g('erm_offene_punkte')) {
+    addEntry(
+      'Offene Ermittlungsans\u00e4tze und Reichweite der Feststellungen',
+      `Nach dem derzeitigen Bearbeitungsstand bleiben folgende Punkte offen bzw. als Vorbehalt zu vermerken: ${g('erm_offene_punkte')}`,
+      false
+    );
+  }
+
+  if (g('erm_sonstige')) {
+    addEntry('Sonstige Ermittlungen', g('erm_sonstige'));
+  }
+
+  if (g('erm_anlagen')) {
+    addEntry(
+      'Beleg- und Anlagenzuordnung',
+      `Die f\u00fcr die vorstehenden Feststellungen herangezogenen Belege und Anlagen sind intern wie folgt zugeordnet: ${g('erm_anlagen')}`,
+      false
+    );
+  }
+
+  if (entries.length === 0) {
+    addEntry('Noch zu dokumentierende eigene Ermittlungen', '[???Konkrete eigene notarielle Ermittlungen, Wahrnehmungen, Anfragen und Ergebnisse eintragen oder Abschnitt vor Unterzeichnung anpassen:\u00bb', false);
+  }
+
+  const lines = [
+    hasDocumentedEntries
+      ? 'Zur Vorbereitung des Nachlassverzeichnisses habe ich, der Notar, die nachstehenden eigenen Ermittlungen durchgef\u00fchrt. Die Darstellung dokumentiert ausschlie\u00dflich tats\u00e4chliche Wahrnehmungen, Anfragen, Ausk\u00fcnfte und Abgleiche.'
+      : 'Zur Vorbereitung des Nachlassverzeichnisses sind die eigenen notariellen Ermittlungen noch abschlie\u00dfend zu dokumentieren. Der folgende Abschnitt enth\u00e4lt Bearbeitungsplatzhalter und vermeidet Tatsachenbehauptungen, solange die konkrete Ermittlung nicht eingetragen ist.',
+    buildErmittlungenRahmen()
+  ];
+
+  entries.forEach((entry, index) => {
+    lines.push('');
+    lines.push(`${index + 1}. ${entry.title}`);
+    lines.push(entry.body);
+  });
+
+  return lines.join('\n');
+}
+
+function hasWertangabenImFormular() {
+  const candidates = document.querySelectorAll('input[inputmode="decimal"], input[name$="_wert"], input[name$="_betrag"], input[name$="_summe"]');
+  return Array.from(candidates).some(el => {
+    const raw = (el.value || '').trim();
+    return raw && (parseEuro(raw) > 0 || /\d/.test(raw));
+  });
+}
+
+function hasAnyNamedValue(names) {
+  return names.some(name => {
+    const el = document.querySelector(`[name="${name}"]`);
+    if (!el || isInHiddenConditional(el)) return false;
+    if (el.type === 'radio') return !!gRaw(name);
+    if (el.type === 'checkbox') return !!el.checked;
+    return !!(el.value || '').trim();
+  });
+}
+
+function hasAktivaBearbeitung() {
+  const statusFields = [
+    'grundbesitz_vorhanden', 'bankkonten_vorhanden', 'depots_vorhanden',
+    'unternehmen_vorhanden', 'kfz_vorhanden', 'versicherungen_vorhanden',
+    'forderungen_vorhanden', 'schliessfaecher_vorhanden', 'wertsachen_vorhanden',
+    'hausrat_vorhanden', 'immateriell_vorhanden', 'erbengemeinschaft_vorhanden'
+  ];
+  return statusFields.some(name => !!gRaw(name)) || hasWertangabenImFormular() || hasAnyNamedValue(['bargeld_eur', 'bargeld_fremdwaehrung', 'bargeld_fremdwaehrung_eur']);
+}
+
+function hasPassivaBearbeitung() {
+  const statusFields = ['steuerschulden_vorhanden', 'darlehen_vorhanden', 'arztkosten_vorhanden', 'zugewinn_vorhanden', 'unterhalt_vorhanden', 'sonstige_verbindl_vorhanden'];
+  const amountFields = ['beerdigungskosten', 'grabkosten', 'grabstein_kosten', 'sonstige_beerdigung_kosten', 'gerichtskosten', 'nachlassverzeichnis_kosten'];
+  return statusFields.some(name => !!gRaw(name)) || hasAnyNamedValue(amountFields.concat(['sonstige_erbfallschulden']));
+}
+
+function hasSchenkungenBearbeitung() {
+  return !!gRaw('schenkungen_vorhanden') || Array.from(document.querySelectorAll('[name^="schenkung_"]')).some(el => !isInHiddenConditional(el) && (el.value || '').trim());
+}
+
+function collectVermoegensgruppenStatus() {
+  return [
+    {
+      key: 'aktiva',
+      label: 'Aktiva',
+      statusName: 'erm_aktiva_status',
+      quellenName: 'erm_aktiva_quellen',
+      relevant: hasAktivaBearbeitung()
+    },
+    {
+      key: 'passiva',
+      label: 'Passiva',
+      statusName: 'erm_passiva_status',
+      quellenName: 'erm_passiva_quellen',
+      relevant: hasPassivaBearbeitung()
+    },
+    {
+      key: 'schenkungen',
+      label: 'Schenkungen',
+      statusName: 'erm_schenkungen_status',
+      quellenName: 'erm_schenkungen_quellen',
+      relevant: hasSchenkungenBearbeitung()
+    }
+  ].map(gruppe => {
+    const statusRaw = gRaw(gruppe.statusName);
+    const quellen = g(gruppe.quellenName);
+    const ok = (statusRaw === 'belegt' || statusRaw === 'negativ_geprueft') && !!quellen;
+    const offen = statusRaw === 'teilweise_offen' || statusRaw === 'widerspruch' || statusRaw === 'nicht_geprueft';
+    return {
+      ...gruppe,
+      statusRaw,
+      statusLabel: labelForValue(VERMOEGENSSTATUS_LABELS, statusRaw),
+      quellen,
+      ok,
+      offen
+    };
+  });
+}
+
+function buildVermoegensgruppenStatusText() {
+  const parts = collectVermoegensgruppenStatus()
+    .filter(gruppe => gruppe.statusRaw || gruppe.quellen)
+    .map(gruppe => {
+      const status = gruppe.statusLabel || '[???Status:\u00bb';
+      const quellen = gruppe.quellen ? `; Quellen/offene Punkte: ${gruppe.quellen}` : '';
+      return `${gruppe.label}: ${status}${quellen}`;
+    });
+  return parts.length ? `Quellen- und Vollst\u00e4ndigkeitsstatus: ${parts.join(' | ')}` : '';
+}
+
+function renderVermoegensgruppenBadges() {
+  const gruppen = collectVermoegensgruppenStatus().filter(gruppe => gruppe.relevant || gruppe.statusRaw || gruppe.quellen);
+  if (!gruppen.length) return '';
+  return '<div class="quality-summary">' + gruppen.map(gruppe => {
+    let cls = 'warn';
+    let text = gruppe.statusLabel || 'Status fehlt';
+    if (gruppe.ok) cls = 'ok';
+    if (gruppe.statusRaw === 'widerspruch' || gruppe.statusRaw === 'nicht_geprueft') cls = 'error';
+    if (!gruppe.quellen && gruppe.statusRaw) text += ', Quellen fehlen';
+    if (!gruppe.statusRaw && gruppe.quellen) text = 'Status fehlt';
+    return `<span class="quality-badge ${cls}">${escapeHtml(gruppe.label)}: ${escapeHtml(text)}</span>`;
+  }).join('') + '</div>';
+}
+
+function collectErmittlungsHinweise() {
+  const hints = [];
+  const hasAnyConcreteInvestigation = [
+    'erm_grundbuch', 'erm_handelsregister', 'erm_banken', 'erm_erbfolge', 'erm_ztr',
+    'erm_nachlassgericht', 'erm_nachlassgericht_erg', 'erm_befragung',
+    'erm_auskunftspflichtiger_erklaerung',
+    'erm_plausibilitaet', 'erm_wertstichtag', 'erm_bewertungsstand', 'erm_bewertung_details',
+    'erm_stichtagsabweichungen', 'erm_sonstige', 'erm_quellenmatrix',
+    'erm_aktiva_quellen', 'erm_passiva_quellen', 'erm_schenkungen_quellen'
+  ].some(name => !!g(name)) || (!!gRaw('erm_auskunftspflichtiger_hinweis') && gRaw('erm_auskunftspflichtiger_hinweis') !== 'offen')
+    || collectVermoegensgruppenStatus().some(gruppe => gruppe.ok);
+
+  if (!g('erm_wahrnehmungsort') && !g('verhandlungsort')) {
+    hints.push('Ort oder Art der notariellen Wahrnehmungen fehlt.');
+  }
+  if (!g('erm_zeitraum') && !gRaw('verhandlungsdatum')) {
+    hints.push('Zeitpunkt oder Zeitraum der notariellen Ermittlungen fehlt.');
+  }
+  if (!g('erm_quellenlage')) {
+    hints.push('Quellenlage und offene Nachweise sind noch nicht dokumentiert.');
+  }
+  if (!g('erm_quellenmatrix') && collectVermoegensgruppenStatus().some(gruppe => gruppe.relevant)) {
+    hints.push('Strukturierte Quellenmatrix nach Aktiva, Passiva und Schenkungen fehlt.');
+  }
+  collectVermoegensgruppenStatus().forEach(gruppe => {
+    if (!gruppe.relevant && !gruppe.statusRaw && !gruppe.quellen) return;
+    if (!gruppe.statusRaw) {
+      hints.push(`${gruppe.label}: Vollst&auml;ndigkeitsstatus fehlt.`);
+    }
+    if (!gruppe.quellen) {
+      hints.push(`${gruppe.label}: Quellen oder offene Punkte sind nicht gruppenscharf dokumentiert.`);
+    }
+    if (gruppe.statusRaw === 'widerspruch') {
+      hints.push(`${gruppe.label}: Widerspruch/Kl&auml;rungsbedarf ist markiert; der konkrete Vorbehalt geh&ouml;rt in die offenen Ermittlungsans&auml;tze.`);
+    }
+    if (gruppe.statusRaw === 'nicht_geprueft') {
+      hints.push(`${gruppe.label}: Gruppe ist als nicht gepr&uuml;ft markiert; vor Freigabe entweder pr&uuml;fen oder ausdr&uuml;cklich vorbehalten.`);
+    }
+  });
+  if (hasWertangabenImFormular()) {
+    if (!g('erm_wertstichtag') && !gRaw('erblasser_sterbedatum')) {
+      hints.push('Zu den eingetragenen Werten fehlt der Wertstichtag bzw. der Todestag als Bezugstag.');
+    }
+    if (!gRaw('erm_bewertungsstand')) {
+      hints.push('Bewertungsstand der Wertangaben fehlt.');
+    }
+    if (!g('erm_bewertung_details')) {
+      hints.push('Bewertungsnachweise oder Bewertungsmethodik zu den Wertangaben fehlen.');
+    }
+    if ((gRaw('erm_bewertungsstand') === 'teilweise_belegt' || gRaw('erm_bewertungsstand') === 'schaetzung' || gRaw('erm_bewertungsstand') === 'gutachten_offen') && !g('erm_stichtagsabweichungen')) {
+      hints.push('Bei vorl&auml;ufigen, nur teilweise belegten oder offenen Bewertungen sollten abweichende Stichtage und Sch&auml;tzwerte benannt werden.');
+    }
+  }
+  if (hasAnyConcreteInvestigation && !g('erm_anlagen')) {
+    hints.push('Beleg-/Anlagenzuordnung fehlt; Quellen und Anlagen sollten vor Freigabe eindeutig referenziert sein.');
+  }
+  const erbfolgeArt = gRaw('erbfolge_art');
+  const erbscheinStatus = gRaw('erbschein_vorhanden');
+  if (erbfolgeArt && !g('erm_erbfolge')) {
+    hints.push('Erbfolgenachweise, Nachlassakte oder Personenstandsurkunden sind noch nicht in der Ermittlungsnotiz dokumentiert.');
+  }
+  if ((erbfolgeArt === 'testament' || erbfolgeArt === 'erbvertrag' || erbfolgeArt === 'gemeinschaftliches_testament') && gRaw('verfuegung_eroeffnet') !== 'ja' && !g('erm_nachlassgericht_erg')) {
+    hints.push('Bei gewillk&uuml;rter Erbfolge fehlt die dokumentierte Er&ouml;ffnung oder Nachlassgerichtsmitteilung.');
+  }
+  if ((erbscheinStatus === 'ja' || erbscheinStatus === 'beantragt') && !(g('erbschein_gericht') && g('erbschein_aktenzeichen')) && !g('erm_erbfolge')) {
+    hints.push('Erbschein ist angegeben; Gericht, Aktenzeichen oder Auswertung des Erbfolgenachweises fehlen.');
+  }
+  if (!g('erm_ztr') && !g('erm_erbfolge')) {
+    hints.push('ZTR-Abfrage oder vergleichbarer Abgleich zu Verf&uuml;gungen von Todes wegen ist nicht dokumentiert.');
+  }
+  if (!g('erm_befragung')) {
+    hints.push('Befragung, Mitwirkung und Nachfragen gegen&uuml;ber den Auskunftspflichtigen fehlen.');
+  }
+  const auskunftHinweisStatus = gRaw('erm_auskunftspflichtiger_hinweis');
+  if ((g('erm_befragung') || gRaw('schenkungen_vorhanden') === 'nein' || gRaw('schenkungen_vorhanden') === 'weiss_nicht') && !auskunftHinweisStatus && !g('erm_auskunftspflichtiger_erklaerung')) {
+    hints.push('Hinweis auf Vollst&auml;ndigkeit, Todestagsbezug, Negativangaben und Nachtragsbedarf der Auskunftspflichtigen fehlt.');
+  }
+  if (auskunftHinweisStatus === 'offen' && !g('erm_offene_punkte')) {
+    hints.push('Hinweis an die Auskunftspflichtigen ist offen; der Vorbehalt sollte bei den offenen Ermittlungsans&auml;tzen erscheinen.');
+  }
+  if (!g('erm_plausibilitaet')) {
+    hints.push('Plausibilit&auml;tspr&uuml;fung auf L&uuml;cken, Widerspr&uuml;che und Stichtagsbezug fehlt.');
+  }
+
+  const grundbesitz = gRaw('grundbesitz_vorhanden');
+  if ((grundbesitz === 'ja' || grundbesitz === 'nein') && !g('erm_grundbuch')) {
+    hints.push('Grundbesitz wurde beantwortet; Ergebnis der Grundbuch-/Eigent&uuml;merrecherche fehlt.');
+  }
+
+  const bankkonten = gRaw('bankkonten_vorhanden');
+  const depots = gRaw('depots_vorhanden');
+  if ((bankkonten === 'ja' || bankkonten === 'nein' || depots === 'ja' || depots === 'nein') && !g('erm_banken')) {
+    hints.push('Bankkonten oder Depots wurden beantwortet; Bank-/Depotermittlungen mit Antwortdaten fehlen.');
+  }
+
+  const unternehmen = gRaw('unternehmen_vorhanden');
+  if ((unternehmen === 'ja' || unternehmen === 'nein') && !g('erm_handelsregister')) {
+    hints.push('Unternehmensbeteiligungen wurden beantwortet; Registerrecherche fehlt.');
+  }
+
+  const schenkungen = gRaw('schenkungen_vorhanden');
+  if ((schenkungen === 'nein' || schenkungen === 'weiss_nicht') && !g('erm_befragung') && !g('erm_plausibilitaet')) {
+    hints.push('Negativangaben zu Schenkungen sollten durch Befragung und Plausibilit&auml;tspr&uuml;fung abgesichert werden.');
+  }
+
+  const hatAuskunftsberechtigten = gRaw('hat_auskunftsberechtigten') === 'ja';
+  const offeneBearbeitung = [
+    erbfolgeArt && erbfolgeArt !== 'gesetzlich' && gRaw('verfuegung_eroeffnet') === 'weiss_nicht',
+    gRaw('schenkungen_vorhanden') === 'weiss_nicht',
+    hatAuskunftsberechtigten && gRaw('zuziehung_verlangt') === 'unklar',
+    hatAuskunftsberechtigten && gRaw('wertermittlung_verlangt') === 'unklar',
+    hatAuskunftsberechtigten && gRaw('zuziehung_status') === 'offen',
+    hatAuskunftsberechtigten && gRaw('wertermittlung_status') === 'offen'
+  ].some(Boolean);
+  if (offeneBearbeitung && !g('erm_offene_punkte')) {
+    hints.push('Offene Ermittlungsans&auml;tze oder Vorbehalte sind erkennbar; die Reichweite der Feststellungen sollte intern dokumentiert werden.');
+  }
+
+  if (gRaw('hat_auskunftsberechtigten') === 'ja') {
+    const zuziehung = gRaw('zuziehung_verlangt');
+    const wertermittlung = gRaw('wertermittlung_verlangt');
+    if (!zuziehung) {
+      hints.push('Zuziehungsverlangen des Pflichtteilsberechtigten nach &sect; 2314 BGB ist noch nicht erfasst.');
+    } else if (zuziehung === 'ja') {
+      if (!gRaw('zuziehung_status')) hints.push('Bei verlangter Zuziehung fehlt der Termin- oder Teilnahmestand.');
+      if (!g('zuziehung_details')) hints.push('Bei verlangter Zuziehung fehlt die Dokumentation von Einladung, Teilnahme, Verzicht oder Nichterscheinen.');
+    } else if (zuziehung === 'unklar') {
+      hints.push('Zuziehungsverlangen ist als unklar markiert und sollte vor Freigabe aufgekl&auml;rt werden.');
+    }
+
+    if (!wertermittlung) {
+      hints.push('Wertermittlungsverlangen des Pflichtteilsberechtigten ist noch nicht erfasst.');
+    } else if (wertermittlung === 'ja') {
+      if (!gRaw('wertermittlung_status')) hints.push('Bei verlangter Wertermittlung fehlt der Bearbeitungsstand.');
+      if (!g('wertermittlung_details')) hints.push('Bei verlangter Wertermittlung fehlt die Dokumentation von Gutachten, Stichtagswerten oder offenen Bewertungen.');
+    } else if (wertermittlung === 'unklar') {
+      hints.push('Wertermittlungsverlangen ist als unklar markiert und sollte vor Freigabe aufgekl&auml;rt werden.');
+    }
+  }
+
+  if (!hasAnyConcreteInvestigation) {
+    hints.push('Mindestens eine konkrete eigene Ermittlung sollte vor dem Word-Entwurf dokumentiert sein.');
+  }
+
+  return hints;
+}
+
+function renderErmittlungsQualitaet() {
+  const box = document.getElementById('ermittlungenQualitaet');
+  if (!box) return;
+
+  const hints = collectErmittlungsHinweise();
+  const badges = renderVermoegensgruppenBadges();
+  if (hints.length === 0) {
+    box.className = 'info-box quality-check ok';
+    box.innerHTML = `<strong>Interne Entwurfspr&uuml;fung:</strong> Die wesentlichen Ermittlungsfelder sind dokumentiert.${badges}`;
+    return;
+  }
+
+  box.className = 'warning-box quality-check';
+  const label = hints.length === 1 ? 'Pr&uuml;fhinweis' : 'Pr&uuml;fhinweise';
+  box.innerHTML = `<strong>Interne Entwurfspr&uuml;fung:</strong> ${hints.length} ${label} vor Freigabe pr&uuml;fen.${badges}<ul>${hints.map(h => `<li>${h}</li>`).join('')}</ul>`;
+}
+
+function collectDraftLint(paragraphs = []) {
+  const errors = [];
+  const warnings = [];
+
+  if (!gRaw('erblasser_familienstand')) {
+    errors.push('Familienstand fehlt; der Entwurf darf daraus keine Tatsachenfeststellung ableiten.');
+  }
+  if (hasWertangabenImFormular()) {
+    if (!g('erm_wertstichtag') && !gRaw('erblasser_sterbedatum')) {
+      errors.push('Wertangaben vorhanden, aber Wertstichtag/Todestag fehlt.');
+    }
+    if (!gRaw('erm_bewertungsstand')) {
+      errors.push('Bewertungsstand der Wertangaben fehlt.');
+    }
+    if (!g('erm_bewertung_details')) {
+      warnings.push('Bewertungsnachweise oder Bewertungsmethodik fehlen.');
+    }
+  }
+
+  collectVermoegensgruppenStatus().forEach(gruppe => {
+    if (!gruppe.relevant && !gruppe.statusRaw && !gruppe.quellen) return;
+    if (!gruppe.statusRaw) errors.push(`${gruppe.label}: Vollst\u00e4ndigkeitsstatus fehlt.`);
+    if (!gruppe.quellen) warnings.push(`${gruppe.label}: Quellen/offene Punkte sind nicht gruppenscharf dokumentiert.`);
+    if (gruppe.statusRaw === 'widerspruch') errors.push(`${gruppe.label}: Widerspruch oder Kl\u00e4rungsbedarf ist markiert.`);
+    if (gruppe.statusRaw === 'nicht_geprueft') errors.push(`${gruppe.label}: Verm\u00f6gensgruppe ist als nicht gepr\u00fcft markiert.`);
+    if (gruppe.statusRaw === 'teilweise_offen') warnings.push(`${gruppe.label}: teilweise offene Quellenlage sollte im Vorbehalt erl\u00e4utert werden.`);
+  });
+
+  if (gRaw('grundbesitz_vorhanden') === 'ja' && !g('erm_grundbuch')) {
+    errors.push('Grundbesitz ist angegeben, aber Grundbuch-/Eigent\u00fcmerrecherche fehlt.');
+  }
+  if ((gRaw('bankkonten_vorhanden') === 'ja' || gRaw('depots_vorhanden') === 'ja') && !g('erm_banken')) {
+    errors.push('Bankkonten/Depots sind angegeben, aber Bank-/Depotermittlungen fehlen.');
+  }
+  if (gRaw('unternehmen_vorhanden') === 'ja' && !g('erm_handelsregister')) {
+    errors.push('Unternehmensbeteiligungen sind angegeben, aber Registerrecherche fehlt.');
+  }
+  if (gRaw('hat_auskunftsberechtigten') === 'ja') {
+    if (!gRaw('zuziehung_verlangt')) warnings.push('Zuziehungsverlangen nach \u00a7 2314 BGB ist nicht dokumentiert.');
+    if (!gRaw('wertermittlung_verlangt')) warnings.push('Wertermittlungsverlangen nach \u00a7 2314 BGB ist nicht dokumentiert.');
+  }
+
+  if (paragraphs.length) {
+    const text = paragraphs.join('\n');
+    const placeholderCount = (text.match(/\[\?\?\?/g) || []).length;
+    if (placeholderCount) warnings.push(`${placeholderCount} Bearbeitungsplatzhalter im Entwurf verbleiben.`);
+    if (/Bitte ausw(ä|&auml;|ae)hlen/i.test(text)) {
+      errors.push('Der Entwurf enth\u00e4lt noch eine Leerauswahl "Bitte ausw\u00e4hlen".');
+    }
+    if (/war zum Zeitpunkt des Todes ledig/i.test(text) && !gRaw('erblasser_familienstand')) {
+      errors.push('Der Entwurf enth\u00e4lt eine Ledig-Feststellung ohne erfassten Familienstand.');
+    }
+  }
+
+  return { errors: Array.from(new Set(errors)), warnings: Array.from(new Set(warnings)) };
+}
+
+function renderEntwurfsLint(paragraphs = []) {
+  const box = document.getElementById('entwurfLint');
+  if (!box) return { errors: [], warnings: [] };
+
+  const lint = collectDraftLint(paragraphs);
+  const total = lint.errors.length + lint.warnings.length;
+  if (!total) {
+    box.className = 'info-box quality-check draft-lint ok';
+    box.innerHTML = '<strong>Entwurfs-Lint:</strong> Keine harten Entwurfsrisiken erkannt.';
+    return lint;
+  }
+
+  box.className = lint.errors.length ? 'warning-box quality-check draft-lint' : 'info-box quality-check draft-lint';
+  const errorsHtml = lint.errors.length ? `<strong>Harte Warnungen:</strong><ul>${lint.errors.map(h => `<li>${escapeHtml(h)}</li>`).join('')}</ul>` : '';
+  const warningsHtml = lint.warnings.length ? `<strong>Hinweise:</strong><ul>${lint.warnings.map(h => `<li>${escapeHtml(h)}</li>`).join('')}</ul>` : '';
+  box.innerHTML = `<strong>Entwurfs-Lint:</strong> ${total} Punkt${total === 1 ? '' : 'e'} vor Ausfertigung pr&uuml;fen.${errorsHtml}${warningsHtml}`;
+  return lint;
+}
+
+function confirmDraftLintBeforeExport(lint) {
+  if (!lint.errors.length) return true;
+  const message = [
+    'Der Entwurf enth\u00e4lt harte Warnungen:',
+    '',
+    ...lint.errors.map(item => '- ' + item),
+    '',
+    'Trotzdem Word-Entwurf erstellen?'
+  ].join('\n');
+  return window.confirm(message);
+}
+
+const PFLICHTTEIL_GRUND_LABELS = {
+  enterbung: 'aufgrund einer Enterbung',
+  ausschlagung: 'aufgrund einer Ausschlagung',
+  sonstiges: 'aus sonstigem Grund'
+};
+
+const BEWERTUNGSSTAND_LABELS = {
+  todestag_belegt: 'Todestagswerte sind belegt',
+  teilweise_belegt: 'Werte sind teilweise belegt',
+  schaetzung: 'Sch\u00e4tzwerte bzw. vorl\u00e4ufige Werte',
+  gutachten_offen: 'Gutachten oder Wertnachweis noch offen',
+  keine_werte: 'keine Werte dokumentiert'
+};
+
+const ZUZIEHUNG_STATUS_LABELS = {
+  nicht_verlangt: 'nicht verlangt',
+  eingeladen: 'Einladung erfolgt',
+  teilgenommen: 'Teilnahme erfolgt',
+  verzicht: 'Verzicht erkl\u00e4rt',
+  nicht_erschienen: 'nicht erschienen',
+  offen: 'noch offen'
+};
+
+const WERTERMITTLUNG_STATUS_LABELS = {
+  nicht_verlangt: 'nicht verlangt',
+  offen: 'noch offen',
+  beauftragt: 'beauftragt bzw. angefordert',
+  vorliegend: 'Wertermittlung liegt vor',
+  nicht_veranlasst: 'nicht veranlasst'
+};
+
+const VERMOEGENSSTATUS_LABELS = {
+  belegt: 'wesentlich belegt',
+  negativ_geprueft: 'Negativangabe gepr\u00fcft',
+  teilweise_offen: 'teilweise offen',
+  widerspruch: 'Widerspruch / Kl\u00e4rungsbedarf',
+  nicht_geprueft: 'nicht gepr\u00fcft'
+};
+
+const AUSKUNFTSPFLICHTIGER_HINWEIS_LABELS = {
+  vollstaendigkeit_stichtag: 'Vollst\u00e4ndigkeit der Angaben und Todestagsbezug wurden angesprochen und dokumentiert',
+  schenkungen_negativangaben: 'lebzeitige Zuwendungen, Negativangaben und Nachtragsbedarf wurden angesprochen und dokumentiert',
+  schriftlich_bestaetigt: 'eine schriftliche Vollst\u00e4ndigkeits- oder Negativerkl\u00e4rung liegt vor',
+  offen: 'noch offen bzw. nicht dokumentiert'
+};
+
+function labelForValue(labels, value) {
+  return labels[value] || '';
+}
+
+function buildPflichtteilAufnahmeBlock() {
+  if (gRaw('hat_auskunftsberechtigten') !== 'ja') return '';
+
+  const name = [g('auskunft_vorname'), g('auskunft_nachname')].filter(Boolean).join(' ');
+  const person = name ? `Der Auskunftsberechtigte ${name}` : 'Der Auskunftsberechtigte';
+  const lines = [];
+
+  const zuziehung = gRaw('zuziehung_verlangt');
+  const zuziehungStatus = labelForValue(ZUZIEHUNG_STATUS_LABELS, gRaw('zuziehung_status'));
+  const zuziehungDetails = g('zuziehung_details');
+  if (zuziehung === 'ja') {
+    let s = `${person} hat verlangt, bei der Aufnahme des Verzeichnisses zugezogen zu werden.`;
+    if (zuziehungStatus) s += ` Stand der Zuziehung: ${zuziehungStatus}.`;
+    s += zuziehungDetails
+      ? ` Dokumentation: ${zuziehungDetails}`
+      : ' [???Einladung, Teilnahme, Verzicht oder Nichterscheinen des Auskunftsberechtigten dokumentieren:\u00bb';
+    lines.push(s);
+  } else if (zuziehung === 'nein') {
+    let s = 'Ein Zuziehungsverlangen ist nach Aktenlage nicht gestellt worden.';
+    if (zuziehungDetails) s += ` Dokumentation: ${zuziehungDetails}`;
+    lines.push(s);
+  } else if (zuziehung === 'unklar') {
+    lines.push('Ob ein Zuziehungsverlangen gestellt wurde, ist nach Aktenlage noch nicht abschlie\u00dfend dokumentiert. [???Zuziehungsverlangen kl\u00e4ren:\u00bb');
+  } else {
+    lines.push('[???Zuziehungsverlangen des Auskunftsberechtigten nach \u00a7 2314 Abs. 1 Satz 2 BGB dokumentieren:\u00bb');
+  }
+
+  const wertermittlung = gRaw('wertermittlung_verlangt');
+  const wertermittlungStatus = labelForValue(WERTERMITTLUNG_STATUS_LABELS, gRaw('wertermittlung_status'));
+  const wertermittlungDetails = g('wertermittlung_details');
+  if (wertermittlung === 'ja') {
+    let s = `${person} hat verlangt, dass der Wert der Nachlassgegenst\u00e4nde ermittelt wird.`;
+    if (wertermittlungStatus) s += ` Stand der Wertermittlung: ${wertermittlungStatus}.`;
+    s += wertermittlungDetails
+      ? ` Dokumentation: ${wertermittlungDetails}`
+      : ' [???Wertermittlung, Gutachten, Stichtagswerte oder offene Bewertungen dokumentieren:\u00bb';
+    lines.push(s);
+  } else if (wertermittlung === 'nein') {
+    let s = 'Ein gesondertes Wertermittlungsverlangen ist nach Aktenlage nicht gestellt worden.';
+    if (wertermittlungDetails) s += ` Dokumentation: ${wertermittlungDetails}`;
+    lines.push(s);
+  } else if (wertermittlung === 'unklar') {
+    lines.push('Ob eine Wertermittlung verlangt wurde, ist nach Aktenlage noch nicht abschlie\u00dfend dokumentiert. [???Wertermittlungsverlangen kl\u00e4ren:\u00bb');
+  } else {
+    lines.push('[???Wertermittlungsverlangen nach \u00a7 2314 Abs. 1 Satz 2 BGB dokumentieren:\u00bb');
+  }
+
+  return `\n\nZum Verlangen nach Zuziehung und Wertermittlung gem\u00e4\u00df \u00a7 2314 Abs. 1 Satz 2 BGB wird festgehalten:\n${lines.join('\n')}`;
 }
 
 // Auskunftsberechtigter-Block mit Pflichtteil-Grund
@@ -3044,10 +4141,11 @@ function buildAuskunftsberechtigterBlock() {
   const name = `${vn} ${nn}`.trim() || '[???Name:\u00bb';
   let s = `${name}${adr ? ', ' + adr : ''}`;
   s += ' \u2013 im Nachfolgenden auch \u201eAuskunftsberechtigter\u201c genannt \u2013 ist pflichtteilsberechtigt';
-  if (grund) s += ` aufgrund ${grund}`;
+  if (grund) s += ` ${labelForValue(PFLICHTTEIL_GRUND_LABELS, grund) || 'aufgrund ' + grund}`;
   s += '.';
   if (anwalt) s += `\nVerfahrensbevollm\u00e4chtigter des Auskunftsberechtigten ist ${anwalt}.`;
   s += '\n\nDas Verzeichnis des Nachlasses dient der Erf\u00fcllung des Auskunftsanspruchs des Auskunftsberechtigten gegen\u00fcber den Auskunftsverpflichteten gem\u00e4\u00df \u00a7 2314 Abs. 1 Satz 3 BGB.';
+  s += buildPflichtteilAufnahmeBlock();
   return s;
 }
 
@@ -3089,7 +4187,10 @@ function buildErblasserBlock() {
 
 function buildEhepartnerBlock() {
   const fs = gRaw('erblasser_familienstand');
-  if (!fs || fs === 'ledig') {
+  if (!fs) {
+    return '[???Familienstand und eheliche Verh\u00e4ltnisse zum Zeitpunkt des Todes:\u00bb';
+  }
+  if (fs === 'ledig') {
     return '{erb_Der} war zum Zeitpunkt des Todes ledig.';
   }
 
@@ -3126,11 +4227,16 @@ function buildEhepartnerBlock() {
   } else if (fs === 'verwitwet') {
     parts.push(`${ehegatte_art} {erb_des}, ${partnerName}${gd ? ', geboren am ' + gd : ''}, ist vorverstorben.`);
     if (hd) parts.push(`Die Ehe wurde am ${hd} geschlossen.`);
+  } else if (fs === 'lebenspartnerschaft') {
+    parts.push(`{erb_Der} lebte zum Zeitpunkt des Todes in eingetragener Lebenspartnerschaft mit ${partnerName}${gd ? ', geboren am ' + gd : ''}.`);
+    if (hd) parts.push(`Die Lebenspartnerschaft wurde am ${hd} begr\u00fcndet.`);
   }
 
   // G\u00fcterstand ist auch bei verwitwet/geschieden relevant (Zugewinnausgleich)
-  if (gs) parts.push(`Die Ehegatten lebten im G\u00fcterstand der ${gs}.`);
-  if (ev) parts.push(`Ein Ehevertrag ${ev === 'ja' ? 'wurde geschlossen' : 'wurde nicht geschlossen'}.`);
+  const partnerWort = fs === 'lebenspartnerschaft' ? 'Lebenspartner' : 'Ehegatten';
+  const gsText = gs.replace(/\s*\(gesetzlich\)/, '');
+  if (gs) parts.push(`Die ${partnerWort} lebten im G\u00fcterstand der ${gsText}.`);
+  if (ev) parts.push(`Ein ${fs === 'lebenspartnerschaft' ? 'Lebenspartnerschaftsvertrag' : 'Ehevertrag'} ${ev === 'ja' ? 'wurde geschlossen' : 'wurde nicht geschlossen'}.`);
 
   return parts.join('\n');
 }
@@ -3285,8 +4391,17 @@ function buildAnmerkungenBlock() {
 }
 
 function buildGrundbesitzText() {
-  if (gRaw('grundbesitz_vorhanden') !== 'ja') {
-    return 'Zum Nachlass geh\u00f6rt nach den Ermittlungen des Notars kein Grundverm\u00f6gen.';
+  const status = gRaw('grundbesitz_vorhanden');
+  const grundbuchErgebnis = g('erm_grundbuch');
+
+  if (status === 'nein') {
+    if (grundbuchErgebnis) {
+      return `Zum Nachlass geh\u00f6rt nach {av_angabe_des} und nach dem Ergebnis meiner Grundbuch- und Eigent\u00fcmerrecherche kein Grundverm\u00f6gen. Ergebnis: ${grundbuchErgebnis}`;
+    }
+    return 'Grundverm\u00f6gen wurde nach {av_angabe_des} nicht angegeben. [???Eigene Grundbuch- und Eigent\u00fcmerrecherche zur Negativfeststellung dokumentieren:\u00bb';
+  }
+  if (status !== 'ja') {
+    return '[???Grundbesitz:\u00bb';
   }
   const anz = parseInt(gRaw('anz_grundbesitz') || '1');
   const lines = ['{erb_Der} war zum Zeitpunkt des Todes {eigentuemer} folgender Grundst\u00fccke:', ''];
@@ -3308,16 +4423,23 @@ function buildGrundbesitzText() {
     lines.push(`   Belastungen laut Grundbuch: [???Abt. II und III:\u00bb`);
     lines.push('');
   }
-  lines.push('Ich, der Notar, habe in die vorgenannten Grundb\u00fccher Einsicht genommen. Ausdrucke der Grundbucheinsicht sind als Anlage beigef\u00fcgt. Dar\u00fcber hinaus habe ich eine gezielte Grundbuchrecherche auf den Namen {erb_des} vorgenommen. Hierbei ergaben sich keine weiteren Eintragungen.');
+  if (grundbuchErgebnis) {
+    lines.push(`Interne Dokumentation der Grundbuch- und Eigent\u00fcmerrecherche: ${grundbuchErgebnis}`);
+  } else {
+    lines.push('[???Eigene Grundbuch- und Eigent\u00fcmerrecherche einschlie\u00dflich Datum, Grundbuchamt/Blatt und Ergebnis dokumentieren:\u00bb');
+  }
   return lines.join('\n').trimEnd();
 }
 
 function buildKontenText() {
   const parts = [];
   const stichtag = fmtDate(gRaw('erblasser_sterbedatum')) || '[???Todestag:\u00bb';
+  const bankenErgebnis = g('erm_banken');
 
   if (gRaw('bankkonten_vorhanden') === 'ja') {
-    parts.push(`Nach den mir vorliegenden Angaben und Bankausk\u00fcnften war {erb_der} zum Stichtag ${stichtag} {inhaber} folgender Konten:`);
+    parts.push(bankenErgebnis
+      ? `Nach den mir vorliegenden Angaben und ausgewerteten Bankausk\u00fcnften war {erb_der} zum Stichtag ${stichtag} {inhaber} folgender Konten:`
+      : `Nach den mir vorliegenden Angaben war {erb_der} zum Stichtag ${stichtag} {inhaber} folgender Konten:`);
     parts.push('');
     const anz = parseInt(gRaw('anz_bankkonten') || '1');
     for (let i = 1; i <= anz; i++) {
@@ -3332,10 +4454,18 @@ function buildKontenText() {
       parts.push(`   Quelle: [???Bankauskunft vom ...:\u00bb`);
       parts.push('');
     }
-    parts.push('Ich, der Notar, stelle fest, dass die mir vorliegenden Angaben mit den eingeholten Bankausk\u00fcnften [???\u00fcbereinstimmen / in folgenden Punkten abweichen: ...:\u00bb.');
+    if (bankenErgebnis) {
+      parts.push(`Interne Dokumentation der Bank- und Depotermittlungen: ${bankenErgebnis}`);
+    } else {
+      parts.push('[???Bankausk\u00fcnfte, Depotunterlagen, Anfrage-/Antwortdaten und Stichtagsbezug dokumentieren:\u00bb');
+    }
     parts.push('');
   } else if (gRaw('bankkonten_vorhanden') === 'nein') {
-    parts.push('Konten bei Kreditinstituten bestanden nach {av_angabe_des} und nach den Ermittlungen des Notars nicht.');
+    if (bankenErgebnis) {
+      parts.push(`Konten bei Kreditinstituten bestanden nach {av_angabe_des} und nach dem Ergebnis meiner dokumentierten Bankermittlungen nicht. Ergebnis: ${bankenErgebnis}`);
+    } else {
+      parts.push('Konten bei Kreditinstituten wurden nach {av_angabe_des} nicht angegeben. [???Bankermittlungen oder Negativausk\u00fcnfte dokumentieren:\u00bb');
+    }
     parts.push('');
   } else {
     parts.push('[???Konten:\u00bb');
@@ -3395,6 +4525,15 @@ function buildBeweglichesText() {
     parts.push('- Ein Personenkraftwagen war nach {av_angabe_des} nicht vorhanden.');
   }
 
+  // Hausrat / Wohnungseinrichtung
+  if (gRaw('hausrat_vorhanden') === 'ja') {
+    const hb = g('hausrat_beschreibung');
+    const hw = g('hausrat_wert');
+    parts.push(`- Hausrat und Wohnungseinrichtung${hb ? ': ' + hb : ''}${hw ? ' (gesch\u00e4tzter Pauschalwert: ' + hw + ' \u20ac)' : ''}`);
+  } else if (gRaw('hausrat_vorhanden') === 'nein') {
+    parts.push('- Hausrat und Wohnungseinrichtung von nennenswertem Wert waren nach {av_angabe_des} nicht vorhanden.');
+  }
+
   // Bargeld Fremdw\u00e4hrung
   const fw = g('bargeld_fremdwaehrung');
   if (fw) parts.push(`- Bargeld in Fremdw\u00e4hrung: ${fw}`);
@@ -3445,12 +4584,22 @@ function buildForderungenText() {
 }
 
 function buildUnternehmenText() {
+  const registerErgebnis = g('erm_handelsregister');
   if (gRaw('unternehmen_vorhanden') === 'ja') {
     const uSumme = g('unternehmen_summe');
-    return `Nach den mir vorliegenden Unterlagen und dem Ergebnis meiner Handelsregistereinsicht war {erb_der} an folgenden Gesellschaften beteiligt:\n\n${g('unternehmen_details') || '[???Firma, Rechtsform, Handelsregister, Anteil, Wert:\u00bb'}${uSumme ? '\n\nGesamtsumme: ' + uSumme + ' €' : ''}`;
+    const intro = registerErgebnis
+      ? 'Nach den mir vorliegenden Unterlagen und dem Ergebnis meiner Registereinsicht war {erb_der} an folgenden Gesellschaften beteiligt:'
+      : 'Nach den mir vorliegenden Angaben und Unterlagen war {erb_der} an folgenden Gesellschaften beteiligt:';
+    const ermittlung = registerErgebnis
+      ? `\n\nInterne Dokumentation der Registerrecherche: ${registerErgebnis}`
+      : '\n\n[???Eigene Handelsregister-/Registerrecherche mit Registergericht, Registernummer, Datum und Ergebnis dokumentieren:\u00bb';
+    return `${intro}\n\n${g('unternehmen_details') || '[???Firma, Rechtsform, Handelsregister, Anteil, Wert:\u00bb'}${uSumme ? '\n\nGesamtsumme: ' + uSumme + ' \u20ac' : ''}${ermittlung}`;
   }
   if (gRaw('unternehmen_vorhanden') === 'nein') {
-    return 'Gesellschaftsbeteiligungen bestanden nach {av_angabe_des} nicht. Dies stimmt mit dem Ergebnis meiner, des Notars, Handelsregisterermittlung \u00fcberein.';
+    if (registerErgebnis) {
+      return `Gesellschaftsbeteiligungen bestanden nach {av_angabe_des} nicht. Dies stimmt mit dem Ergebnis meiner Registerermittlung \u00fcberein. Ergebnis: ${registerErgebnis}`;
+    }
+    return 'Gesellschaftsbeteiligungen wurden nach {av_angabe_des} nicht angegeben. [???Eigene Handelsregister-/Registerrecherche zur Negativfeststellung dokumentieren:\u00bb';
   }
   return '[???Beteiligungen:\u00bb';
 }
@@ -3606,6 +4755,8 @@ function fillPlaceholders(paragraphs) {
   const sub = {
     'ERBLASSER_EINLEITUNG': buildErblasserEinleitung(),
     'QUELLEN_SATZ': buildQuellenSatz(),
+    'ERMITTLUNGEN_RAHMEN': buildErmittlungenRahmen(),
+    'ERMITTLUNGEN_BLOCK': buildErmittlungenBlock(),
     'ERBLASSER_BLOCK': buildErblasserBlock(),
     'EHEPARTNER_BLOCK': buildEhepartnerBlock(),
     'ERBEN_BLOCK': buildErbenBlock(),
@@ -4154,39 +5305,91 @@ function buildBodyParagraphs(paragraphs) {
 // ============================================================
 // WORD-ENTWURF ERSTELLEN (Haupteinstieg)
 // ============================================================
+function loadScriptOnce(src, opts = {}) {
+  return new Promise((resolve, reject) => {
+    const existing = Array.from(document.scripts).find(s => s.src && s.src.endsWith(src.replace(/^\.\//, '')));
+    if (existing && opts.check?.()) {
+      resolve();
+      return;
+    }
+    const s = document.createElement('script');
+    s.src = src;
+    if (opts.type) s.type = opts.type;
+    let done = false;
+    const timer = setTimeout(() => {
+      if (done) return;
+      done = true;
+      reject(new Error('Zeit\u00fcberschreitung beim Laden von ' + src));
+    }, opts.timeout || 15000);
+    s.onload = () => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      resolve();
+    };
+    s.onerror = () => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      reject(new Error('Script konnte nicht geladen werden: ' + src));
+    };
+    document.head.appendChild(s);
+  });
+}
+
+async function loadFirstAvailableScript(urls, check, label) {
+  let lastErr = null;
+  for (const url of urls) {
+    try {
+      await loadScriptOnce(url, { check });
+      if (!check || check()) return url;
+      lastErr = new Error(label + ' geladen, aber globale API fehlt: ' + url);
+    } catch (err) {
+      lastErr = err;
+      console.warn('[' + label + ']', err.message);
+    }
+  }
+  throw lastErr || new Error(label + ' konnte nicht geladen werden');
+}
+
+const WORD_DRAFT_ORDER = [
+  'eingang', 'vorbemerkung', 'ermittlungen', 'aktiva_intro', 'aktiva_grundbesitz',
+  'aktiva_konten', 'aktiva_versicherungen', 'aktiva_bewegliche',
+  'passiva', 'schenkungen', 'zusammenstellung'
+];
+
+function buildWordDraftParagraphs() {
+  let alleParas = [];
+  for (const key of WORD_DRAFT_ORDER) {
+    const filled = fillPlaceholders(BAUSTEINE[key]);
+    alleParas = alleParas.concat(filled);
+    alleParas.push(''); // Leerzeile zwischen Abschnitten
+  }
+  return alleParas;
+}
+
 async function generateWordDraft() {
   // Vor dem Build: Summen aktualisieren
   try { calculateTotals(); } catch(e) {}
+  try { renderErmittlungsQualitaet(); } catch(e) {}
+  const alleParas = buildWordDraftParagraphs();
+  const lint = renderEntwurfsLint(alleParas);
+  if (!confirmDraftLintBeforeExport(lint)) {
+    showToast('Word-Entwurf wurde wegen offener harter Warnungen nicht erstellt.', 'error');
+    return;
+  }
 
   // JSZip dynamisch laden (wie jsPDF)
   if (!window.JSZip) {
     try {
-      await new Promise((resolve, reject) => {
-        const s = document.createElement('script');
-        s.src = 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';
-        s.onload = resolve;
-        s.onerror = () => reject(new Error('JSZip-Bibliothek konnte nicht geladen werden'));
-        setTimeout(() => reject(new Error('Zeit\u00fcberschreitung beim Laden von JSZip')), 15000);
-        document.head.appendChild(s);
-      });
+      await loadFirstAvailableScript([
+        'vendor/jszip.min.js',
+        'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js'
+      ], () => !!window.JSZip, 'JSZip');
     } catch(err) {
-      showToast('Word-Bibliothek konnte nicht geladen werden. Bitte Internetverbindung pr\u00fcfen.', 'error');
+      showToast('Word-Bibliothek konnte nicht geladen werden. Bitte lokale vendor-Datei oder Internetverbindung pr\u00fcfen.', 'error');
       return;
     }
-  }
-
-  // Alle Bausteine zusammenf\u00fchren und Platzhalter f\u00fcllen
-  const order = [
-    'eingang', 'vorbemerkung', 'ermittlungen', 'aktiva_intro', 'aktiva_grundbesitz',
-    'aktiva_konten', 'aktiva_versicherungen', 'aktiva_bewegliche',
-    'passiva', 'schenkungen', 'zusammenstellung'
-  ];
-
-  let alleParas = [];
-  for (const key of order) {
-    const filled = fillPlaceholders(BAUSTEINE[key]);
-    alleParas = alleParas.concat(filled);
-    alleParas.push(''); // Leerzeile zwischen Abschnitten
   }
 
   // DOCX zusammenbauen: Vorlage laden, document.xml-Body ersetzen, neu speichern
@@ -4222,7 +5425,7 @@ async function generateWordDraft() {
       mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
     });
 
-    const urNr = g('ur_nr') || 'Entwurf';
+    const urNr = (g('ur_nr') || 'Entwurf').replace(/[\\/:*?"<>|]/g, '-');
     const fileName = `Nachlassverzeichnis_${urNr}_${new Date().toISOString().slice(0,10)}.docx`;
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -4243,33 +5446,26 @@ async function generateWordDraft() {
 // PDF GENERATION
 // ============================================================
 async function generatePDF() {
+  // Altes PDF verwerfen, damit bei einem Fehler kein veralteter Stand
+  // heruntergeladen oder versendet wird
+  window.__lastPdfBlob = null;
+  window.__lastPdfBase64 = null;
   if (!window.jspdf) {
     const cdnUrls = [
+      'vendor/jspdf.umd.min.js',
       'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js',
       'https://unpkg.com/jspdf@2.5.2/dist/jspdf.umd.min.js',
       'https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js'
     ];
     let lastErr = null;
-    for (const url of cdnUrls) {
-      try {
-        await new Promise((resolve, reject) => {
-          const s = document.createElement('script');
-          s.src = url;
-          s.onload = resolve;
-          s.onerror = () => reject(new Error('Ladefehler: ' + url));
-          setTimeout(() => reject(new Error('Zeit\u00fcberschreitung: ' + url)), 8000);
-          document.head.appendChild(s);
-        });
-        if (window.jspdf) { lastErr = null; break; }
-        lastErr = new Error('Script geladen, aber window.jspdf fehlt: ' + url);
-      } catch (err) {
-        lastErr = err;
-        console.warn('[jsPDF CDN]', err.message);
-      }
+    try {
+      await loadFirstAvailableScript(cdnUrls, () => !!window.jspdf, 'jsPDF');
+    } catch (err) {
+      lastErr = err;
     }
     if (!window.jspdf) {
-      console.warn('[jsPDF] Alle CDNs fehlgeschlagen:', lastErr && lastErr.message);
-      showPdfFallback('Die PDF-Bibliothek konnte von keinem CDN geladen werden (evtl. keine Internetverbindung oder alle CDNs blockiert).');
+      console.warn('[jsPDF] Alle Quellen fehlgeschlagen:', lastErr && lastErr.message);
+      showPdfFallback('Die PDF-Bibliothek konnte weder lokal noch von einem CDN geladen werden.');
       throw lastErr || new Error('jsPDF konnte nicht geladen werden');
     }
   }
@@ -4377,7 +5573,11 @@ async function generatePDF() {
       return checked.parentElement.querySelector('span')?.textContent || checked.value;
     }
     if (el.type === 'select-one') {
+      if (!el.value) return '';
       return el.selectedOptions[0]?.text || '';
+    }
+    if (el.type === 'date') {
+      return fmtDate(el.value);
     }
     return el.value || '';
   }
@@ -4425,6 +5625,12 @@ async function generatePDF() {
     addField('Anschrift', [getVal('auskunft_strasse'), getVal('auskunft_plz_ort')].filter(Boolean).join(', '));
     addField('Pflichtteilsrecht', getVal('pflichtteil_grund'));
     addField('Rechtsanwalt', getVal('auskunft_anwalt'));
+    addField('Zuziehung verlangt', getVal('zuziehung_verlangt'));
+    addField('Zuziehung Stand', getVal('zuziehung_status'));
+    addField('Zuziehung Dokumentation', getVal('zuziehung_details'));
+    addField('Wertermittlung verlangt', getVal('wertermittlung_verlangt'));
+    addField('Wertermittlung Stand', getVal('wertermittlung_status'));
+    addField('Wertermittlung Dokumentation', getVal('wertermittlung_details'));
   }
 
   // Section II - Erblasser
@@ -4441,8 +5647,8 @@ async function generatePDF() {
   addField('Familienstand', getVal('erblasser_familienstand'));
 
   const familienstand = document.querySelector('[name="erblasser_familienstand"]')?.value;
-  if (familienstand === 'verheiratet' || familienstand === 'getrennt_lebend' || familienstand === 'geschieden' || familienstand === 'verwitwet') {
-    addSubtitle('Ehepartner');
+  if (familienstand === 'verheiratet' || familienstand === 'getrennt_lebend' || familienstand === 'geschieden' || familienstand === 'verwitwet' || familienstand === 'lebenspartnerschaft') {
+    addSubtitle('Ehe-/Lebenspartner');
     addField('Name', [getVal('ehepartner_vorname'), getVal('ehepartner_nachname')].filter(Boolean).join(' '));
     addField('Geburtsdatum', getVal('ehepartner_geburtsdatum'));
     addField('Eheschlie\u00dfung', getVal('ehepartner_heiratsdatum'));
@@ -4634,6 +5840,13 @@ async function generatePDF() {
     addField('Sonstige Wertgegenst.', getVal('wertsachen_details'));
   }
 
+  // Hausrat / Wohnungseinrichtung
+  addField('Hausrat', getVal('hausrat_vorhanden'));
+  if (document.querySelector('input[name="hausrat_vorhanden"]:checked')?.value === 'ja') {
+    addField('Beschreibung', getVal('hausrat_beschreibung'));
+    addField('Pauschalwert', getVal('hausrat_wert') ? getVal('hausrat_wert') + ' EUR' : '');
+  }
+
   // Immaterielle Verm\u00f6gensgegenst\u00e4nde
   addField('Immaterielle Rechte', getVal('immateriell_vorhanden'));
   if (document.querySelector('input[name="immateriell_vorhanden"]:checked')?.value === 'ja') {
@@ -4732,8 +5945,42 @@ async function generatePDF() {
   addField('Nettonachlass', getVal('summe_netto') ? getVal('summe_netto') + ' EUR' : '');
 
   // Section IX - Anmerkungen
-  addTitle('IX. Anmerkungen / Auftragserteilung');
+  addTitle(document.body.classList.contains('modus-intern') ? 'IX. Anmerkungen / Ergebnis der Ermittlungen' : 'IX. Anmerkungen / Auftragserteilung');
   addField('Anmerkungen', getVal('anmerkungen'));
+  const interneErmittlungsfelder = [
+    ['Ort/Art der Wahrnehmungen', 'erm_wahrnehmungsort'],
+    ['Zeitraum der Ermittlungen', 'erm_zeitraum'],
+    ['Quellenlage/offen', 'erm_quellenlage'],
+    ['Beleg-/Anlagenzuordnung', 'erm_anlagen'],
+    ['Erbfolgenachweise', 'erm_erbfolge'],
+    ['Wertstichtag/Bezugstag', 'erm_wertstichtag'],
+    ['Bewertungsstand', 'erm_bewertungsstand'],
+    ['Bewertungsnachweise/Methodik', 'erm_bewertung_details'],
+    ['Abweichende Stichtage/Sch\u00e4tzwerte', 'erm_stichtagsabweichungen'],
+    ['Quellenmatrix', 'erm_quellenmatrix'],
+    ['Aktiva Status', 'erm_aktiva_status'],
+    ['Aktiva Quellen/offen', 'erm_aktiva_quellen'],
+    ['Passiva Status', 'erm_passiva_status'],
+    ['Passiva Quellen/offen', 'erm_passiva_quellen'],
+    ['Schenkungen Status', 'erm_schenkungen_status'],
+    ['Schenkungen Quellen/offen', 'erm_schenkungen_quellen'],
+    ['Befragung/Mitwirkung', 'erm_befragung'],
+    ['Hinweis Vollst\u00e4ndigkeit/Negativangaben', 'erm_auskunftspflichtiger_hinweis'],
+    ['Vollst\u00e4ndigkeits-/Negativerkl\u00e4rung', 'erm_auskunftspflichtiger_erklaerung'],
+    ['Plausibilit\u00e4tspr\u00fcfung', 'erm_plausibilitaet'],
+    ['Grundbucheinsicht', 'erm_grundbuch'],
+    ['Handelsregistereinsicht', 'erm_handelsregister'],
+    ['Bankanfragen', 'erm_banken'],
+    ['ZTR', 'erm_ztr'],
+    ['Nachlassgericht', 'erm_nachlassgericht'],
+    ['Nachlassgericht Ergebnis', 'erm_nachlassgericht_erg'],
+    ['Sonstige Ermittlungen', 'erm_sonstige'],
+    ['Offene Punkte/Vorbehalte', 'erm_offene_punkte']
+  ];
+  if (interneErmittlungsfelder.some(([, name]) => getVal(name))) {
+    addSubtitle('Interne Ermittlungen');
+    interneErmittlungsfelder.forEach(([label, name]) => addField(label, getVal(name)));
+  }
   addField('Ausf\u00fcllende/r', getVal('ausfueller_name'));
   addField('E-Mail', getVal('ausfueller_email'));
   addField('Telefon', getVal('ausfueller_tel'));
@@ -4880,6 +6127,9 @@ function calculateTotals() {
   // Immaterielle Rechte
   aktiva += sumFields(['immat_urheber_wert', 'immat_patent_wert', 'immat_verlag_wert']);
 
+  // Hausrat (Pauschalwert; sumFields prüft die Sichtbarkeit des Conditionals)
+  aktiva += sumFields(['hausrat_wert']);
+
   // Fremdwährung Gegenwert
   aktiva += parseEuro(document.querySelector('[name="bargeld_fremdwaehrung_eur"]')?.value);
 
@@ -4929,7 +6179,7 @@ function calculateTotals() {
     passiva += parseEuro(document.querySelector('[name="sonstige_verbindl_summe"]')?.value);
   }
 
-  // In die Felder schreiben (lassen sich danach manuell \u00fcberschreiben)
+  // In die readonly-Summenfelder schreiben (Korrekturen erfolgen \u00fcber die Einzelbetr\u00e4ge)
   const aktivaEl = document.getElementById('summe_aktiva');
   const passivaEl = document.getElementById('summe_passiva');
   const nettoEl = document.getElementById('summe_netto');
@@ -5104,29 +6354,15 @@ function initAIDropzone() {
 let _pdfJsLoaded = false;
 async function loadPdfJs() {
   if (_pdfJsLoaded) return;
-  // PDF.js 4.x von CDN
-  await new Promise((resolve, reject) => {
-    const s = document.createElement('script');
-    s.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.0.269/pdf.min.mjs';
-    s.type = 'module';
-    s.onload = resolve;
-    s.onerror = reject;
-    document.head.appendChild(s);
-  }).catch(() => {
-    // Fallback: klassisches Script
-    return new Promise((resolve, reject) => {
-      const s = document.createElement('script');
-      s.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
-      s.onload = () => {
-        if (window.pdfjsLib) {
-          window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-        }
-        resolve();
-      };
-      s.onerror = reject;
-      document.head.appendChild(s);
-    });
-  });
+  const source = await loadFirstAvailableScript([
+    'vendor/pdf.min.js',
+    'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js'
+  ], () => !!window.pdfjsLib, 'PDF.js');
+  if (window.pdfjsLib) {
+    window.pdfjsLib.GlobalWorkerOptions.workerSrc = source && source.startsWith('vendor/')
+      ? 'vendor/pdf.worker.min.js'
+      : 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  }
   _pdfJsLoaded = true;
 }
 
@@ -5281,9 +6517,58 @@ Schl\u00fcssel und erwartete Werte:
 - auskunft_vorname, auskunft_nachname, auskunft_strasse, auskunft_plz_ort
 - pflichtteil_grund: "enterbung" | "ausschlagung" | "sonstiges"
 - auskunft_anwalt: string (Kanzlei, falls vertreten)
+- zuziehung_verlangt: "ja" | "nein" | "unklar" (nur wenn aus Dokumenten ersichtlich ist, ob der Pflichtteilsberechtigte Zuziehung bei der Aufnahme verlangt)
+- zuziehung_status: "nicht_verlangt" | "eingeladen" | "teilgenommen" | "verzicht" | "nicht_erschienen" | "offen"
+- zuziehung_details: string (Einladung, Teilnahme, Verzicht, Nichterscheinen oder offener Terminstand, nur bei konkreter Quelle)
+- wertermittlung_verlangt: "ja" | "nein" | "unklar" (nur wenn aus Dokumenten ersichtlich ist, ob Wertermittlung verlangt wird)
+- wertermittlung_status: "nicht_verlangt" | "offen" | "beauftragt" | "vorliegend" | "nicht_veranlasst"
+- wertermittlung_details: string (Gutachten, Verkehrswertnachweis, Bank-/Depotstichtagswerte oder offene Bewertung, nur bei konkreter Quelle)
+
+### KANZLEIINTERNE ERMITTLUNGEN / QUELLENLAGE:
+- erm_wahrnehmungsort: string (Ort/Art der notariellen Wahrnehmungen, z.B. Amtsstelle, Registereinsicht, schriftliche Anfrage)
+- erm_zeitraum: string (Datum oder Zeitraum der Ermittlungen/Wahrnehmungen, soweit aus Dokumenten erkennbar)
+- erm_quellenlage: string (kompakte Liste der ausgewerteten Unterlagen und offener Nachweise)
+- erm_anlagen: string (konkrete Beleg-/Anlagenzuordnung, z.B. Anlage 1 Sterbeurkunde; Anlage 2 Bankauskunft; nur wenn Anlage, Belegnummer oder eindeutiger Dokumentbezug erkennbar ist)
+- erm_erbfolge: string (Erbfolgenachweise/Nachlassakte, z.B. Eroeffnungsprotokoll, Erbschein, Personenstandsurkunden, Testamentsvollstreckerzeugnis)
+- erm_wertstichtag: string (Wertstichtag oder Bezugstag der Bewertung, z.B. Todestag, Kursdatum, Gutachtenstichtag)
+- erm_bewertungsstand: "todestag_belegt" | "teilweise_belegt" | "schaetzung" | "gutachten_offen" | "keine_werte"
+- erm_bewertung_details: string (konkrete Bewertungsnachweise oder Methodik, z.B. Bankbestaetigung, Kursliste, Verkehrswertgutachten, nachvollziehbare Schaetzung)
+- erm_stichtagsabweichungen: string (abweichende Wertstichtage, Schaetzwerte, noch offene Gutachten oder nicht belegte Werte)
+- erm_quellenmatrix: string (strukturierte Kurzmatrix nach Vermoegensgruppen mit Quelle, Datum, Anlage/Beleg, Status und offenen Punkten)
+- erm_aktiva_status: "belegt" | "teilweise_offen" | "widerspruch" | "nicht_geprueft"
+- erm_aktiva_quellen: string (Quellen und offene Punkte zu Aktiva, z.B. Bank, Depot, Grundbuch, Gutachten)
+- erm_passiva_status: "belegt" | "teilweise_offen" | "widerspruch" | "nicht_geprueft"
+- erm_passiva_quellen: string (Quellen und offene Punkte zu Passiva, z.B. Rechnungen, Steuerbescheide, Darlehenssalden)
+- erm_schenkungen_status: "belegt" | "negativ_geprueft" | "teilweise_offen" | "widerspruch" | "nicht_geprueft"
+- erm_schenkungen_quellen: string (Quellen und offene Punkte zu lebzeitigen Zuwendungen, Negativangaben und Pflichtteilsergaenzung)
+- erm_befragung: string (Befragung, Mitwirkung, Nachfragen und Antworten der Auskunftspflichtigen, soweit dokumentiert)
+- erm_auskunftspflichtiger_hinweis: "vollstaendigkeit_stichtag" | "schenkungen_negativangaben" | "schriftlich_bestaetigt" | "offen" (nur wenn das Dokument einen Hinweis an die Auskunftspflichtigen, eine Vollstaendigkeits-/Negativerklaerung oder einen offenen Dokumentationsstand erkennen laesst)
+- erm_auskunftspflichtiger_erklaerung: string (konkrete Erklaerung der Auskunftspflichtigen zu Vollstaendigkeit, Negativangaben, lebzeitigen Zuwendungen oder Nachtragsbedarf; nur bei dokumentierter Quelle)
+- erm_plausibilitaet: string (Plausibilitaetspruefung, Abgleich, offene Luecken oder erkennbare Widersprueche)
+- erm_grundbuch: string (konkretes Ergebnis aus Grundbuchauszug/Eigentuemerauskunft, mit Blatt/Gemarkung/Datum, wenn erkennbar)
+- erm_handelsregister: string (konkretes Ergebnis aus Handelsregisterauszug/Registerrecherche)
+- erm_banken: string (angefragte Banken, Antwortdaten, Stichtagssalden, soweit dokumentiert)
+- erm_ztr: string (Ergebnis einer ZTR-Mitteilung, falls vorgelegt)
+- erm_nachlassgericht: string (Nachlassgericht)
+- erm_nachlassgericht_erg: string (Aktenzeichen und/oder Ergebnis der Nachlassgerichtsmitteilung)
+- erm_sonstige: string (weitere dokumentierte Ermittlungen; keine Rechtsmeinungen)
+- erm_offene_punkte: string (konkrete offene Ermittlungsansaetze, fehlende Antworten, Bewertungsvorbehalte oder Reichweitenbegrenzungen; keine Spekulation)
+
+### OPTIONALE QUELLENANKER / KONFIDENZ:
+- quellenanker: object. Verwende Feldnamen als Schluessel, z.B. "erblasser_sterbedatum" oder "bankkonto_1_betrag".
+  Wert je Feld: { "quelle": "Dateiname/Urkunde", "seite": "1", "fundstelle": "kurzer Belegtext oder Dokumentstelle", "konfidenz": "hoch" | "mittel" | "niedrig" }.
+- Quellenanker nur setzen, wenn du die konkrete Fundstelle im Dokument benennen kannst. Keine erfundenen Seiten, Anlagen oder Konfidenzen.
 
 WICHTIG:
 - Gib nur Felder aus, f\u00fcr die du tats\u00e4chlich Daten im Dokument findest. Erfinde NICHTS.
+- Zuziehung und Wertermittlung nur bef\u00fcllen, wenn das Dokument ein ausdr\u00fcckliches Verlangen, eine Einladung, einen Verzicht, eine Teilnahme, ein Gutachten oder einen konkreten Bewertungsstand erkennen l\u00e4sst.
+- Interne Ermittlungsfelder nur bef\u00fcllen, wenn eine konkrete Quelle, Anfrage, Antwort oder Register-/Akteneinsicht im Dokument erkennbar ist.
+- erm_anlagen nur bef\u00fcllen, wenn eine Anlage, Belegnummer, Dateibezeichnung oder eindeutig referenzierbare Urkunde/Auskunft erkennbar ist.
+- Bewertungsfelder nur bef\u00fcllen, wenn Dokumente Wertstichtag, Bewertungsnachweis, Gutachtenstand, Kursdatum, Bankstichtagssaldo oder eine ausdrueckliche Schaetzung erkennen lassen.
+- erm_befragung und erm_plausibilitaet nur bef\u00fcllen, wenn das Dokument konkrete Nachfragen, Antworten, Abgleiche, Luecken oder Widersprueche erkennen laesst.
+- erm_auskunftspflichtiger_hinweis und erm_auskunftspflichtiger_erklaerung nur bef\u00fcllen, wenn der Hinweis, die Erklaerung oder der offene Dokumentationsstand in einer konkreten Quelle erkennbar ist.
+- erm_quellenmatrix und Gruppenstatus nur bef\u00fcllen, wenn sich Quelle, Status oder offener Punkt aus dem Dokument ergibt; bei Unsicherheit lieber weglassen oder "teilweise_offen" nur mit konkretem offenen Punkt.
+- erm_offene_punkte nur bef\u00fcllen, wenn aus dem Dokument konkrete offene Antworten, fehlende Nachweise, noch ausstehende Bewertungen oder ausdrueckliche Vorbehalte hervorgehen.
 - Datumsformat immer ISO ("YYYY-MM-DD").
 - Eurobetr\u00e4ge als Strings mit deutschen Trennzeichen (z.B. "25.000,00").
 - Bei mehrdeutigen Namensteilen: beste Zuordnung.
@@ -5385,9 +6670,35 @@ function showAIPreview(data) {
   // Flache Darstellung aller Felder in einer Tabelle
   const rows = [];
 
+  function normalizeAIMeta(meta) {
+    if (!meta) return { source: '', confidence: '' };
+    if (typeof meta === 'string') return { source: meta, confidence: '' };
+    const source = [
+      meta.quelle || meta.source || meta.datei || meta.file,
+      meta.seite ? 'S. ' + meta.seite : '',
+      meta.fundstelle || meta.beleg || meta.quote || meta.text
+    ].filter(Boolean).join(' | ');
+    return {
+      source,
+      confidence: meta.konfidenz || meta.confidence || ''
+    };
+  }
+
+  function getAIMeta(fieldName) {
+    const map = data.quellenanker || data.quellen || data.sources || {};
+    const direct = normalizeAIMeta(map[fieldName]);
+    const sourceField = data[fieldName + '_quelle'] || data[fieldName + '_source'];
+    const confidenceField = data[fieldName + '_konfidenz'] || data[fieldName + '_confidence'];
+    return {
+      source: direct.source || sourceField || '',
+      confidence: direct.confidence || confidenceField || ''
+    };
+  }
+
   function addRow(section, label, fieldName, value) {
     if (value === undefined || value === null || value === '') return;
-    rows.push({ section, label, fieldName, value: String(value) });
+    const meta = getAIMeta(fieldName);
+    rows.push({ section, label, fieldName, value: String(value), source: meta.source, confidence: meta.confidence });
   }
 
   // Einfache Felder
@@ -5419,7 +6730,34 @@ function showAIPreview(data) {
     antragsteller_geschlecht: 'Antragsteller Geschlecht', antragsteller_verhaeltnis: 'Antragsteller Verh\u00e4ltnis',
     auskunft_vorname: 'Auskunftsber. Vorname', auskunft_nachname: 'Auskunftsber. Nachname',
     auskunft_strasse: 'Auskunftsber. Stra\u00dfe', auskunft_plz_ort: 'Auskunftsber. PLZ/Ort',
-    pflichtteil_grund: 'Pflichtteil Grund', auskunft_anwalt: 'RA Auskunftsber.'
+    pflichtteil_grund: 'Pflichtteil Grund', auskunft_anwalt: 'RA Auskunftsber.',
+    zuziehung_verlangt: 'Zuziehung verlangt', zuziehung_status: 'Zuziehung Stand',
+    zuziehung_details: 'Zuziehung Dokumentation',
+    wertermittlung_verlangt: 'Wertermittlung verlangt',
+    wertermittlung_status: 'Wertermittlung Stand',
+    wertermittlung_details: 'Wertermittlung Dokumentation',
+    erm_wahrnehmungsort: 'Ermittlungen Ort/Art', erm_zeitraum: 'Ermittlungen Zeitraum',
+    erm_quellenlage: 'Quellenlage/offen', erm_anlagen: 'Beleg-/Anlagenzuordnung',
+    erm_erbfolge: 'Erbfolgenachweise',
+    erm_wertstichtag: 'Wertstichtag/Bezugstag',
+    erm_bewertungsstand: 'Bewertungsstand',
+    erm_bewertung_details: 'Bewertungsnachweise/Methodik',
+    erm_stichtagsabweichungen: 'Abweichende Stichtage/Sch\u00e4tzwerte',
+    erm_quellenmatrix: 'Quellenmatrix',
+    erm_aktiva_status: 'Aktiva Status',
+    erm_aktiva_quellen: 'Aktiva Quellen/offen',
+    erm_passiva_status: 'Passiva Status',
+    erm_passiva_quellen: 'Passiva Quellen/offen',
+    erm_schenkungen_status: 'Schenkungen Status',
+    erm_schenkungen_quellen: 'Schenkungen Quellen/offen',
+    erm_befragung: 'Befragung/Mitwirkung',
+    erm_auskunftspflichtiger_hinweis: 'Hinweis Vollst\u00e4ndigkeit/Negativangaben',
+    erm_auskunftspflichtiger_erklaerung: 'Vollst\u00e4ndigkeits-/Negativerkl\u00e4rung',
+    erm_plausibilitaet: 'Plausibilit\u00e4tspr\u00fcfung', erm_grundbuch: 'Grundbucheinsicht',
+    erm_handelsregister: 'Handelsregistereinsicht', erm_banken: 'Bankanfragen',
+    erm_ztr: 'ZTR', erm_nachlassgericht: 'Nachlassgericht',
+    erm_nachlassgericht_erg: 'Nachlassgericht Ergebnis', erm_sonstige: 'Sonstige Ermittlungen',
+    erm_offene_punkte: 'Offene Punkte/Vorbehalte'
   };
 
   // Kategorie-Zuordnung
@@ -5431,7 +6769,9 @@ function showAIPreview(data) {
     steuerschulden_: 'Passiva', darlehen_: 'Passiva', arztkosten_: 'Passiva',
     beerdigungskosten: 'Passiva', grabkosten: 'Passiva', grabstein_: 'Passiva',
     sonstige_beerdigung_: 'Passiva', gerichtskosten: 'Passiva',
-    antragsteller_: 'Antragsteller', auskunft_: 'Auskunftsberechtigter', pflichtteil_: 'Auskunftsberechtigter'
+    antragsteller_: 'Antragsteller', auskunft_: 'Auskunftsberechtigter', pflichtteil_: 'Auskunftsberechtigter',
+    zuziehung_: 'Auskunftsberechtigter', wertermittlung_: 'Auskunftsberechtigter',
+    erm_: 'Ermittlungen'
   };
 
   function guessSection(fieldName) {
@@ -5442,6 +6782,9 @@ function showAIPreview(data) {
   }
 
   for (const [key, val] of Object.entries(data)) {
+    if (key === 'quellenanker' || key === 'quellen' || key === 'sources' || key.endsWith('_quelle') || key.endsWith('_source') || key.endsWith('_konfidenz') || key.endsWith('_confidence')) {
+      continue;
+    }
     if (simpleLabels[key]) {
       addRow(guessSection(key), simpleLabels[key], key, val);
     }
@@ -5510,15 +6853,17 @@ function showAIPreview(data) {
   });
 
   let html = '<table class="ai-preview-table">';
-  html += '<thead><tr><th class="field-checkbox"><input type="checkbox" id="aiPreviewAllChk" checked onclick="selectAllAIFields(this.checked)"></th><th>Feld</th><th>Erkannter Wert</th></tr></thead><tbody>';
+  html += '<thead><tr><th class="field-checkbox"><input type="checkbox" id="aiPreviewAllChk" checked onclick="selectAllAIFields(this.checked)"></th><th>Feld</th><th>Erkannter Wert</th><th>Quelle</th><th>Konfidenz</th></tr></thead><tbody>';
   Object.keys(grouped).forEach(section => {
-    html += `<tr><td colspan="3" class="ai-preview-section-header">${escapeHtml(section)}</td></tr>`;
+    html += `<tr><td colspan="5" class="ai-preview-section-header">${escapeHtml(section)}</td></tr>`;
     grouped[section].forEach((r, idx) => {
       const rowId = 'airow_' + r.fieldName;
       html += `<tr>
         <td class="field-checkbox"><input type="checkbox" class="ai-preview-chk" data-field="${escapeHtml(r.fieldName)}" data-value="${escapeHtml(r.value)}" checked></td>
         <td class="field-label">${escapeHtml(r.label)}</td>
         <td class="field-value">${escapeHtml(r.value)}</td>
+        <td class="field-source">${escapeHtml(r.source || '')}</td>
+        <td class="field-confidence">${escapeHtml(r.confidence || '')}</td>
       </tr>`;
     });
   });
@@ -5596,7 +6941,9 @@ function applyAIExtraction(_) {
   // Unternehmen, Versicherungen, Schliessfaecher, Wertsachen etc. aktivieren wenn relevante Felder gesetzt
   const vorhandenSetters = {
     unternehmen_details: 'unternehmen_vorhanden',
-    // Weitere k\u00f6nnten erg\u00e4nzt werden
+    steuerschulden_details: 'steuerschulden_vorhanden',
+    darlehen_details: 'darlehen_vorhanden',
+    arztkosten_details: 'arztkosten_vorhanden'
   };
   checkboxes.forEach(cb => {
     const name = cb.dataset.field;
@@ -5632,6 +6979,10 @@ function applyAIExtraction(_) {
       // Vielleicht m\u00fcssen wir noch togglePersonCount triggern?
       return;
     }
+
+    // Radio ohne passende Option: nicht in den Text-Zweig durchfallen
+    // (el.value = ... w\u00fcrde sonst das value-Attribut des ersten Radios \u00e4ndern)
+    if (el.type === 'radio') return;
 
     if (el.tagName === 'SELECT') {
       el.value = value;
@@ -5871,8 +7222,8 @@ function showSubmitConfirmation() {
         PDF wurde erfolgreich erstellt
       </h2>
 
-      <p style="color:#5a5a5a;font-size:0.9rem;margin:0.5rem 0 1.25rem;line-height:1.5;">
-        Jetzt das PDF direkt an die Kanzlei \u00fcbermitteln:
+      <p style="color:#5a5a5a;font-size:0.9rem;margin:0.5rem 0 1.25rem;line-height:1.5;" class="overlayIntro">
+        Jetzt die Formulardaten direkt an die Kanzlei \u00fcbermitteln &ndash; das PDF k\u00f6nnen Sie zus\u00e4tzlich herunterladen oder per E-Mail anh\u00e4ngen:
       </p>
 
       <div style="margin:0 0 1.25rem;">
@@ -5954,6 +7305,18 @@ function showSubmitConfirmation() {
   document.addEventListener('keydown', onEscape);
 
   document.body.appendChild(overlay);
+
+  // Interner Modus: kein Direktversand über den externen Formulardienst
+  // (Daten bleiben im Haus; PDF wird lokal gespeichert bzw. per E-Mail angehängt)
+  if (document.body.classList.contains('modus-intern')) {
+    const directBtn = overlay.querySelector('#btnDirectSend');
+    if (directBtn) directBtn.style.display = 'none';
+    const intro = overlay.querySelector('.overlayIntro');
+    if (intro) intro.textContent = 'PDF für die Akte speichern oder per E-Mail weiterleiten:';
+    const altLabel = overlay.querySelector('p[style*="font-size:0.8rem"]');
+    if (altLabel) altLabel.style.display = 'none';
+  }
+
   overlay.addEventListener('click', (e) => { if (e.target === overlay) closeOverlay(); });
   overlay.querySelectorAll('button').forEach(btn => {
     if (btn.textContent.trim() === 'Schlie\u00dfen') {
@@ -6109,6 +7472,7 @@ function sendDirectUpload(btn) {
     let val = el.value;
     if (el.type === 'select-one' && el.selectedIndex > 0) val = el.options[el.selectedIndex].text;
     if (el.type === 'radio') { const span = el.parentElement?.querySelector('span'); if (span) val = span.textContent; }
+    if (el.type === 'date') val = fmtDate(val);
     fields[readable] = val;
   });
 
@@ -6140,7 +7504,16 @@ function sendDirectUpload(btn) {
     body: JSON.stringify(payload)
   }, () => versandLangsamHinweis(btn))
   .then(response => {
-    return response.json().then(data => ({ status: response.status, ok: response.ok, data }));
+    // Robust gegen Nicht-JSON-Antworten (z. B. HTML-Fehlerseite bei Rate-Limit/Wartung)
+    return response.text().then(text => {
+      let data;
+      try {
+        data = JSON.parse(text);
+      } catch (e) {
+        data = { success: 'false', message: response.ok ? 'Unerwartete Antwort vom Server' : ('Server-Fehler ' + response.status) };
+      }
+      return { status: response.status, ok: response.ok, data };
+    });
   })
   .then(({ status, ok, data }) => {
     if (data.success === 'true' || data.success === true) {
@@ -6179,11 +7552,16 @@ function sendDirectUpload(btn) {
     statusDiv.style.color = '#664d03';
 
     const errMsg = error.message || '';
+    const errLc = errMsg.toLowerCase();
+    // Ausweich-Bereich automatisch aufklappen, damit die E-Mail-Alternative sofort sichtbar ist
+    const altDetails = document.querySelector('#submitOverlay details');
+    if (altDetails) altDetails.open = true;
+    const isNetworkBlock = errLc.includes('failed to fetch') || errLc.includes('load failed') || errLc.includes('networkerror') || errLc.includes('network error');
     if (errMsg.toLowerCase().includes('confirm') || errMsg.toLowerCase().includes('activate') || errMsg.toLowerCase().includes('verify')) {
       statusDiv.innerHTML = '\ud83d\udce7 <strong>Bitte E-Mail-Adresse best\u00e4tigen:</strong> Eine Best\u00e4tigungsmail wurde an die Kanzlei gesendet. Nach Best\u00e4tigung funktioniert die \u00dcbermittlung. Bitte versuchen Sie es danach erneut.';
-    } else if (istVersandUnklar(error)) {
-      const altDetails = document.querySelector('#submitOverlay details');
-      if (altDetails) altDetails.open = true;
+    } else if (isNetworkBlock || istVersandUnklar(error)) {
+      // Zeitüberschreitung/Verbindungsabbruch: Eingang offen, kein „Werbeblocker“ behaupten
+      // (Ausweich-Bereich ist oben schon aufgeklappt)
       statusDiv.innerHTML = versandUnklarHinweisHtml();
     } else {
       statusDiv.innerHTML = '\u26a0\ufe0f <strong>\u00dcbermittlung fehlgeschlagen</strong> (' + (errMsg || 'Unbekannter Fehler') + ').<br>Bitte versuchen Sie es erneut oder nutzen Sie eine der alternativen Methoden unten.';
@@ -6318,6 +7696,8 @@ function showToast(msg, type = '') {
 applyModus(getModus());
 togglePersonCount('erben');
 restoreForm();
+renderErmittlungsQualitaet();
+renderEntwurfsLint();
 
 // Initial einmal berechnen (nach Restore)
 setTimeout(calculateTotals, 400);
@@ -6327,7 +7707,7 @@ setTimeout(calculateTotals, 400);
 // ============================================================
 let autoSaveTimer;
 let recalcTimer;
-document.getElementById('mainForm').addEventListener('input', () => {
+function handleFormChanged() {
   clearTimeout(autoSaveTimer);
   autoSaveTimer = setTimeout(() => {
     saveForm();
@@ -6335,7 +7715,11 @@ document.getElementById('mainForm').addEventListener('input', () => {
   // Summen schnell neu berechnen (debounced)
   clearTimeout(recalcTimer);
   recalcTimer = setTimeout(calculateTotals, 400);
-});
+  renderErmittlungsQualitaet();
+  renderEntwurfsLint();
+}
+document.getElementById('mainForm').addEventListener('input', handleFormChanged);
+document.getElementById('mainForm').addEventListener('change', handleFormChanged);
 </script>
 
 </body>
